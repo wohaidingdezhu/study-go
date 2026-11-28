@@ -4,6 +4,17 @@
 
 AI Agent 可以从 HTTP 阶段穿插学习。先在同一套订单手册上练工具循环、检索与评估，再用事务、取消和幂等知识完成长任务与恢复。每一项都能在工作台保存证据并加入间隔复习。 [Go × Java × AI Agent 合并路线](agent-app-roadmap.md)
 
+## 从 Go 接口走到 Agent 工具
+
+| 学习日 | Go 代码里找什么 | 动手与验收 |
+| --- | --- | --- |
+| Day 4 | 在订单服务找到 `Store` 接口和 `MemoryStore` 实现，再看 Java 的接口与 `implements` 写法 | 选一个读取方法，写出参数、返回值及失败时的表示。说出调用方依赖哪些方法。[语法加练](code-foundations.md) |
+| Day 10 | 在英文教程中搜索 `io.Writer` 和 `bytes.Buffer`。观察同一个函数如何把输出交给终端或测试缓冲区 | 回到订单 HTTP 测试，找到传入 Handler 的内存存储和记录响应的 Recorder。闭卷说明换掉哪项依赖能观察哪种结果。[Learn Go with Tests](https://github.com/quii/learn-go-with-tests/blob/main/dependency-injection.md) · [本项目 HTTP 测试](../go/order/http_test.go) |
+| Day 13 | 读 `Model.Next` 的接口签名、`Tool` 的函数类型、`Engine.Tools` 的 map | 运行一次手册轨迹，写出请求与结果分别存在哪个字段。Java 可用接口表示可替换行为、用 record 表示这两类数据。[Agent 执行器](../labs/stack/agentruntime/engine.go) |
+| Day 46 | 用闭包替换 map 中的工具函数，并用外层整数记录调用次数 | 在同一个执行器上区分工具成功、工具报错、执行前拒绝三条路径。能解释三个计数结果就完成这一轮。[工具替身实验](agent-app-roadmap.md#用-go-工具替身验证执行边界) |
+
+第一次走到 Day 13，能把一次工具结果指给别人看就可以继续订单课程。Day 46 再把注意力放在自行写断言和读取框架源码上。
+
 ## 招聘样本提供了哪些方向
 
 下面是 2026 年 11 月 16 日查阅的雇主公开职位样本，覆盖国内业务岗位和海外后端岗位。课程据此安排技术顺序。工作年限、岗位是否仍开放和地点以招聘页为准。

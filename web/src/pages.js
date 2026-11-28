@@ -29,7 +29,29 @@ function writeProgress(update) {
   }
 
   // 支持 Web Locks 的浏览器把不同标签页的读改写串行化，再核对评分所用的旧状态。
-  return navigator.locks ? navigator.locks.request(storageKey, commit) : commit();
+  if (navigator.locks) return navigator.locks.request(storageKey, commit);
+
+  // 旧浏览器用同一对象库的读写事务排队；读版本和写 localStorage 都在拿到锁后执行。
+  return new Promise((resolve, reject) => {
+    const open = indexedDB.open('study-go:progress-lock', 1);
+    open.onupgradeneeded = () => open.result.createObjectStore('lock');
+    open.onerror = () => reject(open.error);
+    open.onsuccess = () => {
+      const db = open.result;
+      const tx = db.transaction('lock', 'readwrite');
+      let result;
+      tx.objectStore('lock').get(storageKey).onsuccess = () => {
+        try { result = commit(); } catch (error) { reject(error); tx.abort(); }
+      };
+      tx.oncomplete = () => { db.close(); resolve(result); };
+      tx.onabort = () => { db.close(); reject(tx.error || new Error('无法保存学习进度。')); };
+    };
+  });
+}
+
+// 老浏览器进度只有 notes；已有笔记从版本 1 继续，空笔记从 0 开始。
+function noteRevision(progress, id) {
+  return progress.noteRevisions?.[id] ?? (progress.notes[id] ? 1 : 0);
 }
 
 async function readGuide(name, signal) {
@@ -62,9 +84,12 @@ export async function pagesRequest(path, options) {
         }
       });
     }
-    const { notes, reviews } = readProgress();
+    const latest = readProgress();
+    const { notes, reviews } = latest;
     return {
-      tasks: deck.map(({ cards: _cards, ...task }) => ({ ...task, note: notes[task.id] ?? null })),
+      tasks: deck.map(({ cards: _cards, ...task }) => ({
+        ...task, note: notes[task.id] ?? null, revision: noteRevision(latest, task.id),
+      })),
       due: Object.entries(reviews)
         .filter(([id, review]) => cards.has(id) && review.date <= today)
         .sort(([idA, a], [idB, b]) => a.date.localeCompare(b.date) || idA.localeCompare(idB))
@@ -75,12 +100,21 @@ export async function pagesRequest(path, options) {
 
   const [, , action, id] = url.pathname.split('/');
   if (action === 'practice' && tasks.has(id)) {
-    const evidence = JSON.parse(options.body).evidence?.trim();
+    const payload = JSON.parse(options.body);
+    const evidence = payload.evidence?.trim();
+    const expected = payload.expectedRevision ?? 0;
     if (!evidence || evidence.length > 2000) throw new Error('请写一条实际结果，最多 2000 字。');
-    return writeProgress(({ notes, reviews }) => {
-      notes[id] = evidence;
+    return writeProgress((progress) => {
+      const { notes, reviews } = progress;
+      let revision = noteRevision(progress, id);
+      if (notes[id] !== evidence) {
+        if (revision !== expected) throw Object.assign(new Error('这条笔记已有新版本，请对照后再保存。'), { status: 409 });
+        notes[id] = evidence;
+        progress.noteRevisions ??= {};
+        progress.noteRevisions[id] = ++revision;
+      }
       for (const card of tasks.get(id).cards) reviews[card.id] ??= { date: dateAfter(), streak: 0 };
-      return { saved: true };
+      return { saved: true, revision };
     });
   }
   if (action === 'review' && cards.has(id)) {

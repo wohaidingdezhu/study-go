@@ -1,5 +1,7 @@
 # 03 · PostgreSQL 数据库与事务
 
+第一次接触数据库时，先用两行商品数据练习查询与修改，再回来读订单事务。[从一张商品表开始](database-first-lesson.md)
+
 启动 [进阶实验](../README.md#启动进阶实验)，本章 API 使用端口 8082。先看 [建表脚本](../labs/stack/init.sql) 和 [Go 数据库实现](../labs/stack/store.go)。
 
 | 概念 | 在订单项目里的用途 |
@@ -28,6 +30,8 @@ PostgreSQL 会按代价选择查询计划。几行数据时看到顺序扫描很
 
 ## 跟一笔订单
 
+如果刚做过进程内加锁实验，可以先用两个终端观察同一笔条件更新在提交和回滚后的结果。[两人抢最后一件的数据库实验](last-item-postgres.md)
+
 ```bash
 curl -i http://127.0.0.1:8082/orders \
   -H 'Content-Type: application/json' \
@@ -46,6 +50,30 @@ SELECT id, stock FROM products;
 并发扣减用的是 `UPDATE products SET stock = stock - $2 WHERE id = $1 AND stock >= $2`。在 PostgreSQL 的 Read Committed 隔离级别下，若目标行被另一个更新锁住，语句会等待，并在该更新提交后重新评估条件。影响行数为零时，服务回滚订单插入并返回库存不足。读库存后在应用里判断、再写入一个算好的绝对值，会让并发请求基于同一份旧库存计算。 [PostgreSQL 事务隔离](https://www.postgresql.org/docs/16/transaction-iso.html)
 
 事务的原子性覆盖三次写入，约束保护数据库内的规则，隔离级别决定并发事务能看到什么，持久性保证提交记录能按数据库配置恢复。ACID 的一致性需要应用写对业务规则，消息稍后送到 Java 仍然是跨服务的最终一致。
+
+## 扣完库存，写事件失败了怎么办
+
+上一节的条件更新解决两位顾客争抢库存的问题。这一节只看一笔订单。假设只剩 1 件，顾客买走它，第三步往 outbox 写“订单已创建”事件时报错。先分别预测回滚后的**库存、订单数、事件数**，再用 SQL 核对。
+
+从仓库根目录运行。第一条只启动本项目的 PostgreSQL，已启动时可直接执行第二条。实验使用当前连接的临时表，可以重复运行。[带学习注释的 SQL](../labs/postgres/outbox-rollback.sql)
+
+```bash
+docker compose -f labs/stack/compose.yaml up -d --wait postgres
+docker compose -f labs/stack/compose.yaml exec -T postgres psql -X -U study -d orders < labs/postgres/outbox-rollback.sql
+```
+
+| 输出中的观察点 | 库存 | 订单数 | 事件数 | 怎样解释 |
+| --- | ---: | ---: | ---: | --- |
+| `initial` | 1 | 0 | 0 | 顾客还没下单 |
+| `before_event` | 0 | 1 | 0 | 当前事务已经插入订单、扣掉库存，还未提交 |
+| `rolled_back` | 1 | 0 | 0 | 第三步失败，回滚也撤销了前两步 |
+| `committed` | 0 | 1 | 1 | 恢复事件写入后，用原键重试，三项变更一起提交 |
+
+运行中应看到一次含 `lesson_reject_event` 的约束错误。脚本故意触发这个错误，然后核对错误码并继续第二轮。只看到错误就停下时，先检查是否从头运行了整个文件，再找末尾的 `committed` 行。
+
+**面试追问**　如果故障改成 RabbitMQ 暂时停机，订单要回滚吗？沿着代码找到两条分界线：Go 下单时只把待发事件写入同一个 PostgreSQL 事务；事务提交之后，relay 才负责发给 RabbitMQ。因此 outbox 插入失败会撤销订单，而消息发布失败时，已经提交的订单仍有效，待发事件可供后续重试。[Go 下单与提交](../labs/stack/store.go) · [relay 发送与确认](../labs/stack/relay.go)
+
+下一步可用一个真实队列追踪同一业务事件，观察 relay 再发一次和 RabbitMQ 再投一次的区别。[同一事件的三次投递](05-messaging.md#同一事件收到三次哪些算队列重投)
 
 ## 从 Go 对照到 Java JDBC
 

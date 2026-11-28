@@ -4,7 +4,11 @@
 
 ## 今天练什么
 
-按 Day 1、Day 2 逐日推进，可以打开 [56 个学习日的计划与路线](docs/day-by-day-study-plan.md)。第一周附有可直接照做的命令、预期结果和排错步骤。
+第一次从 Day 1 的购物车开始；已经在学就接着上次的学习日。每天做一个小实验，最后用一分钟回答当天的面试题。第一周有七个具体问题，也有命令、预期输出和排错步骤。[逐日学习计划](docs/day-by-day-study-plan.md#每天怎么执行)
+
+想知道学到什么程度，可以从四次独立验收看起。第一关用同款分两行的购物车检验你能否自己写库存规则，后面再用接口变更、跨服务排错和 Agent 任务恢复检验工程能力。[学完能独立做什么](docs/day-by-day-study-plan.md#学完能独立做什么)
+
+学到下单重试、缓存、消息或 Agent 时，用当天实验的结果回答对应的项目追问。[项目模拟面试](docs/interview-practice.md)
 
 在线打开 [学习工作台](https://wohaidingdezhu.github.io/study-go/)，可以阅读材料、记录练习、做间隔复习。在线进度保存在当前浏览器。
 
@@ -16,13 +20,15 @@ npm --prefix web run build
 npm --prefix web start
 ```
 
-也可以在终端查看下一项任务。初次从商品接口开始，Go 和 Java 使用相同的请求和验收标准。 [学习系统使用说明](docs/study-system.md)
+也可以在终端查看下一项任务。初次可以在网页点「查询 1 号商品」，再用 Go 和 Java 查同一份库存。[后端基础讲义](docs/backend-first-lesson.md) [学习系统使用说明](docs/study-system.md)
 
 ```bash
 python3 scripts/study.py today
 ```
 
 ## 项目与课程
+
+想先看懂整个后端怎么配合，可以跟着文具店买一本笔记本，从浏览器一直走到通知记录。讲义也列出了自己搭建时应先做哪一步、怎样判断做对了。[从零走通后端链路](docs/backend-zero-to-one.md)
 
 [Go × Java 后端招聘能力地图](docs/backend-job-roadmap.md)将公开岗位样本映射到可验证的练习。Java 可用 [Spring Boot + MySQL](labs/spring-orders/README.md) 实现与 Go 相同的订单契约。
 

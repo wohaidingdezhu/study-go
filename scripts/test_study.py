@@ -10,7 +10,7 @@ from types import SimpleNamespace
 import unittest
 
 from study import ROOT, init_progress, load_deck, record_practice, sync_review_cards
-from study_web import StudyHandler
+from study_web import RequestError, StudyHandler
 
 
 class ReviewSyncTests(unittest.TestCase):
@@ -56,7 +56,7 @@ class ReviewSyncTests(unittest.TestCase):
 
     def test_removed_tasks_and_cards_remain_preserved(self):
         with self.db:
-            self.db.execute("INSERT INTO practice VALUES ('retired', '旧练习证据')")
+            self.db.execute("INSERT INTO practice (task_id, evidence) VALUES ('retired', '旧练习证据')")
             self.db.execute("INSERT INTO review VALUES ('retired-card', 2, '2099-01-02')")
             sync_review_cards(self.db, {"cache": self.task})
         self.assertEqual(self.db.execute("SELECT * FROM review").fetchall(),
@@ -66,7 +66,7 @@ class ReviewSyncTests(unittest.TestCase):
 
     def test_saving_evidence_also_queues_new_cards_without_resetting_old(self):
         self.seed_previous_progress()
-        record_practice(self.db, self.task, "第二次验证结果")
+        record_practice(self.db, self.task, "第二次验证结果", expected_revision=1)
         self.assertEqual(self.db.execute("SELECT streak, due FROM review WHERE card_id='existing'").fetchone(),
                          (3, "2099-01-01"))
         self.assertEqual(self.db.execute("SELECT COUNT(*) FROM review").fetchone()[0], 2)
@@ -93,6 +93,29 @@ class ReviewSyncTests(unittest.TestCase):
         snapshot = handler.study_data("/api/study", {})
         self.assertEqual({card["id"] for card in snapshot["due"]}, {card["id"] for card in task["cards"]})
         self.assertEqual(next(row for row in snapshot["tasks"] if row["id"] == "cache")["note"], "已完成缓存练习")
+
+    def test_old_progress_and_two_editors(self):
+        # 从升级前真实的表结构开始，分别用网页和 CLI 共用的写入函数保存。
+        old = Path(self.directory.name) / "old.sqlite3"
+        with sqlite3.connect(old) as db:
+            db.execute("CREATE TABLE practice (task_id TEXT PRIMARY KEY, evidence TEXT NOT NULL)")
+            db.execute("INSERT INTO practice VALUES ('cache', '第一版')")
+        init_progress(old)
+        handler = object.__new__(StudyHandler)
+        handler.command = "POST"
+        handler.server = SimpleNamespace(db_path=old, deck=load_deck())
+        payload = {"expectedRevision": 1, "evidence": "网页草稿"}
+        handler.read_json = lambda: payload
+        with sqlite3.connect(old) as db:
+            self.assertEqual(record_practice(db, self.task, "CLI 新版", 1), 2)
+            with self.assertRaises(RequestError) as conflict:
+                handler.study_data("/api/practice/cache", {})
+            self.assertEqual(conflict.exception.status, 409)
+            self.assertEqual(db.execute("SELECT evidence, revision FROM practice").fetchone(), ("CLI 新版", 2))
+            payload["expectedRevision"] = 2
+            self.assertEqual(handler.study_data("/api/practice/cache", {})["revision"], 3)
+            # 回包丢失时重试同一正文，版本也应保持不变。
+            self.assertEqual(handler.study_data("/api/practice/cache", {})["revision"], 3)
 
 
 if __name__ == "__main__":

@@ -1,14 +1,19 @@
 import { useEffect, useRef, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import MarkdownIt from 'markdown-it';
+import Concepts from './Concepts.jsx';
+import ReadProduct from './ReadProduct.jsx';
+import ProductTable from './ProductTable.jsx';
+import OrderJourney from './OrderJourney.jsx';
+import OrderRetryLab from './OrderRetryLab.jsx';
 import './style.css';
 
 const nav = [
-  ['today', '◈', '今日学习'], ['tasks', '▤', '项目路线'],
-  ['review', '↻', '间隔复习'], ['agent', '>_', 'Agent 实验'],
+  ['today', '◈', '今日学习'], ['concepts', '◇', '概念课'], ['tasks', '▤', '全部课程'],
+  ['review', '↻', '复习卡片'], ['agent', '>_', 'Agent 实验'],
 ];
 const stages = [
-  { title: '双语言订单 API', description: '代码基础、接口契约、桌面 IPC 和自动化测试', ids: ['http', 'electron-ipc', 'stock', 'code-foundations', 'idempotency'] },
+  { title: '从查询一件商品开始', description: '先查商品，再跟一笔订单，看后台怎样把数据保存下来。', ids: ['read-product', 'product-table', 'order-journey', 'stock', 'cart-check', 'http', 'code-foundations', 'idempotency', 'electron-ipc'] },
   { title: '订单正确性', description: '并发、事务和查询', ids: ['concurrency', 'database', 'pagination', 'spring-mysql'] },
   { title: '跨服务与交付', description: '缓存、消息、取消、可观测和综合实战', ids: ['cache', 'messaging', 'async-cancellation', 'reliability', 'project'] },
   { title: 'Agent 应用与上下文', description: 'HTTP 入门后可穿插工具循环、检索与评估', ids: ['agent-loop', 'agent-context', 'agent-evaluation'] },
@@ -22,7 +27,9 @@ async function request(path, options, read = (_response, body) => body) {
   if (__PAGES__) return (await import('./pages.js')).pagesRequest(path, options);
   const res = await fetch(path, options);
   const body = await res.json().catch(() => null);
-  if (!res.ok || body === null) throw new Error(body?.error || `请求失败（${res.status}），请重试。`);
+  if (!res.ok || body === null) {
+    throw Object.assign(new Error(body?.error || `请求失败（${res.status}），请重试。`), { status: res.status });
+  }
   return read(res, body);
 }
 
@@ -78,10 +85,12 @@ function App() {
     };
   }, []);
 
-  const section = nav.find(([id]) => id === route.page)?.[2] ?? '学习材料';
+  const section = route.page === 'order-retry' ? '下单重试实验' : nav.find(([id]) => id === route.page)?.[2] ?? '学习材料';
   const task = data?.tasks.find(({ id }) => id === route.detail);
   let content;
-  if (route.page === 'agent') content = __PAGES__ ? <HostedAgent /> : <Agent id={route.detail} />;
+  if (route.page === 'concepts') content = <Concepts topic={route.detail} />;
+  else if (route.page === 'agent') content = __PAGES__ ? <HostedAgent /> : <Agent id={route.detail} />;
+  else if (route.page === 'order-retry') content = <OrderRetryLab />;
   else if (route.page === 'guide') content = <Guide key={route.detail} path={route.detail} at={route.at} />;
   else if (!data) content = error ? <section className="panel"><Notice message={error} /><button className="btn" onClick={refresh}>重试</button></section> : <p role="status">正在读取学习进度…</p>;
   else if (route.page === 'tasks') content = route.detail && task ? <Task key={task.id} task={task} refresh={refresh} /> : <RouteList tasks={data.tasks} />;
@@ -104,31 +113,38 @@ function App() {
   </div>;
 }
 
+function FirstLessonCard() {
+  return <section className="panel lesson-panel course-start">
+    <h2>这本笔记本还剩几本？</h2>
+    <p>商店网页负责展示商品，这一面叫<strong>前端</strong>。点击商品时，网页会问另一个程序要库存。负责查数据、处理订单的程序叫<strong>后端</strong>。</p>
+    <div className="query-flow" aria-label="商品查询的两个步骤">
+      <div><strong>你的浏览器</strong><span>问：1 号商品还有几本？</span></div>
+      <span aria-hidden="true">→</span>
+      <div><strong>商店后台</strong><span>查商品记录，发回结果</span></div>
+    </div>
+    <p>点一下，试试能不能从后台的回复里找到库存。</p>
+    <div className="actions"><a className="btn primary" href="#/tasks/read-product">查询 1 号商品 →</a>
+      <a className="subtle-link" href="#/tasks/order-journey">看一笔订单的完整过程</a>
+      <a className="subtle-link" href="#/concepts/backend">先学前端和后端是什么</a></div>
+  </section>;
+}
+
 function Today({ data }) {
   const done = data.tasks.filter((task) => task.note).length;
-  const next = data.tasks.find((task) => !task.note);
+  // 已有笔记的学员继续做原课程，新加入的入门课也可随时从目录打开。
+  const next = data.tasks.find((t) => !t.note && t.id !== 'read-product') ?? data.tasks.find((t) => !t.note);
   const nextReview = data.due[0];
-  const date = new Intl.DateTimeFormat('zh-CN', { month: 'long', day: 'numeric', weekday: 'long' }).format(new Date());
+  if (!done) return <div className="lesson-column">
+    <div className="page-head"><div><h1>今天，从查一本笔记本开始</h1><p>第一课 · 约 2 分钟 · 直接在网页里练</p></div></div>
+    <FirstLessonCard /></div>;
   return <>
-    <div className="page-head"><div><h1>今日学习</h1><p>沿着订单系统练后端，拿结果验证掌握程度。</p></div><time>{date}</time></div>
-    <section className="hero">
-      <div className="hero-copy">
-        <span className="tag tag-hero">{next ? '下一项练习' : '项目路线'}</span>
-        <h2>{next?.title ?? '主线练习已完成'}</h2>
-        <p>{next?.practice ?? '继续闭卷复习，或回到项目改变输入和故障时机再验证一次。'}</p>
-        <a className="btn primary" href={next ? `#/tasks/${next.id}` : '#/tasks'}>{next ? '开始练习' : '查看练习记录'} <span aria-hidden="true">→</span></a>
-      </div>
-      <div className="terminal" aria-label="订单 API 示例">
-        <div className="terminal-bar"><span className="term-dots" aria-hidden="true"><i /><i /><i /></span><span>订单 API · 示例</span></div>
-        <div className="terminal-body"><div className="term-command"><span>$</span> curl -i http://127.0.0.1:8080/products/1</div>
-          <div className="term-response"><span>HTTP/1.1</span> 200 OK</div>
-          <code>{'{ "id": 1, "name": "Notebook", "stock": 5 }'}</code>
-          <div className="term-ports"><span><i /> Go <b>8080</b></span><span><i /> Java <b>8081</b></span></div>
-        </div>
-      </div>
+    <div className="page-head"><h1>今日学习</h1></div>
+    <section className="panel lesson-panel"><h2>{next?.title ?? '所有练习都已完成'}</h2>
+      <p>{next?.id === 'product-table' ? '查一查笔记本有几本，再卖出一本，看表里哪个数字会变。' : next?.practice ?? '可以回顾做过的题，再换一个输入试试。'}</p>
+      <a className="btn primary" href={next ? `#/tasks/${next.id}` : '#/review'}>{next ? '继续这道练习' : '打开复习卡片'} →</a>
     </section>
     <section className="overview" aria-label="学习进度">
-      <article className="metric"><span className="metric-icon">✓</span><div><span>已交练习证据</span><strong>{done}<small> / {data.tasks.length}</small></strong></div></article>
+      <article className="metric"><span className="metric-icon">✓</span><div><span>已做练习</span><strong>{done}<small> / {data.tasks.length}</small></strong></div></article>
       <article className="metric"><span className="metric-icon mint">↻</span><div><span>今日待复习</span><strong>{data.due.length}<small> 张</small></strong></div></article>
       <article className="metric"><span className="metric-icon sand">▤</span><div><span>项目阶段</span><strong>{stages.length}<small> 个</small></strong></div></article>
     </section>
@@ -154,16 +170,20 @@ function StageProgress({ tasks }) {
 }
 
 function RouteList({ tasks }) {
-  return <><div className="page-head"><div><h1>项目路线</h1><p>每次只练一个行为，把实际输出作为验收证据。</p></div></div>
-    <div className="route-grid">{stages.map((stage) => <section className="panel" key={stage.title}><div className="panel-head"><h2>{stage.title}</h2></div>
+  return <><div className="page-head"><div><h1>全部课程</h1><p>第一次学，从查商品开始。后面的课程会用到前面练过的内容。</p></div></div>
+    <FirstLessonCard />
+    <div className="lesson-column task-steps">{stages.map((stage, index) => <details className="panel course-stage" key={stage.title} open={index === 0 || undefined}><summary>{stage.title}</summary>
       <p className="muted">{stage.description}</p><ul className="task-list">{stage.ids.map((id) => {
         const task = tasks.find((item) => item.id === id);
         return task && <li key={id}><a href={`#/tasks/${id}`}><span><span className={`task-check ${task.note ? 'is-done' : ''}`} aria-hidden="true">{task.note ? '✓' : '○'}</span>{task.title}</span><span aria-hidden="true">→</span></a></li>;
-      })}</ul></section>)}</div></>;
+      })}</ul></details>)}</div></>;
 }
 
 function Task({ task, refresh }) {
-  const [note, setNote] = useState(task.note ?? '');
+  // 未编辑时跟随最新记录。开始输入后，把草稿和当时的版本一起保留。
+  const [draft, setDraft] = useState(null);
+  const note = draft?.text ?? task.note ?? '';
+  const stale = draft != null && draft.revision !== task.revision;
   const [busy, setBusy] = useState(false);
   const [status, setStatus] = useState('');
   const [error, setError] = useState('');
@@ -171,27 +191,48 @@ function Task({ task, refresh }) {
     event.preventDefault();
     setBusy(true); setError(''); setStatus('');
     try {
-      await request(`/api/practice/${task.id}`, post({ evidence: note }));
+      await request(`/api/practice/${task.id}`, post({ evidence: note, expectedRevision: draft?.revision ?? task.revision }));
       setStatus(__PAGES__ ? '已保存到此浏览器，可开始闭卷复习。' : '已保存到本机，可开始闭卷复习。');
       await refresh();
-    } catch (err) { setError(err.message); }
+      setDraft(null);
+    } catch (err) {
+      setError(err.message);
+      if (err.status === 409) await refresh();
+    }
     finally { setBusy(false); }
   }
-  return <><a className="back" href="#/tasks">← 项目路线</a><div className="page-head"><div><h1>{task.title}</h1></div>{task.note && <span className="tag">已记录</span>}</div>
-    <div className="detail-grid"><section className="panel"><h2>动手练习</h2><p>{task.practice}</p><h2>验收条件</h2><p>{task.evidence}</p><h2>学习材料</h2>
-      <ul className="guide-links">{task.guide.split(' | ').map((entry) => {
+  if (task.id === 'read-product') return <ReadProduct task={task} save={async (evidence) => {
+    await request('/api/practice/read-product', post({ evidence, expectedRevision: task.revision }));
+    await refresh();
+  }} />;
+  const guideLinks = <ul className="guide-links">{task.guide.split(' | ').map((entry) => {
         const [path, label] = entry.split(' · ');
         return <li key={entry}><a href={guideURL(path)}>{label || path} <span aria-hidden="true">↗</span></a></li>;
-      })}</ul></section>
-      <form className="panel" onSubmit={save}><h2>练习记录</h2><label htmlFor="note">实际结果</label><textarea id="note" rows="7" value={note} onChange={(event) => setNote(event.target.value)} maxLength={2000} required placeholder="例如，两套服务新建订单都返回 201，重放后库存只扣一次。" />
-        <Notice message={error} /><div className="actions"><button className="btn primary" disabled={busy || !note.trim()}>{busy ? '保存中…' : '保存练习记录'}</button>{task.note && <a className="subtle-link" href="#/review">去复习 →</a>}</div><p className="feedback" role="status">{status}</p>
-      </form></div></>;
+      })}</ul>;
+  return <><a className="back" href="#/tasks">← 全部课程</a><div className="page-head"><div><h1>{task.title}</h1></div>{task.note && <span className="tag">已记录</span>}</div>
+    <div className="lesson-column task-steps">{task.id === 'product-table' && <ProductTable />}
+      {task.id === 'order-journey' && <OrderJourney />}
+      {task.id === 'order-journey' ? <details className="panel course-stage"><summary>接下来，怎样自己做出这个后端？</summary>{guideLinks}</details> :
+      task.id === 'product-table' ? <details className="panel course-stage"><summary>想自己写数据库指令？展开 SQL 讲义</summary>
+        <p>先做上面的网页练习。想用代码做同样的事时，再读这里。</p>{guideLinks}</details> :
+      <section className="panel"><h2>先打开这份讲解</h2><p>{task.id === 'cart-check' ? '假设只有 5 本笔记本。同一个人先加 2 本、再加 4 本，结算时够吗？打开题目，先算一遍，再照着命令做。' : task.practice}</p>
+      {guideLinks}{task.id === 'idempotency' && <p className="actions"><a className="btn" href="#/order-retry">打开下单重试实验</a></p>}</section>}
+      <form className="panel" onSubmit={save}><h2>做完后，记下你看到的结果</h2><p>{task.evidence}</p><label htmlFor="note">我的记录</label><textarea id="note" rows="7" value={note} disabled={busy}
+        onChange={(event) => { setDraft({ text: event.target.value, revision: draft?.revision ?? task.revision }); setStatus(''); }}
+        maxLength={2000} required placeholder="我试了……，看到……，因为……" />
+        {stale && <div className="answer"><h3>其他窗口已保存的内容</h3><p>{task.note}</p>
+          <div className="actions"><button className="btn" type="button" onClick={() => { setDraft({ text: note, revision: task.revision }); setError(''); }}>已对照，继续编辑草稿</button>
+            <button className="btn" type="button" onClick={() => { setDraft(null); setError(''); }}>采用已保存内容</button></div></div>}
+        <Notice message={error} /><div className="actions"><button className="btn primary" disabled={busy || stale || !note.trim()}>{busy ? '保存中…' : '保存练习记录'}</button>{task.note && <a className="subtle-link" href="#/review">去复习 →</a>}</div><p className="feedback" role="status">{status}</p>
+      </form>
+      {task.id === 'product-table' && task.note && !draft && <a className="btn primary" href="#/tasks/order-journey">下一课：买一本，跟着订单去看通知 →</a>}
+    </div></>;
 }
 
 function Review({ due, refresh }) {
   const [feedback, setFeedback] = useState('');
   const card = due[0];
-  return <><div className="page-head"><div><h1>间隔复习</h1><p>合上资料，先独立回答，再揭晓要点。</p></div><span className="tag">还剩 {due.length} 张</span></div>
+  return <><div className="page-head"><div><h1>复习卡片</h1><p>合上资料，先独立回答，再揭晓要点。</p></div><span className="tag">还剩 {due.length} 张</span></div>
     {feedback && <p className="feedback" role="status">{feedback}</p>}
     {card ? <ReviewCard key={`${card.id}-${card.date}`} card={card} refresh={refresh} onGraded={setFeedback} /> : <section className="panel empty"><h2>当前复习已完成</h2><p>新的练习记录会带来对应复习题，到期时也可以回来继续。</p><a className="btn" href="#/tasks">查看项目练习</a></section>}
   </>;
@@ -535,7 +576,7 @@ function Guide({ path, at }) {
     return () => controller.abort();
   }, [path]);
   useEffect(() => { if (content && at) document.getElementById(at)?.scrollIntoView(); }, [content, at]);
-  return <><a className="back" href="#/tasks">← 项目路线</a><Notice message={error} />
+  return <><a className="back" href="#/tasks">← 全部课程</a><Notice message={error} />
     {content ? <article className="panel prose">{content.type === '.md' ? <div dangerouslySetInnerHTML={{ __html: renderGuide(content) }} /> : <><h1>{content.path.split('/').at(-1)}</h1><pre>{content.text}</pre></>}</article> : !error && <p role="status">正在读取学习材料…</p>}
   </>;
 }

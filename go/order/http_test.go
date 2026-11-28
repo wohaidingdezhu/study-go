@@ -123,6 +123,7 @@ func TestHTTPRejectsInvalidOrders(t *testing.T) {
 		{"null_body", "contract", "application/json", `null`, 400, "invalid_order"},
 		{"array_body", "contract", "application/json", `[]`, 400, "invalid_order"},
 		{"missing_quantity", "contract", "application/json", `{"productId":1}`, 400, "invalid_order"},
+		{"wrong_case", "contract", "application/json", `{"ProductId":1,"Quantity":1}`, 400, "invalid_order"},
 		{"unknown_field", "contract", "application/json", `{"productId":1,"quantity":1,"price":1}`, 400, "invalid_order"},
 		{"zero_quantity", "contract", "application/json", `{"productId":1,"quantity":0}`, 400, "invalid_order"},
 		{"large_quantity", "contract", "application/json", `{"productId":1,"quantity":101}`, 400, "invalid_order"},

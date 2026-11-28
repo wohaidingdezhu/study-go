@@ -2,6 +2,8 @@ package study;
 
 import com.fasterxml.jackson.databind.DeserializationFeature;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.fasterxml.jackson.databind.MapperFeature;
+import com.fasterxml.jackson.databind.json.JsonMapper;
 import com.rabbitmq.client.Channel;
 import com.rabbitmq.client.ConnectionFactory;
 import com.rabbitmq.client.Delivery;
@@ -14,11 +16,24 @@ import java.util.concurrent.CountDownLatch;
 // 消费者从消息队列接收“订单已创建”事件，独立写入通知数据库，使下单与通知处理可以异步推进。
 public class NotificationWorker {
     private static final String QUEUE = "order.created";
-    private static final ObjectMapper JSON = new ObjectMapper()
-            .enable(DeserializationFeature.FAIL_ON_TRAILING_TOKENS);
+    // eventId 是去重键。把 41.9 截断成 41 会占用另一条事件的编号。
+    private static final ObjectMapper JSON = JsonMapper.builder()
+            .disable(DeserializationFeature.ACCEPT_FLOAT_AS_INT)
+            .disable(MapperFeature.ALLOW_COERCION_OF_SCALARS)
+            .enable(DeserializationFeature.FAIL_ON_TRAILING_TOKENS)
+            .build();
 
     // 字段与 Go relay 发布的 JSON 一一对应，两种语言通过这个约定协作。
-    private record OrderCreated(long eventId, String type, long orderId) {}
+    record OrderCreated(long eventId, String type, long orderId) {}
+
+    static OrderCreated decodeEvent(byte[] body) throws IOException {
+        var event = JSON.readValue(body, OrderCreated.class);
+        if (event == null || event.eventId() < 1 || event.orderId() < 1
+                || !"order.created.v1".equals(event.type())) {
+            throw new IOException("invalid order.created.v1 event");
+        }
+        return event;
+    }
 
     public static void main(String[] args) throws Exception {
         var factory = new ConnectionFactory();
@@ -54,11 +69,7 @@ public class NotificationWorker {
         long tag = delivery.getEnvelope().getDeliveryTag();
         OrderCreated event;
         try {
-            event = JSON.readValue(delivery.getBody(), OrderCreated.class);
-            if (event == null || event.eventId() < 1 || event.orderId() < 1
-                    || !"order.created.v1".equals(event.type())) {
-                throw new IOException("invalid order.created.v1 event");
-            }
+            event = decodeEvent(delivery.getBody());
         } catch (IOException e) {
             // 消息格式错了，重复投递也不会修好。false 告诉 RabbitMQ 把它转入死信流程。
             System.err.println("Rejecting invalid event: " + e.getMessage());

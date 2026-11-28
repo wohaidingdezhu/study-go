@@ -53,7 +53,7 @@ Go 测试放在 `order_test` 包里，只使用对外公开的存储方法。Jav
 mvn -f java/pom.xml -Dtest=OrderHttpTest test
 ```
 
-Go 显示四个顶层 HTTP 测试通过。Java 的 `OrderHttpTest` 显示 `Tests run: 34, Failures: 0, Errors: 0, Skipped: 0`：18 次拒绝下单测试、一次创建与重试链路、14 次非法分页测试及一次分页链路。本节先读下单测试，分页部分留到 [第 16 章](16-order-history-api.md#自动验证分页边界) 对照。
+Go 显示四个顶层 HTTP 测试通过。Java 的 `OrderHttpTest` 应通过 35 个用例，涵盖 19 次拒绝下单、一次创建与重试、14 次非法分页及一次正常分页。本节先读下单测试，分页部分留到[第 16 章](16-order-history-api.md#自动验证分页边界)对照。
 
 打开 [Go HTTP 测试](../go/order/http_test.go) 和 [Java HTTP 测试](../java/src/test/java/study/OrderHttpTest.java)，先找到输入表，再找发送请求和断言的位置。两边使用相同的场景名称，方便逐行对照。
 
@@ -62,7 +62,7 @@ Go 显示四个顶层 HTTP 测试通过。Java 的 `OrderHttpTest` 显示 `Tests
 | 请求头 | 缺少幂等键、键中含空格 | `400 invalid_idempotency_key` |
 | 媒体类型 | `text/plain` | `415 expected_json` |
 | JSON 格式与根类型 | 不完整 JSON、空正文、`null`、数组 | `400 invalid_order` |
-| 字段 | 缺少数量、额外传入 `price` | `400 invalid_order` |
+| 字段 | 缺少数量、额外传入 `price`、把 `productId` 写成 `ProductId` | `400 invalid_order` |
 | 数值 | 数量 0 或 101、字符串 `"1"`、小数、商品 ID 超出有符号 64 位整数范围 | `400 invalid_order` |
 | 输入边界 | 一个 JSON 后又跟一个 JSON、超过本项目 4096 字节上限 | `400 invalid_order` |
 | 业务规则 | 商品 999、购买数量 6 而库存为 5 | 分别为 `404 not_found`、`409 out_of_stock` |

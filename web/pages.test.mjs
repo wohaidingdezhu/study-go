@@ -2,6 +2,26 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import test from 'node:test';
 import { build } from 'esbuild';
+import { newShop, submitOrder } from './src/order-retry.js';
+
+test('retry lesson replays sold-out orders and distinguishes the two conflicts', () => {
+  const created = submitOrder(newShop(), 'A', 5);
+  assert.equal(created.outcome, 'created');
+  assert.equal(created.shop.stock, 0);
+  for (const [key, quantity, outcome] of [['A', 5, 'replay'], ['A', 1, 'conflict'], ['B', 1, 'shortage']]) {
+    const result = submitOrder(created.shop, key, quantity);
+    assert.equal(result.outcome, outcome);
+    assert.deepEqual(result.shop, { stock: 0, orders: [{ id: 1, key: 'A', quantity: 5 }] });
+  }
+  // 库存不足时不占用新键，减少数量后还能成功购买。
+  const partial = submitOrder(newShop(), 'A', 2);
+  const failed = submitOrder(partial.shop, 'B', 5);
+  const smaller = submitOrder(failed.shop, 'B', 1);
+  assert.equal(failed.outcome, 'shortage');
+  assert.equal(smaller.outcome, 'created');
+  assert.equal(smaller.shop.stock, 2);
+  assert.equal(smaller.shop.orders[1].id, 2);
+});
 
 // 按静态版的实际构建路径载入题库，验证真实适配器如何处理旧浏览器进度。
 const bundle = await build({
@@ -18,7 +38,7 @@ const [existing, added] = task.cards;
 const savedSchedule = { date: '2099-01-01', streak: 3 };
 const storageKey = 'study-go:progress:v1';
 
-function browserProgress(progress, locks) {
+function browserProgress(progress, locks = { request: (_key, commit) => commit() }) {
   let value = JSON.stringify(progress);
   let writes = 0;
   globalThis.location = { origin: 'https://study.example' };
@@ -72,10 +92,26 @@ test('saving a practice queues its cards and preserves a previous review score',
   const storage = browserProgress({ notes: { cache: '旧证据' }, reviews: { [existing.id]: savedSchedule } });
   await pagesRequest('/api/practice/cache', {
     method: 'POST',
-    body: JSON.stringify({ evidence: '第二次验证' }),
+    body: JSON.stringify({ evidence: '第二次验证', expectedRevision: 1 }),
   });
   const saved = storage.read();
   assert.equal(saved.notes.cache, '第二次验证');
   assert.equal(Object.keys(saved.reviews).length, task.cards.length);
   assert.deepEqual(saved.reviews[existing.id], savedSchedule);
+});
+
+test('two editors cannot overwrite an updated practice or change its review schedule', async () => {
+  const storage = browserProgress({ notes: { cache: '旧笔记' }, reviews: { [existing.id]: savedSchedule } });
+  const save = (evidence, expectedRevision) => pagesRequest('/api/practice/cache', {
+    method: 'POST', body: JSON.stringify({ evidence, expectedRevision }),
+  });
+  const { tasks } = await pagesRequest('/api/study');
+  const original = tasks.find(row => row.id === 'cache').revision;
+  assert.equal(original, 1);
+  assert.equal((await save('新笔记', original)).revision, 2);
+  await assert.rejects(save('旧窗口的草稿', original), { status: 409 });
+  assert.equal(storage.read().notes.cache, '新笔记');
+  assert.equal((await save('核对后合并', 2)).revision, 3);
+  assert.equal((await save('核对后合并', 2)).revision, 3);
+  assert.deepEqual(storage.read().reviews[existing.id], savedSchedule);
 });

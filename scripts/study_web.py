@@ -24,7 +24,7 @@ AGENT_PATHS = {
     "POST": re.compile(r"/runs(?:/[1-9][0-9]*/(?:cancel|retry))?\Z"),
 }
 GUIDE_DIRS = {"docs", "exercises", "go", "java", "labs", "scripts"}
-GUIDE_TYPES = {".md", ".go", ".java", ".py", ".sh", ".sql", ".yaml", ".xml", ".cjs", ".js"}
+GUIDE_TYPES = {".md", ".go", ".java", ".py", ".sh", ".sql", ".lua", ".yaml", ".xml", ".cjs", ".js"}
 
 
 class RequestError(Exception):
@@ -97,11 +97,13 @@ class StudyHandler(BaseHTTPRequestHandler):
                 with db:
                     db.execute("BEGIN")
                     sync_review_cards(db, tasks)
-                    evidence = dict(db.execute("SELECT task_id, evidence FROM practice"))
+                    evidence = {key: (note, revision) for key, note, revision in
+                                db.execute("SELECT task_id, evidence, revision FROM practice")}
                     queue = due_cards(db, cards)
                 return {
                     "tasks": [{**{key: task[key] for key in ("id", "title", "guide", "practice", "evidence")},
-                               "note": evidence.get(task["id"])} for task in tasks.values()],
+                               "note": evidence.get(task["id"], (None, 0))[0],
+                               "revision": evidence.get(task["id"], (None, 0))[1]} for task in tasks.values()],
                     "due": [{"id": card_id, "task": cards[card_id][0]["title"],
                              "question": cards[card_id][1]["question"], "date": due, "streak": streak}
                             for card_id, streak, due in queue],
@@ -110,11 +112,17 @@ class StudyHandler(BaseHTTPRequestHandler):
                 task_id = path.removeprefix("/api/practice/")
                 if task_id not in tasks:
                     raise RequestError(404, "找不到这项练习。")
-                note = self.read_json().get("evidence")
+                payload = self.read_json()
+                note = payload.get("evidence")
+                previous = payload.get("expectedRevision", 0)
+                if type(previous) is not int or previous < 0:
+                    raise RequestError(400, "笔记版本无效，请重新读取。")
                 if not isinstance(note, str) or not 0 < len(note.strip()) <= 2000:
                     raise RequestError(400, "请写一条实际结果，最多 2000 字。")
-                record_practice(db, tasks[task_id], note.strip())
-                return {"saved": True}
+                revision = record_practice(db, tasks[task_id], note.strip(), previous)
+                if revision is None:
+                    raise RequestError(409, "这条笔记已有新版本，请对照后再保存。")
+                return {"saved": True, "revision": revision}
             if path.startswith("/api/review/"):
                 card_id = path.removeprefix("/api/review/")
                 if card_id not in cards:

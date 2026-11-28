@@ -51,7 +51,7 @@ class OrderHttpTest {
     }
 
     static Stream<Arguments> invalidOrders() {
-        // 与 Go 表格使用同样的 18 种输入。每行都是独立的参数化测试。
+        // 与 Go 表格使用相同输入。每行都是独立的参数化测试。
         return Stream.of(
                 Arguments.of("missing_key", "", "application/json", VALID_ORDER, 400, "invalid_idempotency_key"),
                 Arguments.of("invalid_key", "bad key", "application/json", VALID_ORDER, 400, "invalid_idempotency_key"),
@@ -61,6 +61,7 @@ class OrderHttpTest {
                 Arguments.of("null_body", "contract", "application/json", "null", 400, "invalid_order"),
                 Arguments.of("array_body", "contract", "application/json", "[]", 400, "invalid_order"),
                 Arguments.of("missing_quantity", "contract", "application/json", "{\"productId\":1}", 400, "invalid_order"),
+                Arguments.of("wrong_case", "contract", "application/json", "{\"ProductId\":1,\"Quantity\":1}", 400, "invalid_order"),
                 Arguments.of("unknown_field", "contract", "application/json", "{\"productId\":1,\"quantity\":1,\"price\":1}", 400, "invalid_order"),
                 Arguments.of("zero_quantity", "contract", "application/json", "{\"productId\":1,\"quantity\":0}", 400, "invalid_order"),
                 Arguments.of("large_quantity", "contract", "application/json", "{\"productId\":1,\"quantity\":101}", 400, "invalid_order"),

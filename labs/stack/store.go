@@ -31,27 +31,42 @@ func productKey(id int64) string {
 	return fmt.Sprintf("product:%d", id)
 }
 
+func decodeCachedProduct(data []byte, id int64) (order.Product, bool) {
+	// 指针让“字段缺失或为 null”和“库存确实为 0”有不同的表示。
+	var entry struct {
+		ID    int64   `json:"id"`
+		Name  *string `json:"name"`
+		Stock *int    `json:"stock"`
+	}
+	if json.Unmarshal(data, &entry) != nil || entry.ID != id || entry.Name == nil ||
+		entry.Stock == nil || *entry.Stock < 0 {
+		return order.Product{}, false
+	}
+	return order.Product{ID: id, Name: *entry.Name, Stock: *entry.Stock}, true
+}
+
 func (s *orderStore) Product(ctx context.Context, id int64) (order.Product, error) {
 	// Cache-Aside 的读路径。先找 Redis，命中直接返回，未命中或缓存异常时回源 PostgreSQL。
 	// 回源指重新读取原始数据。应用自己负责查询和回填，数据库与 Redis 各自执行自己的命令。
 	key := productKey(id)
 	requestID := order.RequestID(ctx)
-	var product order.Product
 	cached, cacheErr := s.cache.Get(ctx, key).Bytes()
+	source := "BYPASS"
 	switch {
-	case cacheErr == nil && json.Unmarshal(cached, &product) == nil && product.ID == id:
-		log.Printf("cache HIT %s request_id=%s", key, requestID)
-		return product, nil
+	case cacheErr == nil:
+		if product, valid := decodeCachedProduct(cached, id); valid {
+			log.Printf("cache HIT %s request_id=%s", key, requestID)
+			return product, nil
+		}
 	case errors.Is(cacheErr, redis.Nil):
 		// redis.Nil 表示 GET 时键不存在，可能是首次读取，也可能是删除或过期后的正常未命中。
-		log.Printf("cache MISS %s request_id=%s", key, requestID)
-	default:
-		// BYPASS 表示本次跳过缓存，包括连接异常、无法解析或内容与商品 ID 不匹配。
-		log.Printf("cache BYPASS %s request_id=%s", key, requestID)
+		source = "MISS"
 	}
+	log.Printf("cache %s %s request_id=%s", source, key, requestID)
 
 	// $1 是参数占位符，Scan 按 SELECT 的列顺序把结果写到变量里。
 	// 参数绑定让 SQL 结构与输入值分别传递，可对照 Java JdbcTemplate 使用的 ? 占位符。
+	var product order.Product
 	err := s.db.QueryRow(ctx, "SELECT id, name, stock FROM products WHERE id = $1", id).
 		Scan(&product.ID, &product.Name, &product.Stock)
 	if errors.Is(err, pgx.ErrNoRows) {

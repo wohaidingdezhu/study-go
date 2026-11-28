@@ -2,6 +2,7 @@ package main
 
 import (
 	"fmt"
+	"os"
 	"sync"
 )
 
@@ -23,6 +24,10 @@ func (inventory *Inventory) reserve() bool {
 }
 
 func main() {
+	if len(os.Args) == 2 && os.Args[1] == "last-item" {
+		compareLastItem()
+		return
+	}
 	const attempts = 10
 	inventory := Inventory{stock: 3}
 	// 每个任务发送一次。缓冲区能装下所有结果，所以可以先等待，再统一读取。

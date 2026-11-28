@@ -2,7 +2,7 @@
 set -euo pipefail
 
 if [[ $# != 2 ]]; then
-  printf '用法：bash scripts/check-exercise.sh {stock-lookup|order-history} {go|java}\n' >&2
+  printf '用法：bash scripts/check-exercise.sh {stock-lookup|cart-check|order-history} {go|java}\n' >&2
   exit 2
 fi
 
@@ -10,6 +10,7 @@ exercise=$1
 language=$2
 case "$exercise" in
   stock-lookup) check_class=StockLookupCheck ;;
+  cart-check) check_class=CartCheckTest ;;
   order-history) check_class=OrderHistoryCheck ;;
   *) printf '未知练习：%s\n' "$exercise" >&2; exit 2 ;;
 esac

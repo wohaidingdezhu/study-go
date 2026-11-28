@@ -92,24 +92,24 @@ func HTTPServer(addr string, store Store) *http.Server {
 			return
 		}
 
-		// 先限制请求体的大小，再把 JSON 反序列化到 Go 的 Request。
-		// 反序列化把文本字段转换成程序中的结构体字段，可对照 Java 的 JSON 对象映射。
+		// map 保留 JSON 键的原始大小写，与 Java 的精确字段查找一致。
+		// 直接解到 struct 会忽略字段大小写，可能让拼错字段的请求也创建订单。
 		decoder := json.NewDecoder(http.MaxBytesReader(w, r.Body, 4096))
-		decoder.DisallowUnknownFields()
-		var request Request
-		if err := decoder.Decode(&request); err != nil {
+		var fields map[string]int64
+		if err := decoder.Decode(&fields); err != nil {
 			writeError(w, http.StatusBadRequest, "invalid_order")
 			return
 		}
 		// 再读一次应该到达输入末尾（EOF），确保请求体里恰好只有一个 JSON 值。
-		if err := decoder.Decode(new(any)); err != io.EOF ||
-			request.ProductID < 1 || request.Quantity < 1 || request.Quantity > 100 {
+		productID, quantity := fields["productId"], fields["quantity"]
+		if err := decoder.Decode(new(any)); err != io.EOF || len(fields) != 2 ||
+			productID < 1 || quantity < 1 || quantity > 100 {
 			writeError(w, http.StatusBadRequest, "invalid_order")
 			return
 		}
 
 		// 新建用 201，幂等重放用 200。Location 告诉客户端从哪里查这笔订单。
-		value, created, err := store.Create(r.Context(), key, request)
+		value, created, err := store.Create(r.Context(), key, Request{ProductID: productID, Quantity: int(quantity)})
 		status := http.StatusOK
 		if err == nil {
 			w.Header().Set("Location", "/orders/"+strconv.FormatInt(value.ID, 10))

@@ -1,7 +1,100 @@
 [
   {
+    "id": "read-product",
+    "title": "看懂商品库存",
+    "guide": "docs/backend-first-lesson.md · 浏览器和后台怎样合作",
+    "practice": "打开网页模拟查询，分别查看 1 号和 999 号商品，再读一读回复中的库存。",
+    "evidence": "能说出谁发出请求、谁查数据，以及商品卖光和商品不存在的区别。",
+    "cards": [
+      {
+        "id": "read-product-response",
+        "question": "网页查商品时，谁发出请求，谁给出响应？stock 为 0 和没有找到商品有什么区别？",
+        "answer": "浏览器发请求，后端查数据并返回响应。stock 为 0 表示商品存在但已售罄，没有找到表示没有这个编号的商品。",
+        "repair": "再做一次网页查询练习，比较成功回复与没有找到时的回复。"
+      }
+    ]
+  },
+  {
+    "id": "product-table",
+    "title": "数据库入门：从一张商品表查库存",
+    "guide": "docs/database-first-lesson.md · 从读表到第一条 SQL | labs/sqlite/product-table.sql · 带中文注释的 SQL",
+    "practice": "读讲义里的 SELECT 和 UPDATE，把编号换成 2 和 999。准备好后可在临时 SQLite 数据库里运行同一组操作。",
+    "evidence": "记录卖出一本前后的库存。用自己的话说明：查到一行且库存为 0，与查到零行各表示什么？",
+    "cards": [
+      {
+        "id": "product-table-rows",
+        "question": "同样是买不到，查 2 号商品得到一行 stock=0，查 999 号商品得到零行。网页分别应显示什么？",
+        "answer": "2 号商品存在，可以显示名称和已售罄；999 号商品不存在，应提示没有找到。",
+        "repair": "再打开商品表，分别查 2 号和 999 号，说出每次返回几行。"
+      },
+      {
+        "id": "product-table-where",
+        "question": "要卖出一本笔记本，WHERE id = 1 AND stock >= 1 分别检查了什么？改了零行能说明什么？",
+        "answer": "编号限定商品，库存条件要求至少还有一件。改了零行表示没有行同时满足两个条件，还需查询才能区分缺货和编号不存在。",
+        "repair": "先预测卖出 2 号和 999 号分别会改几行，再比较两次查询的结果。"
+      }
+    ]
+  },
+  {
+    "id": "order-journey",
+    "title": "从点购买到收到通知：跟完一笔订单",
+    "guide": "docs/backend-zero-to-one.md · 从空白需求到可验证的后端 | docs/07-trace-an-order.md · 用真实记录核对",
+    "practice": "先买一本笔记本，每一步只回答谁收到什么、哪些数据变了。最后让暂停的通知服务继续工作。",
+    "evidence": "用自己的话写下库存在哪一步减少，网页在哪一步看到成功，以及用什么记录证明通知已处理。",
+    "cards": [
+      {
+        "id": "journey-read-write",
+        "question": "商品页显示剩一本，为什么下单时还要再查库存够不够？谁负责最终扣减？",
+        "answer": "页面读到的是先前的结果，别的顾客可能已经购买。下单事务中的数据库条件更新负责检查和扣减。",
+        "repair": "让两个人先后看到最后一本，再画出两次扣减的次序。"
+      },
+      {
+        "id": "journey-proof",
+        "question": "顾客拿到了新订单号，还没看到通知。你要按什么顺序找证据？",
+        "answer": "用订单号查订单和同次提交的待发事件，再看是否已发布、消息是否在等待，最后按事件号核对通知库。",
+        "repair": "重看网页收到 201 的那一步，逐项说出哪些事已完成、哪些还可能在等待。"
+      }
+    ]
+  },
+  {
+    "id": "stock",
+    "title": "用 Go 和 Java 查一件商品的库存",
+    "guide": "exercises/stock-lookup/README.md · 同一业务规则的双语言练习",
+    "practice": "先跑 Go 和 Java 的失败用例，合上参考解实现其中一版，再凭相同规则翻译另一版。加一个商品 ID 的边界样例。",
+    "evidence": "两边原有检查通过，并解释 0 件库存为什么仍是一次成功查询。",
+    "cards": [
+      {
+        "id": "stock-absence",
+        "question": "手写 Go map 的存在性检查和 Java OptionalInt 的两种返回，覆盖零库存和商品不存在。",
+        "answer": "Go 用 stock, ok := stocks[id]，存在且售罄时是 0, true。Java 返回 OptionalInt.of(0)，查无商品时返回 OptionalInt.empty()。",
+        "repair": "分别写一个已售罄和一个缺失商品的断言，再运行两边练习检查。"
+      }
+    ]
+  },
+  {
+    "id": "cart-check",
+    "title": "独立写购物车库存预检",
+    "guide": "exercises/cart-check/README.md · 题目与检查命令 | docs/day-by-day-study-plan.md · 各阶段的独立验收",
+    "practice": "商品 1 有 5 件，同款分两行买。闭卷补全一门语言的预检，次日按相同规则用另一门重写。",
+    "evidence": "两版均通过。写下自己增加的混合商品用例、预期与实际结果、预检后的原库存，以及用了哪一条提示。",
+    "cards": [
+      {
+        "id": "cart-check-repeated-item",
+        "question": "商品 1 有 5 件，先买 2 件，中间买别的，最后又买它 4 件。逐行查原表会漏掉什么？预检后原表该是多少？",
+        "answer": "后一次必须考虑本车先前的 2 件，实际只余 3 件可分配，因此整车预检失败。预检只读库存快照，调用结束后原表仍是 5。",
+        "repair": "画三行商品和每行处理后的本车余额；把最后的 4 改成 3，预测并验证这一次的结果。"
+      },
+      {
+        "id": "cart-check-last-item",
+        "question": "两位顾客对最后一件商品都得到预检通过。提交订单时，要看哪个操作的结果才能知道谁买到了？",
+        "answer": "两份预检可能读到同一个快照。下单事务对当前库存执行带条件的更新，检查更新行数，再随订单事务提交。只有成功扣减并提交的一笔买到。",
+        "repair": "画出两次先读、两次后写的顺序。学到数据库章节后，在两连接实验里比较先提交和先回滚的情形。"
+      }
+    ]
+  },
+  {
     "id": "http",
-    "title": "用同一请求走通 Go 和 Java",
+    "title": "查商品，再试着下一笔订单",
     "guide": "docs/02-http.md · 亲手创建订单并重试 | docs/08-tests.md · 自动验证 HTTP 契约",
     "practice": "先写出预测，再在 Go 8080 和 Java 8081 的内存服务各做一次商品查询、无效数量下单和正常下单。沿 handler 找到存储层。",
     "evidence": "两边的 200、400、201 和 Location。说明路径参数、JSON 请求体与请求头各放了什么。",
@@ -50,21 +143,6 @@
         "question": "查询商品 999 得到 404，和关停 Java 服务后查询商品 1 有何不同？",
         "answer": "404 表示请求到达服务、服务返回了 HTTP 响应。关停后 Java 请求收不到 HTTP 响应，Go 请求独立完成。",
         "repair": "只停止这次练习的 Java 进程，用同一窗口观察两张结果卡。"
-      }
-    ]
-  },
-  {
-    "id": "stock",
-    "title": "分清零库存和缺失键",
-    "guide": "exercises/stock-lookup/README.md · 同一业务规则的双语言练习",
-    "practice": "先跑 Go 和 Java 的失败用例，合上参考解实现其中一版，再凭相同规则翻译另一版。加一个商品 ID 的边界样例。",
-    "evidence": "两边原有检查通过，并解释 0 件库存为什么仍是一次成功查询。",
-    "cards": [
-      {
-        "id": "stock-absence",
-        "question": "手写 Go map 的存在性检查和 Java OptionalInt 的两种返回，覆盖零库存和商品不存在。",
-        "answer": "Go 用 stock, ok := stocks[id]，存在且售罄时是 0, true。Java 返回 OptionalInt.of(0)，查无商品时返回 OptionalInt.empty()。",
-        "repair": "分别写一个已售罄和一个缺失商品的断言，再运行两边练习检查。"
       }
     ]
   },
@@ -131,7 +209,7 @@
   {
     "id": "concurrency",
     "title": "从并发扣库存看进程内的锁",
-    "guide": "docs/01-languages.md · 并发扣库存 | docs/03-database.md · 并发下单",
+    "guide": "docs/01-languages.md · 并发扣库存 | docs/concurrency-and-cancellation.md · 两人抢最后一件 | docs/03-database.md · 并发下单 | docs/study-system.md · 两份笔记的版本冲突",
     "practice": "改两版并发演示为 1 件库存、20 次尝试，重复三次。指明 Go Mutex 和 Java synchronized 保护的临界区。",
     "evidence": "每次恰好 1 次成功，最终库存为 0。能解释多进程为何要把约束放到共享数据库。",
     "cards": [
@@ -140,13 +218,25 @@
         "question": "如果只锁扣减操作，先在锁外读库存，会发生什么？加第二个 API 实例又会怎样？",
         "answer": "两个线程可能同时读到最后一件库存，随后都扣减。检查和修改要在同一个临界区。不同 API 实例各有自己的锁，要依赖数据库的条件更新和事务。",
         "repair": "画出两个并发请求都读到 stock=1 的时间线，再标出临界区的起止位置。"
+      },
+      {
+        "id": "concurrency-lost-update",
+        "question": "库存从 1 变成 0，Go 的竞态检测也没报错。怎样验证有没有超卖？",
+        "answer": "还要数成功卖出的件数。两位顾客可能各自持锁读到旧值 1，随后各自写回 0 并成功。初始库存应等于成功卖出的件数加上余量，检查和扣减需要同一个临界区。",
+        "repair": "重跑 Go 和 Java 的 last-item 实验，分别用 split 和 atomic 的结果检验库存等式。"
+      },
+      {
+        "id": "concurrency-note-revision",
+        "question": "A 和 B 打开同一份笔记，各自写了不同草稿。A 已保存，B 的保存请求应带什么信息？",
+        "answer": "B 应带上开始编辑时的版本。存储层在同一次受保护的操作中比较版本并写入；发现版本不同就保留已保存内容，让 B 对照新版本合并草稿。",
+        "repair": "用工作台两个标签页重复笔记实验，指出版本何时读取、何时检查、哪一步允许再次保存。"
       }
     ]
   },
   {
     "id": "database",
     "title": "用 PostgreSQL 保证订单正确",
-    "guide": "docs/03-database.md · 事务和并发 | docs/10-sql-performance.md · 用两个连接观察锁等待",
+    "guide": "docs/03-database.md · 事务和并发 | docs/last-item-postgres.md · 两连接抢最后一件 | docs/10-sql-performance.md · 用两个连接观察锁等待",
     "practice": "在独立练习栈查一笔订单的库存、订单、outbox。再用两个 SQL 会话模拟争抢最后一件库存。",
     "evidence": "一笔订单对应一条 outbox。指出失败时回滚的写入，并记录一次锁等待或条件更新影响行数。",
     "cards": [
@@ -154,13 +244,13 @@
         "id": "database-transaction",
         "question": "库存已经扣减，但写 outbox 失败。该回滚哪些内容？画出提交边界。",
         "answer": "同一事务回滚订单、库存扣减和 outbox。提交成功之后 relay 才能读到可发布的 outbox。",
-        "repair": "对照 labs/stack/store.go，把 BEGIN、三条写入与 COMMIT 各标一次。"
+        "repair": "按第 03 章运行 outbox-rollback.sql，闭卷写下 before_event、rolled_back、committed 的库存、订单数和事件数，再圈出 Go 代码的提交位置。"
       },
       {
         "id": "database-atomic",
         "question": "两个请求竞争最后一件库存，WHERE stock >= quantity 为什么有效，怎样知道谁成功？",
         "answer": "条件判断和扣减在同一条 UPDATE 中，PostgreSQL 串行修改同一行。在本项目的 READ COMMITTED 下，等到锁的更新会重新检查条件。影响行数为 0 表示未扣到。",
-        "repair": "用两个 psql 会话在练习库中复现等待，提交后检查第二条 UPDATE 的影响行数。"
+        "repair": "做两连接抢最后一件实验，只改变 A 最后提交还是回滚。从 B 的 UPDATE 0 或 UPDATE 1 推导谁买到，再解释为何最终余量相同。"
       },
       {
         "id": "database-constraint-scope",
@@ -244,16 +334,28 @@
         "repair": "在练习栈触发一次 BYPASS，按请求 ID 找到日志并核对 HTTP 状态。"
       },
       {
+        "id": "cache-optional-stock",
+        "question": "缓存里有商品编号和名称，但没有 stock；另一份写着 stock=0。数据库还有 5 件，两次分别会显示几件？",
+        "answer": "缺库存字段会 BYPASS，读库显示 5。完整且未过期的零库存缓存会 HIT，显示 0。字段完整与数据新鲜是两个不同的判断。",
+        "repair": "在第 04 章运行三个库存解码子测试，闭卷解释 nil、指向 0 的指针和数据库当前库存。"
+      },
+      {
         "id": "cache-stale",
         "question": "写库后删缓存，旧库存仍可能被谁写回来？画出操作顺序。",
         "answer": "并发读先从库取得旧值，写请求随后提交并删除缓存，读请求最后才回填旧值。TTL 限制条目的存活，库存扣减的最终校验仍由数据库执行。",
-        "repair": "写出读旧值、写库提交、删缓存、回填旧值四步，并标出哪一步晚到了。"
+        "repair": "先画出 A 读库、B 提交并删键、A 回填的时间线。运行第 11 章两版实验，解释 late-fill 为什么第 21 秒仍显示 5、第 28 秒才显示 4。"
+      },
+      {
+        "id": "cache-rate-window",
+        "question": "A 在同一窗口的第 4 次请求被拒绝。B 第一次会怎样？如果每次访问都重设过期时间，持续访问的 A 会怎样？",
+        "answer": "B 的键独立，第一次计数为 1 并放行。当前脚本只在首次计数时设置期限。如果每次都续期且请求间隔一直短于窗口，A 的键将持续存在，计数继续增长，后续请求持续被拒绝。",
+        "repair": "运行第 11 章窗口实验，对照 A、B 的输出，在 Lua 中指出哪一行决定过期时间。"
       },
       {
         "id": "cache-miss-bypass",
         "question": "第一次 GET 的 MISS 与 Redis 故障时的 BYPASS 有什么区别？缓存里 stock=5 能否直接证明现在还能买 5 件？",
         "answer": "MISS 表示 Redis 返回键不存在，BYPASS 表示连接异常或缓存内容无法使用，两者都走数据库回源。缓存库存可能暂时落后数据库，下单仍依赖数据库事务里的条件更新判断数量。",
-        "repair": "沿 Product 的三个分支对照日志，再找到 Create 中带 stock >= quantity 的 UPDATE。"
+        "repair": "运行 python3 scripts/trace-cache-reads.py，用第三、四次请求 ID 找到 BYPASS 后回填成功的证据，再找到 Create 中带 stock >= quantity 的 UPDATE。"
       }
     ]
   },
@@ -268,7 +370,7 @@
         "id": "messaging-duplicate",
         "question": "Go relay 收到发布确认后立刻崩溃，Java 会不会看到同一事件两次？用什么去重？",
         "answer": "若 relay 还没保存 published_at，重启后会再次尝试发布。Java 消费者用事件 ID 和数据库唯一约束去重。",
-        "repair": "各指出一个位置，分别对应 Go 标记已发布与 Java 按事件 ID 去重。"
+        "repair": "运行第 05 章三次投递实验，解释第二行为什么仍是 redelivered=false，再指出 Java 用什么字段去重。"
       },
       {
         "id": "messaging-ack",
@@ -361,6 +463,12 @@
     "evidence": "保留正常查询的三步事件和无匹配时的空引用，指出固定规则模型的代码位置，以及 HTTP 请求和工具请求各由谁校验。",
     "cards": [
       {
+        "id": "agent-loop-tool-calls",
+        "question": "同样出现 tool_requested，工具执行中报错与执行前被拒绝，实际调用次数分别是多少？怎样测到？",
+        "answer": "报错路径进入工具一次，被拒绝时进入零次。把闭包放进工具表，在函数体内递增计数，再分别核对 run_failed 和 tool_denied。",
+        "repair": "运行 TestToolBoundary，对照 tool_error 和 denied_before_call 两行输出，标出 Engine.Advance 内的权限检查位置。"
+      },
+      {
         "id": "agent-loop-feedback",
         "question": "一次 Agent 工具调用怎样从模型提出请求走到最终回答？工具结果要传给谁？",
         "answer": "Model.Next 提出 ToolCall，Engine 保存请求，下一步校验并执行工具。工具结果写进 Observations，下一轮 Model.Next 读取结果后提出调用或回答，执行器检查终止条件与引用。",
@@ -424,7 +532,7 @@
         "id": "agent-eval-grounding",
         "question": "回答里的引用 ID 都来自本次检索，是否就能证明回答内容正确？怎样进一步检查？",
         "answer": "引用存在性只证明 ID 来自证据，仍需检查资料是否相关、内容是否支持具体结论和任务是否完成。固定问题与预期行为，保留工具轨迹，对真实模型重复采样并检查证据支持率。",
-        "repair": "构造一个引用 cache-fallback 却声称缓存永远可用的答案，指出现有 grounded 检查缺少哪项验证。"
+        "repair": "运行 (cd labs/stack && go run ./cmd/agent-evidence-lab)，记录“只换结论”的执行状态、评估结果和手册原句。合上源码解释为什么会出现这个组合。"
       },
       {
         "id": "agent-eval-injection",

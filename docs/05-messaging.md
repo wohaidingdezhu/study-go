@@ -47,6 +47,27 @@ docker compose -f labs/stack/compose.yaml logs --tail=15 relay notifications
 
 等待 relay 再次发布。消费者日志出现 `Ignored duplicate`，订单对应的通知仍只有一行。
 
+## 同一事件收到三次，哪些算队列重投
+
+假设订单 7 已提交，outbox 里的事件编号为 41。Go relay 发出事件后退出，没能写下 `published_at`，恢复后又发一次。**先预测**：第二次发布的消息到了 Java 这边，RabbitMQ 的 `redelivered` 一定为真吗？如果消费者把这条消息放回队列，再读一次呢？
+
+从仓库根目录运行。脚本通过 RabbitMQ 管理接口在独立队列做实验，每次创建新队列，结束时清理。已启动常规实验栈时直接运行第二行；已启动独立练习栈时运行 `python3 scripts/trace-message-delivery.py --port 25672`。[带注释的实验脚本](../scripts/trace-message-delivery.py)
+
+```bash
+docker compose -f labs/stack/compose.yaml up -d --wait rabbitmq
+python3 scripts/trace-message-delivery.py
+```
+
+| 你会看到 | eventId | redelivered | 原因 |
+| --- | --- | --- | --- |
+| 第一次发布 | 41 | false | 第一条队列消息首次交付，实验确认并移除它 |
+| 同事件再发布 | 41 | false | 第二次发布产生另一条队列消息，这也是它的首次交付 |
+| 队列再次投递 | 41 | true | 实验把第二条消息放回队列，broker 再次交付它 |
+
+这里主动再发布和重新入队，让两个故障窗口对应的投递行为可以分别观察。脚本只操作 RabbitMQ；要观察项目里实际的 Java 写库结果，做上一节的重放实验。消费代码每次都把 `eventId` 交给通知表的唯一约束处理。如果只在 `redelivered=true` 时去重，表格第二行就会漏掉。管理接口适合学习和排查，项目服务实际使用 AMQP。[Java 消费者](../java/src/main/java/study/NotificationWorker.java) · [RabbitMQ 重投语义](https://www.rabbitmq.com/docs/reliability) · [管理接口的取消息参数](https://www.rabbitmq.com/docs/http-api-reference#post-apiqueuesvhostnameget)
+
+**明天闭卷复习**：同一个事件有三条投递记录，数据库只有一条通知。面试官问“发送过几次，消费成功几次”，你还需要哪些证据？尝试把 relay 发布日志、Java 的 `Processed` / `Ignored duplicate` 和通知表按同一个事件编号关联起来。
+
 ## 练习
 
 往队列发一条无法解析的消息，观察 `order.created.dead`。这个命令用本地管理 API 模拟传错格式的生产者。

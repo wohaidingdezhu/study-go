@@ -13,6 +13,29 @@
 
 TTL 限制这次旧值在缓存里可存多久。是否愿意看到这段旧结果取决于读接口的业务要求。更严格的读可直接读主库，或者让写入的数据带版本并在并发读写时避免旧值覆盖。设计时列出写成功、删缓存失败、回填延迟这三种情况，说明每种情况靠什么收敛。 [Redis Cache-Aside](https://redis.io/docs/latest/develop/use-cases/cache-aside/)
 
+### 两次回填的顺序实验
+
+从仓库根目录运行下面两条命令。Go 1.22+ 和 JDK 21+ 即可。实验把数据库库存和缓存条目放在内存，用整数表示经过的秒数。每次运行都会从库存 5 开始。
+
+```bash
+(cd go && go run ./cmd/cache-aside-lab)
+java java/src/main/java/study/CacheAsideLab.java
+```
+
+先预测第 9 秒的结果。两组中 A 都在第 0 秒从库里读到 5，B 都在第 4 秒把库存减为 4、提交并删除缓存。唯一改变的是 A 回填的时刻。输出中的 `display` 是商品页读到的库存，`db` 是同一时刻库里的库存。
+
+| 逻辑时间 | A 在第 0 秒回填（early-fill） | A 在第 8 秒回填（late-fill） |
+| --- | --- | --- |
+| 第 9 秒 | MISS，显示 4。B 已删键，这次读取回源并写入 4 | HIT，显示 5。B 删键后，A 又写入了先前读到的 5 |
+| 第 21 秒 | HIT，显示 4 | HIT，仍显示 5。旧值在第 8 秒写入，有效期到第 28 秒 |
+| 第 28 秒 | HIT，显示 4。第 9 秒回填的条目到第 29 秒才过期 | MISS，显示 4。这次读取发现过期，从库里重新取值 |
+
+**对照源码。** 先找到保存 `snapshot` 的一行，再找到写入缓存的 `fill`。Go 用指针和 `nil` 表示可缺失的条目，读取时返回库存和命中状态两个值。Java 用 `record Entry` 保存库存和截止时间，用 `record Read` 把两个结果一起返回。两版都在 `now < expiresAt` 时命中，能反复重放同一顺序。[Go 示例](../go/cmd/cache-aside-lab/main.go) · [Java 示例](../java/src/main/java/study/CacheAsideLab.java)
+
+**做一个变式。** 把延迟回填从第 8 秒改到第 9 秒，保持回填先于第 9 秒的查询。先写下第 28 秒的命中状态和展示库存，再重跑核对。此时旧条目要到第 29 秒才过期，第 28 秒应输出 `HIT display=5 db=4`。
+
+**回到真实服务。** 打开 Go 存储层的 `Product`，从读取数据库结果跟到带 20 秒 TTL 的 Redis `Set`，再到 `Create` 找到事务提交后的 `Del`。在第 04 章的练习栈用日志观察命中和故障回源。纸上圈出两个请求可能交错的位置，解释为什么下单扣库存仍交给数据库的条件更新。[订单存储实现](../labs/stack/store.go) · [Redis 练习](04-cache.md)
+
 | 现象 | 先看什么 | 可实验的应对措施 |
 | --- | --- | --- |
 | 穿透：请求大量不存在的商品 | 404 和数据库缺失查询是否一起上升 | 短暂缓存「未找到」，同时限制无效查询流量 |
@@ -30,17 +53,35 @@ Redis 的 RDB 在某个时间点保存快照，AOF 记录写操作。重启后�
 
 ## 实验：把计数和设置过期放在一起
 
+从仓库根目录运行下面两条命令。第一条启动独立练习栈的 Redis，第二条直接执行本章的 Lua。运行前先预测两个结果：A 的第四次请求被拒绝之后，B 的第一次请求会怎样？A 的同一个键过期后，再访问时计数是多少？
+
+```bash
+bash scripts/practice-stack.sh up -d --wait redis
+python3 scripts/trace-rate-window.py
+```
+
+| 操作 | 应看到的结果 | 可以解释什么 |
+| --- | --- | --- |
+| A 连续请求四次 | 放行值依次为 1、1、1、0，计数到 4 | 被拒绝的请求也执行了递增 |
+| 比较 A 第一次与第四次后的到期时间 | 两次读到相同的绝对时间 | 后续请求共用第一次请求建立的 5 秒窗口 |
+| B 第一次请求 | 放行 1，计数 1 | 两个调用方使用独立的键 |
+| A 的键过期后再次请求 | 放行 1，计数回到 1 | 同一个键重新开始计数 |
+
+脚本为每轮生成新的键。输出中的剩余毫秒数会随本机执行速度变化。读源码时找出 `count == 1` 的分支，再解释如果每次请求都重设到期时间，持续访问的调用方何时才能重新获得配额。若第一轮还没跑完计数就回到 1，检查四次调用是否跨过了窗口，可调大练习脚本中的 `WINDOW_MS` 再试。[实验代码](../scripts/trace-rate-window.py) · [Lua 源码](../labs/redis/fixed-window.lua)
+
+### 逐条观察 Redis 返回值
+
 同一个调用方在窗口内允许 3 次请求。可以用 Redis `INCR` 维护计数。如果把首次设置过期放在另一条命令，进程在中间退出时会留下无过期的计数键。[Lua 脚本](../labs/redis/fixed-window.lua) 把两步放在同一次 Redis 执行中。在项目根目录运行。
 
 ```bash
 key="rate:study:$(date +%s)"
 for request in 1 2 3 4; do
   printf '请求 %s\n' "$request"
-  docker compose -f labs/stack/compose.yaml exec -T redis sh -c \
+  bash scripts/practice-stack.sh exec -T redis sh -c \
     'redis-cli --raw EVAL "$(cat)" 1 "$1" 3 60000' sh "$key" \
     < labs/redis/fixed-window.lua
 done
-docker compose -f labs/stack/compose.yaml exec -T redis redis-cli PTTL "$key"
+bash scripts/practice-stack.sh exec -T redis redis-cli PTTL "$key"
 ```
 
 每次返回三行，依次是是否放行（1 或 0）、窗口内计数、剩余毫秒数。前 3 次放行，第 4 次返回 0，TTL 不会因后续请求被重置。等过期后用同一个键再执行一条命令，计数应重新从 1 开始。想快速验证过期，可以把窗口改成 3000ms，并用一个新键。

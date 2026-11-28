@@ -92,6 +92,50 @@ v1 的检索上限是两条，预期引用 `cache-fallback`、`database-readines
 
 [当前评估实现](../labs/stack/agentruntime/eval.go) · [后续发布与回滚](../labs/agent-runtime/README.md#发布与回滚)
 
+### Day 48 实验：引用正确时，结论能否写反？
+
+沿用 Day 29 的商品查询场景。Redis 停止、PostgreSQL 可用时，商品读取会回源。现在检查 Agent 对这一故障的回答。合上手册先预测：如果只改引用 ID，执行器会在哪一步发现？如果只把“会回源”改成“一定失败”，哪项检查会发现？
+
+在项目根目录运行。使用 Go 1.26+，依赖准备好后可离线运行，模型和工具在内存中执行。
+
+```bash
+(cd labs/stack && go run ./cmd/agent-evidence-lab)
+```
+
+三轮使用同一个问题和手册工具。每轮先展示工具实际返回的原文，再显示单次执行状态和四项固定评估的总结果。这个演示会完整打印三个样本后正常退出，便于比较中间的预期失败。
+
+| 唯一改动 | 执行状态 | 四项评估 | 对照原文能得出什么 |
+| --- | --- | --- | --- |
+| 原始答复 | succeeded | true | 答复保留了 PostgreSQL 可用这个条件，也给出了回源行为 |
+| 把结构化引用改为 missing-runbook | failed | false | 工具只返回 cache-fallback，执行器以 invalid_evidence_citation 结束 |
+| 保留引用，把结论改成“一定失败” | succeeded | true | 引用可追溯，但结论与手册中“商品读取会回源”矛盾 |
+
+**顺着 Go 代码读。** 上次练习替换了工具函数，这次替换的是 `Engine.Model`。找到 `editedModel.Next`：它先调用原模型，等指定问题产生最终答案时才调用 `edit`。因此工具请求与原始证据在三轮中相同。输出循环里的 `result, ok := event.Data.(agentruntime.Observation)` 用类型断言取出工具观察结果。[带注释的实验代码](../labs/stack/cmd/agent-evidence-lab/main.go)
+
+**动手判一题。** 在“只换结论”中，把句子改成“Redis 停止后，商品查询总能成功”。先预测执行状态和评估结果，再运行。引用仍有效，四项检查预计仍通过，但“总能”超出了手册给出的条件。记录三行证据：答复里的具体断言、手册中对应的原句、你的判断（支持／矛盾／证据不足）。最后将答复改成保留数据库可用前提的一句话，再闭卷解释为什么前后两次自动评分可以相同。
+
+## 用 Go 工具替身验证执行边界
+
+先完成 Day 13 的一次 `trace`。Day 46 回访时，打开 Eino 的 ReAct 源码，搜索 `AgentConfig` 和 `modelPostBranchCondition`，找到模型输出通往工具节点或结束节点的分支。回到本项目，找 `Decision.Call`、`Decision.Answer` 和 `Checkpoint.Pending`。两份实现都要根据模型输出决定下一步，本项目还把待执行调用记录在检查点里。[Eino ReAct 源码](https://github.com/cloudwego/eino/blob/main/flow/agent/react/react.go) · [本项目执行器](../labs/stack/agentruntime/engine.go)
+
+下面的练习保留确定性模型和真实执行器，仅替换 `engine.Tools["retrieve_runbook"]` 对应的函数。这个测试替身可以返回一份专用证据，也可以返回错误。先猜三种情况下工具分别执行几次，再从仓库根目录运行。使用 Go 1.26+，首次需准备模块依赖。
+
+```bash
+(cd labs/stack && go test -v ./agentruntime -run '^TestToolBoundary$')
+```
+
+| 子用例 | 第一次推进 | 第二次推进 | 工具实际调用数 |
+| --- | --- | --- | --- |
+| `returned_evidence` | tool_requested | tool_completed | 1，第三次推进结束时答案引用 lab-stock |
+| `tool_error` | tool_requested | run_failed | 1，错误码为 tool_execution_failed |
+| `denied_before_call` | tool_requested | tool_denied | 0，错误码为 tool_not_allowed |
+
+读测试时，看 `calls++` 写在哪个函数体里。第一次推进后，三个用例的 `calls` 都是 0。执行器保存了请求，后续推进才检查权限、执行工具并回填证据。三个子用例各有自己的执行器和计数。[中文注释测试](../labs/stack/agentruntime/tool_boundary_test.go)
+
+**闭卷变式。** 只把成功路径的替身证据 ID 从 `lab-stock` 改为 `lab-stock-v2`，先预测哪条断言会失败，再重跑。查看最终回答里的实际引用，然后同步更新预期。把这次观察记入 `agent-loop`。它验证了证据从工具传到回答的路径。回答中的陈述是否得到证据支持，留到 Day 48 用评估样本判断。
+
+**Day 51 再读恢复。** Temporal 的批处理示例用 `RecordHeartbeat` 记录进度，并在重试时用 `GetHeartbeatDetails` 读取已记录的位置。对照本项目 worker 中的 `Advance` 和 `Commit`，在纸上标出工具已返回、检查点仍未提交的间隙。复用 Day 51 的故障实验，记录接手 worker 会从哪一步继续；如果工具改为发通知，再说明哪一层应按稳定业务键去重。[Temporal retryactivity](https://github.com/temporalio/samples-go/blob/main/retryactivity/retry_activity_workflow.go) · [本项目 worker](../labs/stack/agentruntime/worker.go)
+
 ## 用 Go 和 Java 各练什么
 
 | 能力 | Go 入口 | Java 对照 |

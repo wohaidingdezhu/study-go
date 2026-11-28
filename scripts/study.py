@@ -26,7 +26,8 @@ def init_progress(path):
         db.executescript("""
             CREATE TABLE IF NOT EXISTS practice (
                 task_id TEXT PRIMARY KEY,
-                evidence TEXT NOT NULL
+                evidence TEXT NOT NULL,
+                revision INTEGER NOT NULL DEFAULT 1
             );
             CREATE TABLE IF NOT EXISTS review (
                 card_id TEXT PRIMARY KEY,
@@ -34,6 +35,11 @@ def init_progress(path):
                 due TEXT NOT NULL
             );
         """)
+        # 旧数据库中的每条笔记视为第一版。串行检查，避免 CLI 和网页同时升级。
+        with db:
+            db.execute("BEGIN IMMEDIATE")
+            if "revision" not in {row[1] for row in db.execute("PRAGMA table_info(practice)")}:
+                db.execute("ALTER TABLE practice ADD COLUMN revision INTEGER NOT NULL DEFAULT 1")
 
 
 def due_cards(db, cards):
@@ -89,23 +95,34 @@ def show_today(db, tasks, cards):
         print("主线练习已交齐。继续按到期队列复习，可回到项目做变式。")
 
 
-def record_practice(db, task, evidence):
-    # 练习证据和新卡片一起提交。重复更新证据时保留已有复习进度。
+def record_practice(db, task, evidence, expected_revision=0):
+    # 原子地比较版本并更新。相同内容的重试直接返回已保存的版本。
     with db:
-        db.execute("""
-            INSERT INTO practice (task_id, evidence) VALUES (?, ?)
-            ON CONFLICT (task_id) DO UPDATE SET evidence = excluded.evidence
-        """, (task["id"], evidence))
+        db.execute("BEGIN IMMEDIATE")
+        row = db.execute("SELECT evidence, revision FROM practice WHERE task_id = ?", (task["id"],)).fetchone()
+        revision = row[1] if row else 0
+        if not row or row[0] != evidence:
+            if revision != expected_revision:
+                return None
+            revision += 1
+            db.execute("""
+                INSERT INTO practice (task_id, evidence, revision) VALUES (?, ?, ?)
+                ON CONFLICT (task_id) DO UPDATE SET evidence = excluded.evidence, revision = excluded.revision
+            """, (task["id"], evidence, revision))
         sync_review_cards(db, {task["id"]: task})
+        return revision
 
 
 def complete(db, task, evidence):
+    # 先记住打开笔记时的版本，再等待输入。输入期间别人可能已保存。
+    row = db.execute("SELECT revision FROM practice WHERE task_id = ?", (task["id"],)).fetchone()
     if evidence is None:
         evidence = input("记录实际结果（例如响应码、测试输出或 SQL 结果）：")
     evidence = evidence.strip()
     if not evidence:
         raise SystemExit("请写下一条实际结果，再记录完成。")
-    record_practice(db, task, evidence)
+    if record_practice(db, task, evidence, row[0] if row else 0) is None:
+        raise SystemExit(f"这条笔记已更新，请先用 progress 查看新版。你的草稿：\n{evidence}")
     print("已保存。首次闭卷：python3 scripts/study.py review")
 
 
