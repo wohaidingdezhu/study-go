@@ -1,4 +1,5 @@
 name: Deploy learning workbench
+run-name: 发布学习工作台 · ${{ github.ref_name }} · ${{ github.sha }}
 
 on:
   push:
@@ -9,31 +10,41 @@ concurrency:
   group: pages
   cancel-in-progress: false
 
+permissions:
+  contents: read
+
 jobs:
-  contracts:
+  go:
+    name: 检查 Go 订单接口与并发
     runs-on: ubuntu-latest
-    permissions:
-      contents: read
     steps:
       - uses: actions/checkout@v5
-      - uses: actions/setup-go@v5
+      - uses: actions/setup-go@v6
         with:
           go-version-file: go/go.mod
+          # 入门模块只用标准库，没有 go.sum。用 go.mod 定位编译和测试缓存。
+          cache-dependency-path: go/go.mod
+      - name: 运行 Go 测试及数据竞争检查
+        run: go test -race ./...
+        working-directory: go
+
+  java:
+    name: 检查 Java 订单与通知
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
       - uses: actions/setup-java@v5
         with:
           distribution: temurin
           java-version: '21'
           cache: maven
           cache-dependency-path: java/pom.xml
-      # 入门模块与进阶栈分别检查；接口测试各自创建内存数据。
-      - run: go test -race ./...
-        working-directory: go
-      - run: mvn --batch-mode --no-transfer-progress -f java/pom.xml test
+      - name: 运行 Java 测试
+        run: mvn --batch-mode --no-transfer-progress -f java/pom.xml test
 
   build:
+    name: 检查进阶实验并构建工作台
     runs-on: ubuntu-latest
-    permissions:
-      contents: read
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-node@v5
@@ -41,22 +52,30 @@ jobs:
           node-version: '24'
           cache: npm
           cache-dependency-path: web/package-lock.json
-      - uses: actions/setup-go@v5
+      - uses: actions/setup-go@v6
         with:
           go-version-file: labs/stack/go.mod
           cache-dependency-path: labs/stack/go.sum
-      - run: go test ./...
+      - name: 检查进阶 Go 实验
+        run: go test ./...
         working-directory: labs/stack
-      - run: python3 -m unittest discover -s scripts -p 'test_*.py'
-      - run: npm --prefix web ci
-      - run: npm --prefix web test
-      - run: npm --prefix web run build:pages
-      - uses: actions/upload-pages-artifact@v3
+      - name: 检查学习脚本
+        run: python3 -m unittest discover -s scripts -p 'test_*.py'
+      - name: 安装网页依赖
+        run: npm --prefix web ci --no-audit --no-fund
+      - name: 检查网页练习与进度
+        run: npm --prefix web test
+      - name: 构建网页和课程资料
+        run: npm --prefix web run build:pages
+      - name: 上传本次构建产物
+        uses: actions/upload-pages-artifact@v5
         with:
           path: web/dist-pages
 
   deploy:
-    needs: [build, contracts]
+    name: 发布并核对线上版本
+    needs: [go, java, build]
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     permissions:
       pages: write
@@ -65,6 +84,20 @@ jobs:
       name: github-pages
       url: ${{ steps.pages.outputs.page_url }}
     steps:
-      - name: Deploy to GitHub Pages
+      - name: 部署到 GitHub Pages
         id: pages
-        uses: actions/deploy-pages@v4
+        uses: actions/deploy-pages@v5
+      - name: 确认公网首页对应本次提交
+        env:
+          PAGE_URL: ${{ steps.pages.outputs.page_url }}
+        run: |
+          for attempt in {1..8}; do
+            if curl -fsSL --max-time 8 "${PAGE_URL}?v=${GITHUB_SHA}&check=${attempt}" -o "$RUNNER_TEMP/live.html" &&
+               grep -Fq "name=\"build-revision\" content=\"${GITHUB_SHA}\"" "$RUNNER_TEMP/live.html"; then
+              echo "已上线 $GITHUB_SHA · $PAGE_URL" >> "$GITHUB_STEP_SUMMARY"
+              exit 0
+            fi
+            sleep 3
+          done
+          echo "::error::Pages 已执行部署，但未能从公网首页确认本次提交 $GITHUB_SHA"
+          exit 1

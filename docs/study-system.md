@@ -12,7 +12,10 @@
 
 ### 提交后发布
 
-在启用了自动推送的本地仓库中，`git commit` 提交到 `main` 后会自动推送到 `origin/main`。GitHub 随后运行测试，通过后更新公开网站。其他分支可以照常做练习提交。[查看发布进度](https://github.com/wohaidingdezhu/study-go/actions/workflows/pages.yml)
+1. **提交。** 在已启用自动推送的仓库里，向 `main` 执行 `git commit` 会自动推送到 `origin/main`，触发一次发布。练习分支的提交留在本地。
+2. **并行检查。** GitHub 同时启动三项工作：检查 Go 订单接口与并发、检查 Java 订单与通知、检查进阶实验和网页并构建网站。任一项失败都会阻止这次部署。在运行记录中点开红色步骤，就能看到失败的命令和输出。
+3. **发布。** 三项全部通过后，GitHub Pages 上线这一提交的网页和课程资料。
+4. **确认。** CI 打开公网首页，核对页面中的版本号与本次提交一致。运行摘要出现「已上线」和提交号，就可以打开网站学习。[查看发布进度](https://github.com/wohaidingdezhu/study-go/actions/workflows/pages.yml)
 
 新克隆如需相同行为，可以在项目根目录运行下面的命令（默认 Git hooks 目录）。如果已有自己的 `post-commit`，请将推送逻辑合并到现有脚本中。
 
