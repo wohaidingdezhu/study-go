@@ -10,6 +10,18 @@
 
 静态工作台将练习记录和复习日期保存在当前浏览器。「Agent 实验」里的构建回放可逐步比较不同版本的工具请求、检索结果和门禁判断。实时提交 Agent 任务和共享命令行 SQLite 进度使用本机模式。 [GitHub Pages](https://wohaidingdezhu.github.io/study-go/) · [构建回放说明](../labs/agent-runtime/README.md#逐步查看构建回放)
 
+### 提交后发布
+
+在启用了自动推送的本地仓库中，`git commit` 提交到 `main` 后会自动推送到 `origin/main`。GitHub 随后运行测试，通过后更新公开网站。其他分支可以照常做练习提交。[查看发布进度](https://github.com/wohaidingdezhu/study-go/actions/workflows/pages.yml)
+
+新克隆如需相同行为，可以在项目根目录运行下面的命令（默认 Git hooks 目录）。如果已有自己的 `post-commit`，请将推送逻辑合并到现有脚本中。
+
+```bash
+install -m 755 scripts/hooks/post-commit "$(git rev-parse --git-path hooks)/post-commit"
+```
+
+### 启动本机工作台
+
 从项目根目录运行，需要 Node.js 18+、npm 和 Python 3.9+。首次下载依赖后，页面可以在本机离线运行，打开 [学习工作台](http://127.0.0.1:4173)。
 
 ```bash

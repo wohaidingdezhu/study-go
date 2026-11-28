@@ -1,0 +1,9 @@
+#!/bin/sh
+# main 的提交推送到 GitHub 后，仓库的 Pages 工作流会测试并部署它。
+branch=$(git symbolic-ref --quiet HEAD) || exit 0
+[ "$branch" = refs/heads/main ] || exit 0
+
+if ! git push origin HEAD:refs/heads/main; then
+    echo '提交已保存在本地，自动推送失败。请查看上面的 Git 提示，处理后运行 git push origin main。' >&2
+    exit 1
+fi
