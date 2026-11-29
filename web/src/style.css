@@ -198,6 +198,10 @@ main { min-width: 0; }
 .product-reply span { font-size: 12px; color: var(--muted); margin-bottom: 7px; }
 .product-reply pre { background: transparent; padding: 0; margin-top: 8px; font-size: 14px; }
 .course-start { max-width: 720px; margin-bottom: 18px; border-top: 3px solid #417351; }
+.starter-route { padding: 0; margin: 20px 0 12px; list-style: none; border-top: 1px solid var(--line); }
+.starter-route a { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 44px; padding: 6px 2px; border-bottom: 1px solid var(--line); color: var(--green); }
+.starter-route a:hover { text-decoration: underline; }
+.starter-route small { flex: none; color: var(--muted); }
 .query-flow { display: flex; align-items: center; gap: 12px; margin: 18px 0; color: #305a40; }
 .query-flow div { flex: 1; min-width: 0; padding: 12px; background: #eff5ec; border-radius: 8px; }
 .query-flow div span { display: block; font-size: 13px; line-height: 1.5; margin-top: 4px; }

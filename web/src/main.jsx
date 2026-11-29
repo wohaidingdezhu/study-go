@@ -12,8 +12,14 @@ const nav = [
   ['today', '◈', '今日学习'], ['concepts', '◇', '概念课'], ['tasks', '▤', '全部课程'],
   ['review', '↻', '复习卡片'], ['agent', '>_', 'Agent 实验'],
 ];
+const firstLessons = [
+  { id: 'read-product', title: '查商品，读懂网页的回复', prompt: '你想买一本笔记本。点一下查询，再从后台发回的回复里找出店里还剩几本。', action: '查询 1 号商品' },
+  { id: 'product-table', title: '看商品表，找出库存从哪来', prompt: '打开后台保存商品的表，卖出一本笔记本，再查一次，看看哪一个格子变了。', action: '打开商品表' },
+  { id: 'order-journey', title: '买一本书，追到订单和通知', prompt: '点一次购买，观察库存、订单和通知。找出订单已经保存、通知还没到的那一步。', action: '跟一笔订单' },
+];
 const stages = [
-  { title: '从查询一件商品开始', description: '先查商品，再跟一笔订单，看后台怎样把数据保存下来。', ids: ['read-product', 'product-table', 'order-journey', 'stock', 'cart-check', 'http', 'code-foundations', 'idempotency', 'electron-ipc'] },
+  { title: '在网页里走通一笔购买', description: '查询、读表、下单，三课都可以直接在浏览器里练。', ids: firstLessons.map(lesson => lesson.id) },
+  { title: '开始写 Go 和 Java', description: '把刚才查库存的步骤写成函数，再让它接收网页请求。', ids: ['stock', 'cart-check', 'http', 'code-foundations', 'idempotency', 'electron-ipc'] },
   { title: '订单正确性', description: '并发、事务和查询', ids: ['concurrency', 'database', 'pagination', 'spring-mysql'] },
   { title: '跨服务与交付', description: '缓存、消息、取消、可观测和综合实战', ids: ['cache', 'messaging', 'async-cancellation', 'reliability', 'project'] },
   { title: 'Agent 应用与上下文', description: 'HTTP 入门后可穿插工具循环、检索与评估', ids: ['agent-loop', 'agent-context', 'agent-evaluation'] },
@@ -113,19 +119,22 @@ function App() {
   </div>;
 }
 
-function FirstLessonCard() {
+function BeginnerPath({ tasks }) {
+  const completed = new Set(tasks.filter(task => task.note).map(task => task.id));
+  const nextIndex = firstLessons.findIndex(lesson => !completed.has(lesson.id));
+  const lesson = firstLessons[nextIndex];
   return <section className="panel lesson-panel course-start">
-    <h2>这本笔记本还剩几本？</h2>
-    <p>商店网页负责展示商品，这一面叫<strong>前端</strong>。点击商品时，网页会问另一个程序要库存。负责查数据、处理订单的程序叫<strong>后端</strong>。</p>
-    <div className="query-flow" aria-label="商品查询的两个步骤">
-      <div><strong>你的浏览器</strong><span>问：1 号商品还有几本？</span></div>
+    <h2>{lesson ? `第 ${nextIndex + 1} 课 · ${lesson.title}` : '三节网页入门课已完成'}</h2>
+    {nextIndex === 0 && <div className="query-flow" aria-label="前端和后端怎样合作">
+      <div><strong>前端 · 商品页</strong><span>替顾客问：1 号商品还有几本？</span></div>
       <span aria-hidden="true">→</span>
-      <div><strong>商店后台</strong><span>查商品记录，发回结果</span></div>
-    </div>
-    <p>点一下，试试能不能从后台的回复里找到库存。</p>
-    <div className="actions"><a className="btn primary" href="#/tasks/read-product">查询 1 号商品 →</a>
-      <a className="subtle-link" href="#/tasks/order-journey">看一笔订单的完整过程</a>
-      <a className="subtle-link" href="#/concepts/backend">先学前端和后端是什么</a></div>
+      <div><strong>后端 · 商店程序</strong><span>查商品记录，发回结果</span></div>
+    </div>}
+    {lesson && <><p>{lesson.prompt}</p><div className="actions"><a className="btn primary" href={`#/tasks/${lesson.id}`}>{lesson.action} →</a></div></>}
+    <ol className="starter-route" aria-label="网页入门路线">{firstLessons.map((item, index) =>
+      <li key={item.id}><a href={`#/tasks/${item.id}`}><span>{index + 1}. {item.title}</span>
+        <small>{completed.has(item.id) ? '已完成' : index === nextIndex ? '建议现在学' : '待学习'}</small></a></li>)}</ol>
+    <a className="subtle-link" href="#/concepts">遇到生词？看图学概念 →</a>
   </section>;
 }
 
@@ -134,13 +143,14 @@ function Today({ data }) {
   // 已有笔记的学员继续做原课程，新加入的入门课也可随时从目录打开。
   const next = data.tasks.find((t) => !t.note && t.id !== 'read-product') ?? data.tasks.find((t) => !t.note);
   const nextReview = data.due[0];
-  if (!done) return <div className="lesson-column">
-    <div className="page-head"><div><h1>今天，从查一本笔记本开始</h1><p>第一课 · 约 2 分钟 · 直接在网页里练</p></div></div>
-    <FirstLessonCard /></div>;
+  // 刚开始时一次只推荐一课。已进入后续课程的人仍能从原来的工作台接着学。
+  if (done < firstLessons.length && data.tasks.every(t => !t.note || firstLessons.some(l => l.id === t.id))) return <div className="lesson-column">
+    <div className="page-head"><div><h1>{done ? '接着上次，继续学后端' : '从零开始学后端'}</h1><p>前三课都在网页里练。每完成一课并保存记录，这里就会推荐下一课。</p></div></div>
+    <BeginnerPath tasks={data.tasks} />{data.due.length > 0 && <a className="subtle-link" href="#/review">复习已学内容（{data.due.length} 张卡片） →</a>}</div>;
   return <>
     <div className="page-head"><h1>今日学习</h1></div>
     <section className="panel lesson-panel"><h2>{next?.title ?? '所有练习都已完成'}</h2>
-      <p>{next?.id === 'product-table' ? '查一查笔记本有几本，再卖出一本，看表里哪个数字会变。' : next?.practice ?? '可以回顾做过的题，再换一个输入试试。'}</p>
+      <p>{next?.id === 'stock' ? '你已经在网页里查过库存。现在选 Go 或 Java，把同一个查询写成函数，再换一种语言对照。' : firstLessons.find(lesson => lesson.id === next?.id)?.prompt ?? next?.practice ?? '可以回顾做过的题，再换一个输入试试。'}</p>
       <a className="btn primary" href={next ? `#/tasks/${next.id}` : '#/review'}>{next ? '继续这道练习' : '打开复习卡片'} →</a>
     </section>
     <section className="overview" aria-label="学习进度">
@@ -171,8 +181,8 @@ function StageProgress({ tasks }) {
 
 function RouteList({ tasks }) {
   return <><div className="page-head"><div><h1>全部课程</h1><p>第一次学，从查商品开始。后面的课程会用到前面练过的内容。</p></div></div>
-    <FirstLessonCard />
-    <div className="lesson-column task-steps">{stages.map((stage, index) => <details className="panel course-stage" key={stage.title} open={index === 0 || undefined}><summary>{stage.title}</summary>
+    <BeginnerPath tasks={tasks} />
+    <div className="lesson-column task-steps">{stages.slice(1).map(stage => <details className="panel course-stage" key={stage.title}><summary>{stage.title}</summary>
       <p className="muted">{stage.description}</p><ul className="task-list">{stage.ids.map((id) => {
         const task = tasks.find((item) => item.id === id);
         return task && <li key={id}><a href={`#/tasks/${id}`}><span><span className={`task-check ${task.note ? 'is-done' : ''}`} aria-hidden="true">{task.note ? '✓' : '○'}</span>{task.title}</span><span aria-hidden="true">→</span></a></li>;
@@ -219,13 +229,15 @@ function Task({ task, refresh }) {
       {guideLinks}{task.id === 'idempotency' && <p className="actions"><a className="btn" href="#/order-retry">打开下单重试实验</a></p>}</section>}
       <form className="panel" onSubmit={save}><h2>做完后，记下你看到的结果</h2><p>{task.evidence}</p><label htmlFor="note">我的记录</label><textarea id="note" rows="7" value={note} disabled={busy}
         onChange={(event) => { setDraft({ text: event.target.value, revision: draft?.revision ?? task.revision }); setStatus(''); }}
-        maxLength={2000} required placeholder="我试了……，看到……，因为……" />
+        maxLength={2000} required placeholder={task.id === 'product-table' ? '卖出一本前有 __ 本，卖出后有 __ 本。查 2 号时我看到 __，查 999 号时我看到 __。'
+          : task.id === 'order-journey' ? '保存订单后库存是 __ 本。这时通知有 __ 条，通知程序处理后有 __ 条。' : '我试了……，看到……，因为……'} />
         {stale && <div className="answer"><h3>其他窗口已保存的内容</h3><p>{task.note}</p>
           <div className="actions"><button className="btn" type="button" onClick={() => { setDraft({ text: note, revision: task.revision }); setError(''); }}>已对照，继续编辑草稿</button>
             <button className="btn" type="button" onClick={() => { setDraft(null); setError(''); }}>采用已保存内容</button></div></div>}
         <Notice message={error} /><div className="actions"><button className="btn primary" disabled={busy || stale || !note.trim()}>{busy ? '保存中…' : '保存练习记录'}</button>{task.note && <a className="subtle-link" href="#/review">去复习 →</a>}</div><p className="feedback" role="status">{status}</p>
       </form>
       {task.id === 'product-table' && task.note && !draft && <a className="btn primary" href="#/tasks/order-journey">下一课：买一本，跟着订单去看通知 →</a>}
+      {task.id === 'order-journey' && task.note && !draft && <section className="panel"><h2>接下来，把查库存写成代码</h2><p>还用刚才的商品表。先选 Go 或 Java 写一个函数，验证它能区分「卖光了」和「没找到商品」，再对照另一种语言。</p><a className="btn primary" href="#/tasks/stock">打开第一道代码练习 →</a></section>}
     </div></>;
 }
 
