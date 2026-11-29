@@ -98,7 +98,7 @@ function App() {
   const section = route.page === 'order-retry' ? '下单重试实验' : nav.find(([id]) => id === route.page)?.[2] ?? '学习材料';
   const task = data?.tasks.find(({ id }) => id === route.detail);
   let content;
-  if (route.page === 'concepts') content = <Concepts topic={route.detail} />;
+  if (route.page === 'concepts') content = <Concepts topic={route.detail} guideURL={guideURL} />;
   else if (route.page === 'roadmap') content = <Guide key={roadmapPath} path={roadmapPath} at={route.at} />;
   else if (route.page === 'agent') content = __PAGES__ ? <HostedAgent /> : <Agent id={route.detail} />;
   else if (route.page === 'order-retry') content = <OrderRetryLab />;
@@ -597,7 +597,7 @@ function Guide({ path, at }) {
     return () => controller.abort();
   }, [path]);
   useEffect(() => { if (content && at) document.getElementById(at)?.scrollIntoView(); }, [content, at]);
-  return <>{path === roadmapPath ? <a className="back" href="#/tasks/read-product">从第一课开始：查询商品 →</a> : <a className="back" href="#/tasks">← 全部课程</a>}<Notice message={error} />
+  return <>{path === roadmapPath ? <a className="back" href="#/tasks/read-product">从第一课开始：查询商品 →</a> : path.startsWith('docs/concepts-') ? <a className="back" href="#/concepts">← 回到概念课</a> : <a className="back" href="#/tasks">← 全部课程</a>}<Notice message={error} />
     {content ? <article className="panel prose">{content.type === '.md' ? <div dangerouslySetInnerHTML={{ __html: renderGuide(content) }} /> : <><h1>{content.path.split('/').at(-1)}</h1><pre>{content.text}</pre></>}</article> : !error && <p role="status">正在读取学习材料…</p>}
   </>;
 }
