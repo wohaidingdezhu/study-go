@@ -192,6 +192,10 @@ main { min-width: 0; }
 .lesson-panel .btn { white-space: normal; }
 .lesson-panel button[aria-pressed="true"] { background: var(--accent); border-color: var(--green); color: var(--green); opacity: 1; }
 .lesson-panel .feedback:not(:empty) { margin-block: 15px; }
+.stock-instructions ol { padding-inline-start: 1.5em; line-height: 1.75; }
+.stock-instructions li + li { margin-block-start: 1em; }
+.stock-instructions li code { overflow-wrap: anywhere; }
+.stock-instructions summary { cursor: pointer; color: var(--green); padding-block: .5em; }
 .lesson-foot { margin-top: 20px; font-size: 14px; }
 .product-reply { background: #edf4ec; padding: 16px; border-radius: 9px; margin: 18px 0 24px; }
 .product-reply span, .product-reply strong { display: block; }
@@ -270,7 +274,7 @@ main { min-width: 0; }
   .sidebar { position: relative; height: auto; padding: 14px 15px 8px; border: 0; border-bottom: 1px solid var(--line); }
   .brand { margin: 0 0 11px; }
   .brand-mark { flex-basis: 32px; height: 32px; border-radius: 8px; }
-  nav { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 2px; }
+  nav { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 2px; }
   nav a { min-height: 38px; justify-content: center; padding: 0 3px; gap: 5px; font-size: 13px; white-space: nowrap; }
   .nav-icon { flex-basis: 14px; width: 14px; font-size: 13px; }
   .career { position: absolute; top: 20px; right: 15px; margin: 0; background: transparent; border: 0; padding: 5px 0; gap: 6px; font-size: 12px; }

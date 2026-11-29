@@ -5,11 +5,12 @@ import Concepts from './Concepts.jsx';
 import ReadProduct from './ReadProduct.jsx';
 import ProductTable from './ProductTable.jsx';
 import OrderJourney from './OrderJourney.jsx';
+import StockLookup from './StockLookup.jsx';
 import OrderRetryLab from './OrderRetryLab.jsx';
 import './style.css';
 
 const nav = [
-  ['today', '◈', '今日学习'], ['concepts', '◇', '概念课'], ['tasks', '▤', '全部课程'],
+  ['today', '◈', '今日学习'], ['roadmap', '▦', '12 周路线'], ['concepts', '◇', '概念课'], ['tasks', '▤', '全部课程'],
   ['review', '↻', '复习卡片'], ['agent', '>_', 'Agent 实验'],
 ];
 const firstLessons = [
@@ -26,7 +27,10 @@ const stages = [
   { title: 'Agent Infra', description: '任务恢复、评估、发布与回滚', ids: ['agent-runtime', 'agent-release'] },
 ];
 
-const guideURL = (path, anchor = '') => `#/guide/${encodeURIComponent(path)}${anchor ? `?at=${encodeURIComponent(anchor)}` : ''}`;
+// 总览和周目录共用一份 Markdown，让网页和仓库中的学习路线始终一致。
+const roadmapPath = 'docs/twelve-week-roadmap.md';
+const guideURL = (path, anchor = '') => (path === roadmapPath ? '#/roadmap' : `#/guide/${encodeURIComponent(path)}`) +
+  (anchor ? `?at=${encodeURIComponent(anchor)}` : '');
 const post = (data) => ({ method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data) });
 
 async function request(path, options, read = (_response, body) => body) {
@@ -95,6 +99,7 @@ function App() {
   const task = data?.tasks.find(({ id }) => id === route.detail);
   let content;
   if (route.page === 'concepts') content = <Concepts topic={route.detail} />;
+  else if (route.page === 'roadmap') content = <Guide key={roadmapPath} path={roadmapPath} at={route.at} />;
   else if (route.page === 'agent') content = __PAGES__ ? <HostedAgent /> : <Agent id={route.detail} />;
   else if (route.page === 'order-retry') content = <OrderRetryLab />;
   else if (route.page === 'guide') content = <Guide key={route.detail} path={route.detail} at={route.at} />;
@@ -222,7 +227,9 @@ function Task({ task, refresh }) {
   return <><a className="back" href="#/tasks">← 全部课程</a><div className="page-head"><div><h1>{task.title}</h1></div>{task.note && <span className="tag">已记录</span>}</div>
     <div className="lesson-column task-steps">{task.id === 'product-table' && <ProductTable />}
       {task.id === 'order-journey' && <OrderJourney />}
-      {task.id === 'order-journey' ? <details className="panel course-stage"><summary>接下来，怎样自己做出这个后端？</summary>{guideLinks}</details> :
+      {task.id === 'stock' && <StockLookup guideURL={guideURL} />}
+      {task.id === 'stock' ? <details className="panel course-stage"><summary>对照两门语言的参考解</summary>{guideLinks}</details> :
+      task.id === 'order-journey' ? <details className="panel course-stage"><summary>接下来，怎样自己做出这个后端？</summary>{guideLinks}</details> :
       task.id === 'product-table' ? <details className="panel course-stage"><summary>想自己写数据库指令？展开 SQL 讲义</summary>
         <p>先做上面的网页练习。想用代码做同样的事时，再读这里。</p>{guideLinks}</details> :
       <section className="panel"><h2>先打开这份讲解</h2><p>{task.id === 'cart-check' ? '假设只有 5 本笔记本。同一个人先加 2 本、再加 4 本，结算时够吗？打开题目，先算一遍，再照着命令做。' : task.practice}</p>
@@ -230,13 +237,15 @@ function Task({ task, refresh }) {
       <form className="panel" onSubmit={save}><h2>做完后，记下你看到的结果</h2><p>{task.evidence}</p><label htmlFor="note">我的记录</label><textarea id="note" rows="7" value={note} disabled={busy}
         onChange={(event) => { setDraft({ text: event.target.value, revision: draft?.revision ?? task.revision }); setStatus(''); }}
         maxLength={2000} required placeholder={task.id === 'product-table' ? '卖出一本前有 __ 本，卖出后有 __ 本。查 2 号时我看到 __，查 999 号时我看到 __。'
-          : task.id === 'order-journey' ? '保存订单后库存是 __ 本。这时通知有 __ 条，通知程序处理后有 __ 条。' : '我试了……，看到……，因为……'} />
+          : task.id === 'order-journey' ? '保存订单后库存是 __ 本。这时通知有 __ 条，通知程序处理后有 __ 条。'
+          : task.id === 'stock' ? '我用 __ 跑测试，看到了 __。查 2 号得到 __，查 999 号得到 __，区别是 __。' : '我试了……，看到……，因为……'} />
         {stale && <div className="answer"><h3>其他窗口已保存的内容</h3><p>{task.note}</p>
           <div className="actions"><button className="btn" type="button" onClick={() => { setDraft({ text: note, revision: task.revision }); setError(''); }}>已对照，继续编辑草稿</button>
             <button className="btn" type="button" onClick={() => { setDraft(null); setError(''); }}>采用已保存内容</button></div></div>}
         <Notice message={error} /><div className="actions"><button className="btn primary" disabled={busy || stale || !note.trim()}>{busy ? '保存中…' : '保存练习记录'}</button>{task.note && <a className="subtle-link" href="#/review">去复习 →</a>}</div><p className="feedback" role="status">{status}</p>
       </form>
       {task.id === 'product-table' && task.note && !draft && <a className="btn primary" href="#/tasks/order-journey">下一课：买一本，跟着订单去看通知 →</a>}
+      {task.id === 'stock' && task.note && !draft && <a className="btn primary" href="#/tasks/cart-check">下一课：用查到的库存判断购物车够不够 →</a>}
       {task.id === 'order-journey' && task.note && !draft && <section className="panel"><h2>接下来，把查库存写成代码</h2><p>还用刚才的商品表。先选 Go 或 Java 写一个函数，验证它能区分「卖光了」和「没找到商品」，再对照另一种语言。</p><a className="btn primary" href="#/tasks/stock">打开第一道代码练习 →</a></section>}
     </div></>;
 }
@@ -588,7 +597,7 @@ function Guide({ path, at }) {
     return () => controller.abort();
   }, [path]);
   useEffect(() => { if (content && at) document.getElementById(at)?.scrollIntoView(); }, [content, at]);
-  return <><a className="back" href="#/tasks">← 全部课程</a><Notice message={error} />
+  return <>{path === roadmapPath ? <a className="back" href="#/tasks/read-product">从第一课开始：查询商品 →</a> : <a className="back" href="#/tasks">← 全部课程</a>}<Notice message={error} />
     {content ? <article className="panel prose">{content.type === '.md' ? <div dangerouslySetInnerHTML={{ __html: renderGuide(content) }} /> : <><h1>{content.path.split('/').at(-1)}</h1><pre>{content.text}</pre></>}</article> : !error && <p role="status">正在读取学习材料…</p>}
   </>;
 }
