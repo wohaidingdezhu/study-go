@@ -1,3 +1,4 @@
+import ConceptQuestion from './ConceptQuestion.jsx';
 import { useEffect, useState } from 'react';
 
 // 概念页按阅读顺序组织。图中的三格分别呈现一次操作的起点、变化和结果。
@@ -166,20 +167,6 @@ function readBookmark() {
 function readPassed() {
   try { return new Set(lessons.filter((lesson) => localStorage.getItem(passedPrefix + lesson.id) === '1').map((lesson) => lesson.id)); }
   catch { return new Set(); }
-}
-
-function ConceptQuestion({ lesson, onCorrect }) {
-  const [choice, setChoice] = useState('');
-  const correct = choice === lesson.correct;
-  return <section className="concept-question"><h3>用自己的判断试一次</h3><p>{lesson.question}</p>
-    <div className="concept-options">{lesson.choices.map((option) =>
-      <button className="btn" key={option} aria-pressed={option === choice} onClick={() => {
-        setChoice(option);
-        if (option === lesson.correct) onCorrect();
-      }}>{option}</button>)}</div>
-    <p className="feedback" role="status">{choice && (correct ? '答对了。' + lesson.answer : '再想想。' + lesson.hint)}</p>
-    {!correct && <details><summary>看看解释</summary><p>{lesson.answer}</p></details>}
-  </section>;
 }
 
 export default function Concepts({ topic, guideURL }) {

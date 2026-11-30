@@ -1,5 +1,24 @@
 import { useState } from 'react';
+import ConceptQuestion from './ConceptQuestion.jsx';
 import { sections } from './glossary.js';
+
+function GlossarySection({ section, guideURL }) {
+  const [practicing, setPracticing] = useState(false);
+  const drill = section.drill;
+  // 闭卷时收起定义，回看时仍保留原来的搜索和环节。
+  return <section className="panel lesson-panel"><h2>{section.title}</h2>
+    <button className="btn" aria-pressed={practicing} onClick={() => setPracticing(!practicing)}>
+      {practicing ? '回看词条' : '合上词条，做一道题'}</button>
+    {practicing ? <ConceptQuestion lesson={drill}>
+      <a className="subtle-link" href={`#/tasks/${drill.task}`}>{drill.action} →</a>
+    </ConceptQuestion> : <dl>{section.terms.map(([name, english, definition, example]) => <div key={name}>
+      <dt><strong>{name}</strong> <span className="muted" lang="en">{english}</span></dt>
+      <dd>{definition}</dd><dd className="muted">项目例子：{example}</dd>
+    </div>)}</dl>}
+    <a className="subtle-link" href={guideURL('docs/concepts-' + section.chapter + '.md', section.heading.toLowerCase().replaceAll(' ', '-'))}>
+      跟着项目读：{section.heading} →</a>
+  </section>;
+}
 
 export default function Glossary({ guideURL }) {
   const [query, setQuery] = useState('');
@@ -34,14 +53,6 @@ export default function Glossary({ guideURL }) {
       <p role="status" className="muted">{count ? `共 ${count} 个词条` : '没有找到这个名词，试试较短的中文或英文关键词。'}</p>
       {keyword && <button className="btn" onClick={() => setQuery('')}>清除搜索，按环节浏览</button>}
     </div>
-    {results.map(section => <section key={section.title} className="panel">
-      <h2>{section.title}</h2>
-      <dl>{section.terms.map(([name, english, definition, example]) => <div key={name}>
-        <dt><strong>{name}</strong> <span className="muted" lang="en">{english}</span></dt>
-        <dd>{definition}</dd><dd className="muted">项目例子：{example}</dd>
-      </div>)}</dl>
-      <a className="subtle-link" href={guideURL('docs/concepts-' + section.chapter + '.md', section.heading.toLowerCase().replaceAll(' ', '-'))}>
-        跟着项目读：{section.heading} →</a>
-    </section>)}
+    {results.map(section => <GlossarySection key={section.title + ':' + keyword} section={section} guideURL={guideURL} />)}
   </div>;
 }

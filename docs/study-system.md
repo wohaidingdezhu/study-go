@@ -10,7 +10,7 @@
 
 想看一个概念在项目里怎样工作，可以点该课的「项目详解」，或在页首展开四站讲义，按查询、购买、通知、助手的顺序阅读。每周学习路线也会直接跳到本周用得上的章节。[第一站 · 从网页追到商品记录](concepts-request.md)
 
-遇到生词，在「概念课」点「查名词解释」。例如输入 ACK，可以查到谁在什么时刻做消费确认，以及确认前断线为什么可能再次投递。清除搜索后可按项目环节翻阅。[打开名词词典](https://wohaidingdezhu.github.io/study-go/#/concepts/glossary)
+遇到生词，在「概念课」点「查名词解释」。例如搜 ACK，读完后点「合上词条，做一道题」，判断收到发布确认时，哪一步仍然需要去通知库核对。选错后可以根据提示再答，答对后可直接进入 Go 发布、Java 消费的项目练习。点「回看词条」可以回到刚才的搜索结果。每个项目环节各有一道自测。[打开名词词典](https://wohaidingdezhu.github.io/study-go/#/concepts/glossary)
 
 静态工作台将练习记录和复习日期保存在当前浏览器。「Agent 实验」里的构建回放可逐步比较不同版本的工具请求、检索结果和门禁判断。实时提交 Agent 任务和共享命令行 SQLite 进度使用本机模式。 [GitHub Pages](https://wohaidingdezhu.github.io/study-go/) · [构建回放说明](../labs/agent-runtime/README.md#逐步查看构建回放)
 
