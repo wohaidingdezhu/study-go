@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import OrderJoin from './OrderJoin.jsx';
 
 // 每一步先给出一个具体动作，再展示观察结果。自由练习沿用同一张表。
 const steps = [
@@ -112,5 +113,6 @@ export default function ProductTable() {
     {free && <><details className="course-stage"><summary>改动库存，再查一次</summary><p>下面的按钮会尝试卖出当前所选商品。观察原表，再执行上面的查询核对。</p>
       <button className="btn" onClick={() => sell(id)}>卖出 1 件</button></details>
       <p className="lesson-foot"><button className="btn" onClick={restart}>恢复初始库存，重新跟练</button></p></>}
+    <OrderJoin products={products} />
   </section>;
 }

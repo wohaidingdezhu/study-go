@@ -18,3 +18,22 @@ UPDATE products SET stock = stock - 1 WHERE id = 1 AND stock >= 1;
 SELECT stock AS during_sale FROM products WHERE id = 1;
 ROLLBACK;
 SELECT stock AS after_rollback FROM products WHERE id = 1;
+
+-- 两条历史订单用于练习查明细。SQLite 需要显式开启外键检查。
+PRAGMA foreign_keys = ON;
+CREATE TABLE orders (
+    id INTEGER PRIMARY KEY,
+    product_id INTEGER NOT NULL REFERENCES products(id),
+    quantity INTEGER NOT NULL CHECK (quantity > 0)
+);
+INSERT INTO orders (id, product_id, quantity) VALUES (101, 1, 1), (102, 1, 2);
+
+-- ON 用订单里的商品号找对应商品，每次匹配都保留订单自己的购买件数。
+SELECT orders.id, products.name, orders.quantity
+FROM orders
+JOIN products ON orders.product_id = products.id
+ORDER BY orders.id;
+
+-- 比较两个不同含义的编号。本例没有编号为 101 或 102 的商品，数出来是 0。
+SELECT COUNT(*) AS matches_by_order_id
+FROM orders JOIN products ON orders.id = products.id;
