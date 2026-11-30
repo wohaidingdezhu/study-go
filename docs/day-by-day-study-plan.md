@@ -376,7 +376,7 @@ bash scripts/practice-stack.sh exec -T postgres psql -U study -d orders < labs/p
 | 学习日 | 学什么、看哪里 | 当天动手 | 验收与闭卷问题 |
 | --- | --- | --- | --- |
 | **Day 29** | Cache-Aside、命中、回源与 TTL。[缓存读取](04-cache.md) · [源码](../labs/stack/store.go) | 先运行 `python3 scripts/trace-cache-reads.py`，核对四次读取的响应和日志，再手动观察 TTL。 | 找到 MISS 和 HIT。解释键不存在、回填和过期各在哪一步发生。 |
-| **Day 30** | 写后失效、缓存故障与旧值回填。[缓存一致性](11-cache-reliability.md) · [零库存与缺字段](04-cache.md#库存为零与库存字段缺失) | 先做[双语言回填实验](11-cache-reliability.md#两次回填的顺序实验)，预测第 9 秒与第 28 秒的库存。再在练习栈写订单、重查商品并验证 BYPASS。 | 区分缓存失效与故障回源，说明下单由数据库校验库存，完成 `cache`。 |
+| **Day 30** | 写后失效、缓存故障与旧值回填。[缓存一致性](11-cache-reliability.md) · [零库存与缺字段](04-cache.md#库存为零与库存字段缺失) | 先用[网页练习](https://wohaidingdezhu.github.io/study-go/#/tasks/cache)预测第 9、21、28 秒的展示库存，再运行[双语言回填实验](11-cache-reliability.md#两次回填的顺序实验)核对。再在练习栈写订单、重查商品并验证 BYPASS。 | 区分缓存失效与故障回源，说明下单由数据库校验库存，完成 `cache`。 |
 | **Day 31** | 热点、原子操作、Lua 与固定窗口限流。[Redis 限流](11-cache-reliability.md) | 运行 `python3 scripts/trace-rate-window.py`，比较 A、B 的计数和 A 过期前后的结果。 | 第四次被拒绝，过期后重新计数。如果在 INCR 后、设置过期前进程退出，这个键会怎样？ |
 | **Day 32** | exchange、queue、routing key 与异步处理。[消息基础](05-messaging.md) · [Go relay](../labs/stack/relay.go) | 提交订单，按订单 ID 查询 outbox，再看 relay 与 Java 消费日志。 | 用同一事件 ID 串起发布和消费，能画出消息经过的组件。 |
 | **Day 33** | ACK、未确认消息、消费幂等与恢复。[Java 消费者](../java/src/main/java/study/NotificationWorker.java) · [同一事件的三次投递](05-messaging.md#同一事件收到三次哪些算队列重投) | 暂停消费者后下单，观察积压，再恢复并查询通知表。运行三次投递实验，对照事件编号和重投标记。 | 能解释写库与 ACK 之间断线的后果，以及为何首次投递也可能带来已处理的业务事件。 |

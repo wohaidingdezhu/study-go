@@ -43,6 +43,7 @@ export default function LastItemLab() {
           <p>Go 用 <code>updated.RowsAffected()</code> 读出影响行数，得到 0 时返回库存不足错误，撤销刚写的订单。Java 用 <code>jdbc.update(...)</code> 取得行数，得到 0 时再查商品是否存在；商品存在但余量不足时，接口返回 409。</p>
           <a className="subtle-link" href="#/guide/docs%2Flast-item-postgres.md">用两个数据库连接重做，并对照两份源码 →</a>
         </details>
+        <a className="subtle-link" href="#/tasks/cache">继续：订单已经提交，刷新会看到新库存吗？ →</a>
       </ConceptQuestion>
     </ConceptQuestion>
   </section>;
