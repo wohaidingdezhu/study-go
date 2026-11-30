@@ -34,6 +34,7 @@ export default function OrderJoin({ products }) {
       </table>
       <p>{column === 'product_id' ? '两笔订单都配到了 1 号笔记本，各保留一行。试着换成订单号再查，看看结果会怎样。'
         : '这里用 101、102 去找编号相同的商品，商品表里只有 1、2，所以返回零行。即使有商品恰好也叫 101 号，订单号相同也不能说明买的是它。换成商品号试试。'}</p>
+      {column === 'product_id' && <a className="subtle-link" href="#/tasks/database">接着试：两人同时买最后一本，谁能留下订单？ →</a>}
     </>}</div>
   </details>;
 }

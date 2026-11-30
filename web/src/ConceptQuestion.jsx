@@ -1,9 +1,9 @@
 import { useState } from 'react';
 
-export default function ConceptQuestion({ lesson, onCorrect, children }) {
+export default function ConceptQuestion({ lesson, onCorrect, children, title = '用自己的判断试一次' }) {
   const [choice, setChoice] = useState('');
   const correct = choice === lesson.correct;
-  return <section className="concept-question"><h3>用自己的判断试一次</h3><p>{lesson.question}</p>
+  return <section className="concept-question"><h3>{title}</h3><p>{lesson.question}</p>
     <div className="concept-options">{lesson.choices.map((option) =>
       <button className="btn" key={option} aria-pressed={option === choice} onClick={() => {
         setChoice(option);
