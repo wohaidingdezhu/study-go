@@ -211,7 +211,8 @@ export default function Concepts({ topic, guideURL }) {
   const next = lessons[index + 1];
   const pending = lessons.find((lesson) => !passed.has(lesson.id) && lesson !== current);
   return <>
-    <div className="page-head"><div><h1>概念课</h1><p>先读图，再做一道判断题。{storageIssue ? '当前浏览器无法保存阅读进度。' : '这个浏览器会记住你读到哪一课。'}</p></div></div>
+    <div className="page-head"><div><h1>概念课</h1><p>先读图，再做一道判断题。{storageIssue ? '当前浏览器无法保存阅读进度。' : '这个浏览器会记住你读到哪一课。'}</p></div>
+      <a className="btn" href="#/concepts/glossary">查名词解释 →</a></div>
     <details className="panel course-stage"><summary>沿一笔订单读完整讲义</summary>
       <ol className="guide-links">
         <li><a href={guideURL('docs/concepts-request.md')}>网页上的库存是从哪里来的？</a></li>

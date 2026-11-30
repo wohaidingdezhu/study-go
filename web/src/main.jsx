@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import MarkdownIt from 'markdown-it';
 import Concepts from './Concepts.jsx';
+import Glossary from './Glossary.jsx';
 import ReadProduct from './ReadProduct.jsx';
 import ProductTable from './ProductTable.jsx';
 import OrderJourney from './OrderJourney.jsx';
@@ -98,7 +99,8 @@ function App() {
   const section = route.page === 'order-retry' ? '下单重试实验' : nav.find(([id]) => id === route.page)?.[2] ?? '学习材料';
   const task = data?.tasks.find(({ id }) => id === route.detail);
   let content;
-  if (route.page === 'concepts') content = <Concepts topic={route.detail} guideURL={guideURL} />;
+  if (route.page === 'concepts' && route.detail === 'glossary') content = <Glossary guideURL={guideURL} />;
+  else if (route.page === 'concepts') content = <Concepts topic={route.detail} guideURL={guideURL} />;
   else if (route.page === 'roadmap') content = <Guide key={roadmapPath} path={roadmapPath} at={route.at} />;
   else if (route.page === 'agent') content = __PAGES__ ? <HostedAgent /> : <Agent id={route.detail} />;
   else if (route.page === 'order-retry') content = <OrderRetryLab />;

@@ -211,6 +211,11 @@ main { min-width: 0; }
 .query-flow div span { display: block; font-size: 13px; line-height: 1.5; margin-top: 4px; }
 .course-stage summary { color: var(--green); cursor: pointer; font-weight: 650; }
 .course-stage[open] summary { margin-bottom: 12px; }
+.glossary .panel + .panel, .glossary input + label { margin-top: 16px; }
+.glossary [role="status"] { margin: 12px 0 0; }
+.glossary dl > div { border-top: 1px solid var(--line); padding: 14px 0; }
+.glossary dt span { font-size: .9em; }
+.glossary dd { margin: 6px 0 0; line-height: 1.7; }
 .task-steps { display: grid; gap: 16px; }
 .product-table { border-collapse: collapse; width: 100%; margin: 1em 0; text-align: left; }
 .product-table caption { color: var(--muted); text-align: left; font-size: 13px; padding-bottom: 6px; }
