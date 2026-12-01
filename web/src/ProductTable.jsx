@@ -65,6 +65,16 @@ export default function ProductTable() {
         <thead><tr>{result.fields.map((key) => <th key={key} scope="col">{fieldNames[key]}（{key}）</th>)}</tr></thead>
         <tbody>{result.row && <tr>{result.fields.map((key) => <td key={key}>{result.row[key]}</td>)}</tr>}</tbody></table>}
       <strong>{result.message}</strong>
+      {result.fields?.includes('stock') && <details key={result.sql}><summary>这次查询到了网页上，会显示什么？</summary>
+        {/* SELECT 只返回行和列。下面的状态码和顾客提示是本课商品接口对结果的解释。 */}
+        {result.row ? <>
+          <p>数据库返回 1 行，库存格里是 <code>{result.row.stock}</code>。后台找到了商品，回复 <code>200</code>（查询成功）。</p>
+          <p>顾客看到「{result.row.stock === 0 ? '已售罄' : `还剩 ${result.row.stock} 件`}」。</p>
+        </> : <>
+          <p>数据库返回 0 行，连库存格都没有。后台按这个编号找不到商品，回复 <code>404</code>（没有找到）。</p>
+          <p>顾客看到「没有找到这个商品」。</p>
+        </>}
+      </details>}
       {(!free || !result.fields) && <details><summary>看看这一步的 SQL 指令</summary>
         <p>{result.fields ? 'SELECT 选列，FROM 指定商品表，WHERE 按编号找行。' : 'UPDATE 改记录，SET 写入新库存，WHERE 只选编号相同且还有库存的行。'}</p>
         <pre>{result.sql}</pre></details>}</div>}</div>;
