@@ -16,7 +16,7 @@ const examples = [
   },
 ];
 
-export default function ReadProduct({ task, save }) {
+export default function ReadProduct({ task, save, guideURL }) {
   const [index, setIndex] = useState(0);
   const [answer, setAnswer] = useState('');
   const [replaying, setReplaying] = useState(false);
@@ -64,5 +64,5 @@ export default function ReadProduct({ task, save }) {
         : task.note ? <button className="btn primary" onClick={() => setReplaying(false)}>结束重练</button>
           : <button className="btn primary" onClick={finish} disabled={busy}>{busy ? '正在保存…' : '完成这节课，加入复习'}</button>)}
       {error && <p role="alert" className="notice">{error}</p>}
-    </section><p className="lesson-foot"><a className="subtle-link" href="#/guide/docs%2Fbackend-first-lesson.md">看图解：前端、后端和数据库各做什么？</a></p></div>;
+    </section><p className="lesson-foot"><a className="subtle-link" href={guideURL('docs/backend-first-lesson.md')}>看图解：前端、后端和数据库各做什么？</a></p></div>;
 }

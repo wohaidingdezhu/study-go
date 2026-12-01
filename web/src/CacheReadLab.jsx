@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { replayReads } from './cache-reads.js';
 
-function ReadRound({ delayed, switchTiming }) {
+function ReadRound({ delayed, switchTiming, guideURL }) {
   const [step, setStep] = useState(0);
   const [guess, setGuess] = useState(null);
   const reads = replayReads(delayed);
@@ -36,12 +36,12 @@ function ReadRound({ delayed, switchTiming }) {
       ? <button className="btn primary" onClick={() => openStep(step + 1)}>继续到第 {reads[step + 1].now} 秒 →</button>
       : <div><p>隔天复述：顾客看见还有 5 本，想一次买 5 本。数据库实际只剩 4 本，下单时应该由谁判断库存够不够？</p>
         <div className="actions"><button className="btn" onClick={switchTiming}>换成{delayed ? '立即' : '稍后'}写缓存，再预测一次</button></div>
-        <a className="subtle-link" href="#/guide/docs%2F11-cache-reliability.md">运行 Go 和 Java 版本，核对这三次读取 →</a></div>)}
+        <a className="subtle-link" href={guideURL('docs/11-cache-reliability.md')}>运行 Go 和 Java 版本，核对这三次读取 →</a></div>)}
     {step > 0 && <div className="actions"><button className="btn" onClick={() => openStep(step - 1)}>回看上一次读取</button></div>}
   </>;
 }
 
-export default function CacheReadLab() {
+export default function CacheReadLab({ guideURL }) {
   const [delayed, setDelayed] = useState(false);
   return <section className="panel lesson-panel"><h2>买走一本，为什么刷新还会看到 5 本？</h2>
     <p>数据库记着商店实际可卖的数量。为了让商品页打开得快，后台把查到的数量临时抄一份放进 Redis，这份副本叫缓存。下面在浏览器模拟同一笔购买，只改变甲把副本写回去的时间。</p>
@@ -50,6 +50,6 @@ export default function CacheReadLab() {
       <button className="btn" aria-pressed={delayed} onClick={() => setDelayed(true)}>甲稍后写缓存</button>
     </div>
     {/* 改变先后顺序时从第一题重新开始，防止带入上一轮的预测。 */}
-    <ReadRound key={String(delayed)} delayed={delayed} switchTiming={() => setDelayed(!delayed)} />
+    <ReadRound key={String(delayed)} delayed={delayed} switchTiming={() => setDelayed(!delayed)} guideURL={guideURL} />
   </section>;
 }

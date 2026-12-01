@@ -8,6 +8,7 @@ import ProductTable from './ProductTable.jsx';
 import OrderJourney from './OrderJourney.jsx';
 import LastItemLab from './LastItemLab.jsx';
 import CacheReadLab from './CacheReadLab.jsx';
+import { changeDraft, draftStorageKey, loadDrafts } from './note-drafts.js';
 import StockLookup from './StockLookup.jsx';
 import OrderRetryLab from './OrderRetryLab.jsx';
 import './style.css';
@@ -32,8 +33,13 @@ const stages = [
 
 // 总览和周目录共用一份 Markdown，让网页和仓库中的学习路线始终一致。
 const roadmapPath = 'docs/twelve-week-roadmap.md';
-const guideURL = (path, anchor = '') => (path === roadmapPath ? '#/roadmap' : `#/guide/${encodeURIComponent(path)}`) +
-  (anchor ? `?at=${encodeURIComponent(anchor)}` : '');
+function guideURL(path, anchor = '', from = '') {
+  const query = new URLSearchParams();
+  if (anchor) query.set('at', anchor);
+  if (from) query.set('from', from);
+  const route = path === roadmapPath ? '#/roadmap' : `#/guide/${encodeURIComponent(path)}`;
+  return query.size ? route + '?' + query : route;
+}
 const post = (data) => ({ method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data) });
 
 async function request(path, options, read = (_response, body) => body) {
@@ -59,7 +65,8 @@ function currentRoute() {
   const [path, search] = (location.hash.slice(2) || 'today').split('?');
   const [page, raw] = path.split('/');
   try {
-    return { page, detail: decodeURIComponent(raw || ''), at: new URLSearchParams(search).get('at') };
+    const query = new URLSearchParams(search);
+    return { page, detail: decodeURIComponent(raw || ''), at: query.get('at'), from: query.get('from') };
   } catch {
     return { page: 'today', detail: '' };
   }
@@ -74,6 +81,18 @@ function App() {
   const [data, setData] = useState(null);
   const [error, setError] = useState('');
   const snapshot = useRef(0);
+  const [drafts, setDrafts] = useState(loadDrafts);
+  const [canRestore, setCanRestore] = useState(true);
+  useEffect(() => {
+    try {
+      if (Object.keys(drafts).length) sessionStorage.setItem(draftStorageKey, JSON.stringify(drafts));
+      else sessionStorage.removeItem(draftStorageKey);
+      setCanRestore(true);
+    } catch {
+      // 存储不可用时，仍保留内存草稿，允许在工作台内来回查资料。
+      setCanRestore(false);
+    }
+  }, [drafts]);
 
   async function refresh() {
     const version = ++snapshot.current;
@@ -100,17 +119,20 @@ function App() {
 
   const section = route.page === 'order-retry' ? '下单重试实验' : nav.find(([id]) => id === route.page)?.[2] ?? '学习材料';
   const task = data?.tasks.find(({ id }) => id === route.detail);
+  const sourceTask = data?.tasks.find(({ id }) => id === route.from);
   let content;
   if (route.page === 'concepts' && route.detail === 'glossary') content = <Glossary guideURL={guideURL} />;
   else if (route.page === 'concepts') content = <Concepts topic={route.detail} guideURL={guideURL} />;
-  else if (route.page === 'roadmap') content = <Guide key={roadmapPath} path={roadmapPath} at={route.at} />;
+  else if (route.page === 'roadmap') content = <Guide key={roadmapPath} path={roadmapPath} at={route.at} sourceTask={sourceTask} />;
   else if (route.page === 'agent') content = __PAGES__ ? <HostedAgent /> : <Agent id={route.detail} />;
   else if (route.page === 'order-retry') content = <OrderRetryLab />;
-  else if (route.page === 'guide') content = <Guide key={route.detail} path={route.detail} at={route.at} />;
+  else if (route.page === 'guide') content = <Guide key={route.detail} path={route.detail} at={route.at} sourceTask={sourceTask} />;
   else if (!data) content = error ? <section className="panel"><Notice message={error} /><button className="btn" onClick={refresh}>重试</button></section> : <p role="status">正在读取学习进度…</p>;
-  else if (route.page === 'tasks') content = route.detail && task ? <Task key={task.id} task={task} refresh={refresh} /> : <RouteList tasks={data.tasks} />;
+  else if (route.page === 'tasks') content = route.detail && task ? <Task key={task.id} task={task} refresh={refresh}
+    draft={drafts[task.id] ?? null} canRestore={canRestore} resumeNote={route.at === 'note'}
+    setDraft={(next, expected) => setDrafts(current => changeDraft(current, task.id, next, expected))} /> : <RouteList tasks={data.tasks} />;
   else if (route.page === 'review') content = <Review due={data.due} refresh={refresh} />;
-  else content = <Today data={data} />;
+  else content = <Today data={data} drafts={drafts} />;
 
   return <div className="shell">
     <aside className="sidebar">
@@ -147,17 +169,21 @@ function BeginnerPath({ tasks }) {
   </section>;
 }
 
-function Today({ data }) {
+function Today({ data, drafts }) {
   const done = data.tasks.filter((task) => task.note).length;
+  const unfinished = data.tasks.filter(task => drafts[task.id]);
+  const resume = unfinished.length > 0 && <section className="panel"><h2>继续写练习记录</h2>
+    <ul className="guide-links">{unfinished.map(task => <li key={task.id}><a href={`#/tasks/${task.id}?at=note`}>{task.title} →</a></li>)}</ul></section>;
   // 已有笔记的学员继续做原课程，新加入的入门课也可随时从目录打开。
   const next = data.tasks.find((t) => !t.note && t.id !== 'read-product') ?? data.tasks.find((t) => !t.note);
   const nextReview = data.due[0];
   // 刚开始时一次只推荐一课。已进入后续课程的人仍能从原来的工作台接着学。
   if (done < firstLessons.length && data.tasks.every(t => !t.note || firstLessons.some(l => l.id === t.id))) return <div className="lesson-column">
     <div className="page-head"><div><h1>{done ? '接着上次，继续学后端' : '从零开始学后端'}</h1><p>前三课都在网页里练。每完成一课并保存记录，这里就会推荐下一课。</p></div></div>
-    <BeginnerPath tasks={data.tasks} />{data.due.length > 0 && <a className="subtle-link" href="#/review">复习已学内容（{data.due.length} 张卡片） →</a>}</div>;
+    {resume}<BeginnerPath tasks={data.tasks} />{data.due.length > 0 && <a className="subtle-link" href="#/review">复习已学内容（{data.due.length} 张卡片） →</a>}</div>;
   return <>
     <div className="page-head"><h1>今日学习</h1></div>
+    {resume}
     <section className="panel lesson-panel"><h2>{next?.title ?? '所有练习都已完成'}</h2>
       <p>{next?.id === 'stock' ? '你已经在网页里查过库存。现在选 Go 或 Java，把同一个查询写成函数，再换一种语言对照。' : firstLessons.find(lesson => lesson.id === next?.id)?.prompt ?? next?.practice ?? '可以回顾做过的题，再换一个输入试试。'}</p>
       <a className="btn primary" href={next ? `#/tasks/${next.id}` : '#/review'}>{next ? '继续这道练习' : '打开复习卡片'} →</a>
@@ -198,14 +224,16 @@ function RouteList({ tasks }) {
       })}</ul></details>)}</div></>;
 }
 
-function Task({ task, refresh }) {
+function Task({ task, refresh, draft, setDraft, canRestore, resumeNote }) {
   // 未编辑时跟随最新记录。开始输入后，把草稿和当时的版本一起保留。
-  const [draft, setDraft] = useState(null);
+  const taskGuideURL = (path, anchor) => guideURL(path, anchor, task.id);
   const note = draft?.text ?? task.note ?? '';
   const stale = draft != null && draft.revision !== task.revision;
   const [busy, setBusy] = useState(false);
   const [status, setStatus] = useState('');
   const [error, setError] = useState('');
+  const noteField = useRef(null);
+  useEffect(() => { if (resumeNote) noteField.current?.focus(); }, [resumeNote]);
   async function save(event) {
     event.preventDefault();
     setBusy(true); setError(''); setStatus('');
@@ -213,38 +241,39 @@ function Task({ task, refresh }) {
       await request(`/api/practice/${task.id}`, post({ evidence: note, expectedRevision: draft?.revision ?? task.revision }));
       setStatus(__PAGES__ ? '已保存到此浏览器，可开始闭卷复习。' : '已保存到本机，可开始闭卷复习。');
       await refresh();
-      setDraft(null);
+      setDraft(null, draft);
     } catch (err) {
       setError(err.message);
       if (err.status === 409) await refresh();
     }
     finally { setBusy(false); }
   }
-  if (task.id === 'read-product') return <ReadProduct task={task} save={async (evidence) => {
+  if (task.id === 'read-product') return <ReadProduct task={task} guideURL={taskGuideURL} save={async (evidence) => {
     await request('/api/practice/read-product', post({ evidence, expectedRevision: task.revision }));
     await refresh();
   }} />;
   const guideLinks = <ul className="guide-links">{task.guide.split(' | ').map((entry) => {
         const [path, label] = entry.split(' · ');
-        return <li key={entry}><a href={guideURL(path)}>{label || path} <span aria-hidden="true">↗</span></a></li>;
+        return <li key={entry}><a href={taskGuideURL(path)}>{label || path} <span aria-hidden="true">↗</span></a></li>;
       })}</ul>;
   return <><a className="back" href="#/tasks">← 全部课程</a><div className="page-head"><div><h1>{task.title}</h1></div>{task.note && <span className="tag">已记录</span>}</div>
     <div className="lesson-column task-steps">{task.id === 'product-table' && <ProductTable />}
       {task.id === 'order-journey' && <OrderJourney />}
-      {task.id === 'database' && <LastItemLab />}
-      {task.id === 'cache' && <CacheReadLab />}
-      {task.id === 'stock' && <StockLookup guideURL={guideURL} />}
+      {task.id === 'database' && <LastItemLab guideURL={taskGuideURL} />}
+      {task.id === 'cache' && <CacheReadLab guideURL={taskGuideURL} />}
+      {task.id === 'stock' && <StockLookup guideURL={taskGuideURL} />}
       {task.id === 'stock' ? <details className="panel course-stage"><summary>对照两门语言的参考解</summary>{guideLinks}</details> :
       task.id === 'order-journey' ? <details className="panel course-stage"><summary>接下来，怎样自己做出这个后端？</summary>{guideLinks}</details> :
       task.id === 'product-table' ? <details className="panel course-stage"><summary>想自己写数据库指令？展开 SQL 讲义</summary>
         <p>先做上面的网页练习。想用代码做同样的事时，再读这里。</p>{guideLinks}</details> :
       <section className="panel"><h2>{{ database: '在真实数据库里验证', cache: '在真实服务里核对缓存日志' }[task.id] || '先打开这份讲解'}</h2><p>{task.id === 'cart-check' ? '假设只有 5 本笔记本。同一个人先加 2 本、再加 4 本，结算时够吗？打开题目，先算一遍，再照着命令做。' : task.practice}</p>
       {guideLinks}{task.id === 'idempotency' && <p className="actions"><a className="btn" href="#/order-retry">打开下单重试实验</a></p>}</section>}
-      <form className="panel" onSubmit={save}><h2>做完后，记下你看到的结果</h2><p>{task.evidence}</p><label htmlFor="note">我的记录</label><textarea id="note" rows="7" value={note} disabled={busy}
-        onChange={(event) => { setDraft({ text: event.target.value, revision: draft?.revision ?? task.revision }); setStatus(''); }}
+      <form className="panel" onSubmit={save}><h2>做完后，记下你看到的结果</h2><p>{task.evidence}</p><label htmlFor="note">我的记录</label><textarea id="note" ref={noteField} rows="7" value={note} disabled={busy}
+        onChange={(event) => { const text = event.target.value; setDraft(text === (task.note ?? '') ? null : { text, revision: draft?.revision ?? task.revision }); setStatus(''); }}
         maxLength={2000} required placeholder={task.id === 'product-table' ? '卖出一本前有 __ 本，卖出后有 __ 本。查 2 号时我看到 __，查 999 号时我看到 __。'
           : task.id === 'order-journey' ? '保存订单后库存是 __ 本。这时通知有 __ 条，通知程序处理后有 __ 条。'
           : task.id === 'stock' ? '我用 __ 跑测试，看到了 __。查 2 号得到 __，查 999 号得到 __，区别是 __。' : '我试了……，看到……，因为……'} />
+        {draft && <p className="muted">{canRestore ? '草稿已暂存在此标签页，查讲义或刷新后可以接着写。' : '草稿暂存在当前页面，刷新前请保存练习记录。'}</p>}
         {stale && <div className="answer"><h3>其他窗口已保存的内容</h3><p>{task.note}</p>
           <div className="actions"><button className="btn" type="button" onClick={() => { setDraft({ text: note, revision: task.revision }); setError(''); }}>已对照，继续编辑草稿</button>
             <button className="btn" type="button" onClick={() => { setDraft(null); setError(''); }}>采用已保存内容</button></div></div>}
@@ -573,7 +602,7 @@ function RunTrace({ id }) {
   </section>;
 }
 
-function renderGuide(document) {
+function renderGuide(document, sourceTask) {
   // Markdown 默认转义 HTML。仅将项目内相对链接改写为工作台中的材料链接。
   const md = new MarkdownIt();
   md.renderer.rules.link_open = (tokens, index, options, _env, renderer) => {
@@ -581,7 +610,7 @@ function renderGuide(document) {
     const href = token.attrGet('href');
     if (href && !/^[a-z][a-z0-9+.-]*:|^\/\//i.test(href)) {
       const url = new URL(href, `http://local/${document.path}`);
-      token.attrSet('href', guideURL(decodeURIComponent(url.pathname.slice(1)), decodeURIComponent(url.hash.slice(1))));
+      token.attrSet('href', guideURL(decodeURIComponent(url.pathname.slice(1)), decodeURIComponent(url.hash.slice(1)), sourceTask?.id));
     }
     return renderer.renderToken(tokens, index, options);
   };
@@ -593,7 +622,7 @@ function renderGuide(document) {
   return md.render(document.text);
 }
 
-function Guide({ path, at }) {
+function Guide({ path, at, sourceTask }) {
   const [content, setContent] = useState(null);
   const [error, setError] = useState('');
   useEffect(() => {
@@ -603,8 +632,8 @@ function Guide({ path, at }) {
     return () => controller.abort();
   }, [path]);
   useEffect(() => { if (content && at) document.getElementById(at)?.scrollIntoView(); }, [content, at]);
-  return <>{path === roadmapPath ? <a className="back" href="#/tasks/read-product">从第一课开始：查询商品 →</a> : path.startsWith('docs/concepts-') ? <a className="back" href="#/concepts">← 回到概念课</a> : <a className="back" href="#/tasks">← 全部课程</a>}<Notice message={error} />
-    {content ? <article className="panel prose">{content.type === '.md' ? <div dangerouslySetInnerHTML={{ __html: renderGuide(content) }} /> : <><h1>{content.path.split('/').at(-1)}</h1><pre>{content.text}</pre></>}</article> : !error && <p role="status">正在读取学习材料…</p>}
+  return <>{sourceTask ? <a className="back" href={`#/tasks/${sourceTask.id}`}>← 返回练习：{sourceTask.title}</a> : path === roadmapPath ? <a className="back" href="#/tasks/read-product">从第一课开始：查询商品 →</a> : path.startsWith('docs/concepts-') ? <a className="back" href="#/concepts">← 回到概念课</a> : <a className="back" href="#/tasks">← 全部课程</a>}<Notice message={error} />
+    {content ? <article className="panel prose">{content.type === '.md' ? <div dangerouslySetInnerHTML={{ __html: renderGuide(content, sourceTask) }} /> : <><h1>{content.path.split('/').at(-1)}</h1><pre>{content.text}</pre></>}</article> : !error && <p role="status">正在读取学习材料…</p>}
   </>;
 }
 

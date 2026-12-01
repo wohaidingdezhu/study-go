@@ -24,7 +24,7 @@ const outcomes = {
   },
 };
 
-export default function LastItemLab() {
+export default function LastItemLab({ guideURL }) {
   const [ending, setEnding] = useState('commit');
   return <section className="panel lesson-panel"><h2>只剩一本笔记本，谁买到了？</h2>
     <p>浏览器模拟。甲、乙各买一本，各自通过一个数据库连接下单。起初库存是 1，两边都请数据库执行同一句 SQL。</p>
@@ -41,7 +41,7 @@ export default function LastItemLab() {
         <p>这里的「行数」指乙改动了几条商品记录。两种结局最后都剩 0 本。想判断谁买到了，还需要知道哪笔扣减成功提交。</p>
         <details className="course-stage"><summary>Go 和 Java 怎样知道扣到了库存？</summary>
           <p>Go 用 <code>updated.RowsAffected()</code> 读出影响行数，得到 0 时返回库存不足错误，撤销刚写的订单。Java 用 <code>jdbc.update(...)</code> 取得行数，得到 0 时再查商品是否存在；商品存在但余量不足时，接口返回 409。</p>
-          <a className="subtle-link" href="#/guide/docs%2Flast-item-postgres.md">用两个数据库连接重做，并对照两份源码 →</a>
+          <a className="subtle-link" href={guideURL('docs/last-item-postgres.md')}>用两个数据库连接重做，并对照两份源码 →</a>
         </details>
         <a className="subtle-link" href="#/tasks/cache">继续：订单已经提交，刷新会看到新库存吗？ →</a>
       </ConceptQuestion>

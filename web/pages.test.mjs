@@ -3,6 +3,31 @@ import { readFile } from 'node:fs/promises';
 import test from 'node:test';
 import { build } from 'esbuild';
 import { newShop, submitOrder } from './src/order-retry.js';
+import { changeDraft, draftStorageKey, loadDrafts } from './src/note-drafts.js';
+
+test('a refreshed tab restores each draft with its original note revision', () => {
+  const typed = { text: '数据库 4 本，缓存显示 5 本。', revision: 2 };
+  const saved = { cache: typed, database: { text: '', revision: 0 }, bad: { text: '缺版本' } };
+  const previous = Object.getOwnPropertyDescriptor(globalThis, 'sessionStorage');
+  try {
+    Object.defineProperty(globalThis, 'sessionStorage', { configurable: true, value: {
+      getItem(key) { assert.equal(key, draftStorageKey); return JSON.stringify(saved); }
+    } });
+    assert.deepEqual(loadDrafts(), { cache: typed, database: saved.database });
+  } finally {
+    if (previous) Object.defineProperty(globalThis, 'sessionStorage', previous);
+    else delete globalThis.sessionStorage;
+  }
+});
+
+test('a late save clears only the draft that actually finished saving', () => {
+  const first = { text: '第一次观察', revision: 0 };
+  const another = { text: '另一课的记录', revision: 1 };
+  const drafts = { cache: first, database: another };
+  const edited = changeDraft(drafts, 'cache', { ...first, text: '补上缓存到期时间' });
+  assert.equal(changeDraft(edited, 'cache', null, first), edited);
+  assert.deepEqual(changeDraft(drafts, 'cache', null, first), { database: another });
+});
 
 test('retry lesson replays sold-out orders and distinguishes the two conflicts', () => {
   const created = submitOrder(newShop(), 'A', 5);
