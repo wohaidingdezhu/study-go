@@ -127,9 +127,12 @@ class StudyHandler(BaseHTTPRequestHandler):
                 card_id = path.removeprefix("/api/review/")
                 if card_id not in cards:
                     raise RequestError(404, "找不到这张卡片。")
-                _, card = cards[card_id]
+                task, card = cards[card_id]
                 if self.command == "GET":
-                    return {"answer": card["answer"], "repair": card["repair"]}
+                    # 重新作答只读取已安排的日期，正式评分仍走下面的版本检查。
+                    schedule = db.execute("SELECT due FROM review WHERE card_id = ?", (card_id,)).fetchone()
+                    return {"answer": card["answer"], "repair": card["repair"], "question": card["question"],
+                            "task": task["title"], "taskId": task["id"], "nextDue": schedule[0] if schedule else None}
                 payload = self.read_json()
                 streak, due, correct = payload.get("streak"), payload.get("date"), payload.get("correct")
                 if type(streak) is not int or not 0 <= streak < len(INTERVALS) or not isinstance(due, str) or type(correct) is not bool:

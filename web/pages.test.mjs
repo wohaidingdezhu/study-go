@@ -99,6 +99,26 @@ test('unfinished tasks gain no cards and require no storage write', async () => 
   assert.equal(storage.writeCount(), 0);
 });
 
+test('repair opens the same lesson and rereading it preserves the date of the failed review', async () => {
+  const storage = browserProgress({ notes: { cache: '观察过库存' }, reviews: {} });
+  const { due } = await pagesRequest('/api/study');
+  const card = due[0];
+  const endpoint = '/api/review/' + card.id;
+  const grade = { method: 'POST', body: JSON.stringify({ date: card.date, streak: card.streak, correct: false }) };
+  const { nextDue } = await pagesRequest(endpoint, grade);
+  const writes = storage.writeCount();
+  for (let visit = 0; visit < 2; visit++) {
+    const repair = await pagesRequest(endpoint);
+    assert.equal(repair.taskId, task.id);
+    assert.equal(repair.question, card.question);
+    assert.equal(repair.nextDue, nextDue);
+    assert.equal(repair.repair, task.cards.find(item => item.id === card.id).repair);
+  }
+  await assert.rejects(pagesRequest(endpoint, grade), { status: 409 });
+  assert.equal(storage.writeCount(), writes);
+  assert.ok(!(await pagesRequest('/api/study')).due.some(item => item.id === card.id));
+});
+
 test('a second tab grading a new card before the lock is acquired keeps its schedule', async () => {
   const locks = {
     request(key, commit) {

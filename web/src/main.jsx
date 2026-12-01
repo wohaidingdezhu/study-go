@@ -8,6 +8,7 @@ import ProductTable from './ProductTable.jsx';
 import OrderJourney from './OrderJourney.jsx';
 import LastItemLab from './LastItemLab.jsx';
 import CacheReadLab from './CacheReadLab.jsx';
+import RepairReview from './RepairReview.jsx';
 import { changeDraft, draftStorageKey, loadDrafts } from './note-drafts.js';
 import StockLookup from './StockLookup.jsx';
 import OrderRetryLab from './OrderRetryLab.jsx';
@@ -131,6 +132,7 @@ function App() {
   else if (route.page === 'tasks') content = route.detail && task ? <Task key={task.id} task={task} refresh={refresh}
     draft={drafts[task.id] ?? null} canRestore={canRestore} resumeNote={route.at === 'note'}
     setDraft={(next, expected) => setDrafts(current => changeDraft(current, task.id, next, expected))} /> : <RouteList tasks={data.tasks} />;
+  else if (route.page === 'review' && route.detail) content = <RepairReview key={route.detail} id={route.detail} request={request} />;
   else if (route.page === 'review') content = <Review due={data.due} refresh={refresh} />;
   else content = <Today data={data} drafts={drafts} />;
 
@@ -306,11 +308,18 @@ function ReviewCard({ card, refresh, onGraded }) {
   }
   async function grade(correct) {
     setBusy(true); setError('');
+    const startingRoute = location.hash;
     try {
       const { nextDue } = await request(`/api/review/${card.id}`, post({ date: card.date, streak: card.streak, correct }));
-      onGraded(`下次复习 ${nextDue}${correct ? '。' : `。现在做一次纠错：${solution.repair}`}`);
+      if (correct) onGraded(`已记录，下次复习 ${nextDue}。`);
+      else if (location.hash === startingRoute) location.hash = '/review/' + encodeURIComponent(card.id);
       await refresh();
-    } catch (err) { setError(err.message); }
+    } catch (err) {
+      if (err.status === 409) {
+        onGraded('这张卡的复习进度已有更新，请按当前队列继续。');
+        await refresh();
+      } else setError(err.message);
+    }
     finally { setBusy(false); }
   }
   return <section className="panel question-card"><span className="tag">{card.task}</span><h2>{card.question}</h2><Notice message={error} />

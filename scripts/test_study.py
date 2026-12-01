@@ -94,6 +94,23 @@ class ReviewSyncTests(unittest.TestCase):
         self.assertEqual({card["id"] for card in snapshot["due"]}, {card["id"] for card in task["cards"]})
         self.assertEqual(next(row for row in snapshot["tasks"] if row["id"] == "cache")["note"], "已完成缓存练习")
 
+    def test_repair_lookup_preserves_the_failed_cards_schedule(self):
+        tasks, cards = load_deck()
+        task = tasks["read-product"]
+        card = task["cards"][0]
+        record_practice(self.db, task, "比较过两次商品查询")
+        handler = object.__new__(StudyHandler)
+        handler.server = SimpleNamespace(db_path=self.path, deck=(tasks, cards))
+        path = "/api/review/" + card["id"]
+        handler.command = "POST"
+        handler.read_json = lambda: {"date": date.today().isoformat(), "streak": 0, "correct": False}
+        schedule = handler.study_data(path, {})
+        handler.command = "GET"
+        result = handler.study_data(path, {})
+        self.assertEqual(result, {**schedule, "question": card["question"], "answer": card["answer"],
+                                  "repair": card["repair"], "taskId": task["id"], "task": task["title"]})
+        self.assertEqual(handler.study_data("/api/study", {})["due"], [])
+
     def test_old_progress_and_two_editors(self):
         # 从升级前真实的表结构开始，分别用网页和 CLI 共用的写入函数保存。
         old = Path(self.directory.name) / "old.sqlite3"

@@ -3,7 +3,7 @@ import deck from '../../docs/study-deck.json';
 const storageKey = 'study-go:progress:v1';
 const intervals = [1, 3, 7, 14, 30];
 const tasks = new Map(deck.map((task) => [task.id, task]));
-const cards = new Map(deck.flatMap((task) => task.cards.map((card) => [card.id, { ...card, task: task.title }])));
+const cards = new Map(deck.flatMap((task) => task.cards.map((card) => [card.id, { ...card, task: task.title, taskId: task.id }])));
 
 function dateAfter(days = 0) {
   const date = new Date();
@@ -118,13 +118,14 @@ export async function pagesRequest(path, options) {
     });
   }
   if (action === 'review' && cards.has(id)) {
-    const { answer, repair } = cards.get(id);
-    if (options?.method !== 'POST') return { answer, repair };
+    const { answer, repair, question, task, taskId } = cards.get(id);
+    // 当场重答只读取这张卡。刷新纠错页也不会再次评分或移动日期。
+    if (options?.method !== 'POST') return { answer, repair, question, task, taskId, nextDue: readProgress().reviews[id]?.date ?? null };
     const { date, streak, correct } = JSON.parse(options.body);
     return writeProgress(({ reviews }) => {
       const previous = reviews[id];
       if (!previous || previous.date !== date || previous.streak !== streak || date > dateAfter()) {
-        throw new Error('这张卡的复习进度已经更新，请刷新后继续。');
+        throw Object.assign(new Error('这张卡的复习进度已经更新。'), { status: 409 });
       }
       const nextDue = dateAfter(correct ? intervals[streak] : 1);
       reviews[id] = { date: nextDue, streak: correct ? Math.min(streak + 1, intervals.length - 1) : 0 };
