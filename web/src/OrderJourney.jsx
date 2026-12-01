@@ -28,17 +28,17 @@ const scenes = [
     trace: '订单服务 → PostgreSQL（保存记录的数据库）', evidence: '订单库给这笔购买分配了编号，本例用 101。还有一条待发送事件，记着“订单 101 已创建”。这时网页还没收到答复。',
   },
   {
-    title: '网页看到下单成功', action: '把待发送事件交给队列', records: afterPurchase,
+    title: '网页看到下单成功', delivery: 'pending', action: '把待发送事件交给队列', records: afterPurchase,
     body: '提交后，后台尝试清掉旧库存缓存，再回复 201，意思是新订单已创建。网页可以显示订单号。发送通知的程序可以稍后处理，所以顾客不用守在按钮前等待。',
     trace: '订单服务 → 浏览器', evidence: '网页收到了 201 和订单号 101。以后可以拿 101 查询这笔购买。此刻通知服务还没处理消息。',
   },
   {
-    title: '消息先在队列里等', action: '启动通知服务，领取消息', records: afterPurchase, waiting: true,
+    title: '消息先在队列里等', delivery: 'queued', action: '启动通知服务，领取消息', records: afterPurchase, waiting: true,
     body: '负责转发的程序读到那条事件，发给 RabbitMQ。可以先把队列理解成待办列表：订单服务把消息交过来，通知服务有空再取。这种分开完成的方式叫异步。',
     trace: '待发送事件 → 转发程序 → RabbitMQ（消息队列）', evidence: '队列已收到消息。消费者暂时停着，通知库依然是 0 条。',
   },
   {
-    title: '通知服务留下处理记录', records: afterNotification, body: 'Java 通知服务取到消息，先在通知库中写下一条记录，再告诉队列“处理好了”。记录里的订单号指向哪一笔购买，事件号用来认出是哪一次消息。',
+    title: '通知服务留下处理记录', delivery: 'processed', records: afterNotification, body: 'Java 通知服务取到消息，先在通知库中写下一条记录，再告诉队列“处理好了”。记录里的订单号指向哪一笔购买，事件号用来认出是哪一次消息。',
     trace: 'RabbitMQ → Java 通知服务 → 通知库 → 确认处理', evidence: '通知记录指向订单 101。现在能用同一个订单号对上购买和通知。',
   },
 ];
@@ -53,6 +53,41 @@ function RollbackExercise({ onRetry }) {
       : prediction === 5 ? '答对了。回滚后，仍有 5 本、0 笔订单、0 条待发送事件。顾客可以重新尝试购买。' : ''}</p>
     <button className="btn primary" onClick={onRetry}>再试一次，让三项都保存成功 →</button>
   </section>;
+}
+
+// 三次查看都追踪订单 101 的同一条事件。这里的队列数字只描述该消息在模拟中的状态。
+function DeliveryEvidence({ delivery }) {
+  const [source, setSource] = useState('');
+  const pending = delivery === 'pending';
+  const queued = delivery === 'queued';
+  const records = {
+    outbox: {
+      label: '查订单库的发件记录',
+      result: pending ? '订单 101 · 事件 37 · 发布时间为空' : '订单 101 · 事件 37 · 已填写发布时间',
+      meaning: pending ? '订单和待发事件已经一起保存。发布时间为空，说明转发程序还没有记下发布成功。'
+        : '转发程序已经记下发布成功。要知道通知是否写好，还要用事件号去通知库查。',
+    },
+    queue: {
+      label: '查消息队列',
+      result: queued ? '事件 37 · 有 1 条消息等着领取' : '事件 37 · 等待领取的消息为 0 条',
+      meaning: pending ? '在这个模拟中，转发程序还没发送这条事件。可以查订单库，看看发件记录是否已经保存。'
+        : queued ? '消息已经到队列，通知服务还没领取。启动通知服务后，再查通知库。'
+          : '消息已经处理并确认。只看等待数为 0 无法判断处理结果，可以再查通知库核对。',
+    },
+    notification: {
+      label: '查通知库',
+      result: delivery === 'processed' ? '查到 1 行 · 事件 37 · 订单 101' : '按事件 37 查询 · 查到 0 行',
+      meaning: delivery === 'processed' ? '事件号和订单号都对上了。这一行证明通知服务已经保存了这次处理结果。'
+        : '此刻还没有这次事件的通知记录。去查发件记录和消息队列，可以继续找它停在哪一步。',
+    },
+  };
+  const record = records[source];
+  return <details className="journey-experiment"><summary>动手查：订单 101 的通知走到哪了？</summary>
+    <p>这次购买的订单号是 101，“订单已创建”这件事的事件号是 37。选一处查看当前步骤的模拟记录，再换一处核对。</p>
+    <div className="actions">{Object.entries(records).map(([id, item]) =>
+      <button key={id} className="btn" aria-pressed={id === source} onClick={() => setSource(id)}>{item.label}</button>)}</div>
+    <div role="status">{record && <div className="product-reply"><strong>{record.result}</strong><p>{record.meaning}</p></div>}</div>
+  </details>;
 }
 
 export default function OrderJourney() {
@@ -81,6 +116,7 @@ export default function OrderJourney() {
     </dl>
     <p>{scene.body}</p>
     <div className="product-reply" aria-live="polite"><span>{scene.trace}</span><strong>{scene.evidence}</strong></div>
+    {scene.delivery && <DeliveryEvidence key={scene.delivery} delivery={scene.delivery} />}
     {scene.waiting && <div><h3>通知还没到，订单需要再下一遍吗？</h3>
       <div className="actions">{['再买一次', '让通知服务继续处理'].map((answer) =>
         <button className="btn" key={answer} aria-pressed={answer === choice} onClick={() => setChoice(answer)}>{answer}</button>)}</div>
