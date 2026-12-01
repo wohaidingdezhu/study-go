@@ -2,7 +2,9 @@
 """从本机提供 React、学习进度和可选的 Agent 实验接口。"""
 
 import argparse
+from collections import Counter
 from contextlib import closing
+from datetime import date
 import http.client
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 import json
@@ -100,6 +102,11 @@ class StudyHandler(BaseHTTPRequestHandler):
                     evidence = {key: (note, revision) for key, note, revision in
                                 db.execute("SELECT task_id, evidence, revision FROM practice")}
                     queue = due_cards(db, cards)
+                    # 只统计现有课程里的卡片。已下架的题仍可保留历史进度。
+                    counts = Counter(due for card_id, due in db.execute(
+                        "SELECT card_id, due FROM review WHERE due > ?", (date.today().isoformat(),)
+                    ) if card_id in cards)
+                    upcoming = min(counts, default=None)
                 return {
                     "tasks": [{**{key: task[key] for key in ("id", "title", "guide", "practice", "evidence")},
                                "note": evidence.get(task["id"], (None, 0))[0],
@@ -107,6 +114,7 @@ class StudyHandler(BaseHTTPRequestHandler):
                     "due": [{"id": card_id, "task": cards[card_id][0]["title"],
                              "question": cards[card_id][1]["question"], "date": due, "streak": streak}
                             for card_id, streak, due in queue],
+                    "upcoming": {"date": upcoming, "count": counts[upcoming]} if upcoming else None,
                 }
             if path.startswith("/api/practice/") and self.command == "POST":
                 task_id = path.removeprefix("/api/practice/")

@@ -96,7 +96,18 @@ test('unfinished tasks gain no cards and require no storage write', async () => 
   const storage = browserProgress({ notes: {}, reviews: {} });
   const result = await pagesRequest('/api/study');
   assert.deepEqual(result.due, []);
+  assert.equal(result.upcoming, null);
   assert.equal(storage.writeCount(), 0);
+});
+
+test('the next review counts active cards on the earliest future date only', async () => {
+  const reviews = Object.fromEntries(task.cards.map(card => [card.id, { date: '2099-02-01', streak: 1 }]));
+  reviews[existing.id] = reviews[added.id] = { date: '2099-01-03', streak: 0 };
+  reviews.retired = { date: '2099-01-02', streak: 0 };
+  browserProgress({ notes: { cache: '已完成' }, reviews });
+  const snapshot = await pagesRequest('/api/study');
+  assert.deepEqual(snapshot.due, []);
+  assert.deepEqual(snapshot.upcoming, { date: '2099-01-03', count: 2 });
 });
 
 test('repair opens the same lesson and rereading it preserves the date of the failed review', async () => {

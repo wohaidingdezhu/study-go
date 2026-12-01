@@ -86,13 +86,15 @@ export async function pagesRequest(path, options) {
     }
     const latest = readProgress();
     const { notes, reviews } = latest;
+    const scheduled = Object.entries(reviews).filter(([id]) => cards.has(id))
+      .sort(([idA, a], [idB, b]) => a.date.localeCompare(b.date) || idA.localeCompare(idB));
+    const upcoming = scheduled.find(([, review]) => review.date > today)?.[1].date;
     return {
       tasks: deck.map(({ cards: _cards, ...task }) => ({
         ...task, note: notes[task.id] ?? null, revision: noteRevision(latest, task.id),
       })),
-      due: Object.entries(reviews)
-        .filter(([id, review]) => cards.has(id) && review.date <= today)
-        .sort(([idA, a], [idB, b]) => a.date.localeCompare(b.date) || idA.localeCompare(idB))
+      upcoming: upcoming ? { date: upcoming, count: scheduled.filter(([, review]) => review.date === upcoming).length } : null,
+      due: scheduled.filter(([, review]) => review.date <= today)
         .map(([id, review]) => ({ id, question: cards.get(id).question, task: cards.get(id).task, ...review })),
     };
   }

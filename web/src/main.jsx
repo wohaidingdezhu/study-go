@@ -133,7 +133,7 @@ function App() {
     draft={drafts[task.id] ?? null} canRestore={canRestore} resumeNote={route.at === 'note'}
     setDraft={(next, expected) => setDrafts(current => changeDraft(current, task.id, next, expected))} /> : <RouteList tasks={data.tasks} />;
   else if (route.page === 'review' && route.detail) content = <RepairReview key={route.detail} id={route.detail} request={request} />;
-  else if (route.page === 'review') content = <Review due={data.due} refresh={refresh} />;
+  else if (route.page === 'review') content = <Review due={data.due} upcoming={data.upcoming} refresh={refresh} />;
   else content = <Today data={data} drafts={drafts} />;
 
   return <div className="shell">
@@ -287,12 +287,15 @@ function Task({ task, refresh, draft, setDraft, canRestore, resumeNote }) {
     </div></>;
 }
 
-function Review({ due, refresh }) {
+function Review({ due, upcoming, refresh }) {
   const [feedback, setFeedback] = useState('');
   const card = due[0];
-  return <><div className="page-head"><div><h1>复习卡片</h1><p>合上资料，先独立回答，再揭晓要点。</p></div><span className="tag">还剩 {due.length} 张</span></div>
+  return <><div className="page-head"><div><h1>复习卡片</h1>{card && <p>合上资料，先独立回答，再揭晓要点。</p>}</div>{card && <span className="tag">还剩 {due.length} 张</span>}</div>
     {feedback && <p className="feedback" role="status">{feedback}</p>}
-    {card ? <ReviewCard key={`${card.id}-${card.date}`} card={card} refresh={refresh} onGraded={setFeedback} /> : <section className="panel empty"><h2>当前复习已完成</h2><p>新的练习记录会带来对应复习题，到期时也可以回来继续。</p><a className="btn" href="#/tasks">查看项目练习</a></section>}
+    {card && <ReviewCard key={`${card.id}-${card.date}`} card={card} refresh={refresh} onGraded={setFeedback} />}
+    {!card && (upcoming
+      ? <section className="panel empty"><h2>今天的复习已完成</h2><p>下一次是 <time dateTime={upcoming.date}>{upcoming.date}</time>，有 {upcoming.count} 张卡片到期。</p><a className="btn" href="#/today">回到今日学习</a></section>
+      : <section className="panel empty"><h2>从第一张复习卡开始</h2><p>第一课会带你查两个商品编号。完成练习并保存记录后，回来试试能不能用自己的话讲清楚查询结果。</p><a className="btn primary" href="#/tasks/read-product">进入第一课：看懂商品库存 →</a></section>)}
   </>;
 }
 

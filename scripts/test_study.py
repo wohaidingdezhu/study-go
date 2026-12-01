@@ -109,7 +109,23 @@ class ReviewSyncTests(unittest.TestCase):
         result = handler.study_data(path, {})
         self.assertEqual(result, {**schedule, "question": card["question"], "answer": card["answer"],
                                   "repair": card["repair"], "taskId": task["id"], "task": task["title"]})
-        self.assertEqual(handler.study_data("/api/study", {})["due"], [])
+        snapshot = handler.study_data("/api/study", {})
+        self.assertEqual(snapshot["due"], [])
+        self.assertEqual(snapshot["upcoming"], {"date": schedule["nextDue"], "count": 1})
+
+    def test_next_review_counts_only_active_cards_on_the_first_date(self):
+        tasks, cards = load_deck()
+        task = tasks["product-table"]
+        handler = object.__new__(StudyHandler)
+        handler.server = SimpleNamespace(db_path=self.path, deck=(tasks, cards))
+        handler.command = "GET"
+        self.assertIsNone(handler.study_data("/api/study", {})["upcoming"])
+        record_practice(self.db, task, "已比较两种库存查询")
+        with self.db:
+            self.db.execute("UPDATE review SET due='2099-01-03'")
+            self.db.execute("INSERT INTO review VALUES ('retired-card', 0, '2099-01-02')")
+        self.assertEqual(handler.study_data("/api/study", {})["upcoming"],
+                         {"date": "2099-01-03", "count": len(task["cards"])})
 
     def test_old_progress_and_two_editors(self):
         # 从升级前真实的表结构开始，分别用网页和 CLI 共用的写入函数保存。
