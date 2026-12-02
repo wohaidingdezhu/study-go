@@ -24,3 +24,17 @@ func TestLookupStock(t *testing.T) {
 		})
 	}
 }
+
+func TestLookupStockAfterRemoval(t *testing.T) {
+	// 编号仍然是 2。先保留库存为 0 的记录，再删除整行，对照两次结果。
+	stockByID := map[int]int{1: 5, 2: 0}
+	stock, exists := LookupStock(stockByID, 2)
+	if stock != 0 || !exists {
+		t.Fatalf("删除前应得到 (0, true)，实际为 (%d, %t)", stock, exists)
+	}
+	delete(stockByID, 2)
+	stock, exists = LookupStock(stockByID, 2)
+	if stock != 0 || exists {
+		t.Fatalf("删除后应得到 (0, false)，实际为 (%d, %t)", stock, exists)
+	}
+}

@@ -28,6 +28,7 @@ Go 的 `exercises/stock-lookup/go/stock.go` 可以写成这样。
 package stock
 
 func LookupStock(stockByID map[int]int, productID int) (int, bool) {
+	// 同时读出库存和是否存在，库存为零时仍可找到商品。
 	stock, exists := stockByID[productID]
 	return stock, exists
 }
@@ -41,6 +42,7 @@ import java.util.OptionalInt;
 
 final class StockLookup {
     static OptionalInt lookupStock(Map<Integer, Integer> stockById, int productId) {
+        // 练习表只存整数库存。这里的 null 表示查不到这个编号。
         Integer stock = stockById.get(productId);
         if (stock == null) {
             return OptionalInt.empty();
@@ -52,4 +54,4 @@ final class StockLookup {
 
 </details>
 
-通过后把测试中的商品 2 删掉，预测它会走哪一条分支。再回到 [库存对照课](../../docs/01-languages.md#库存为零和查无商品)，用自己的话解释两个实现。
+最后一个用例保持查询编号 2 不变，把输入改为只有 1 号的库存表。第一次查 2 号有一行、数量为 0，第二次查时整行都找不到。合上代码，分别说出这两次 Go 和 Java 的返回值，再对照 [Go 测试](go/stock_test.go) 和 [Java 测试](java/StockLookupCheck.java)。再回到 [库存对照课](../../docs/01-languages.md#库存为零和查无商品)，用自己的话解释两个实现。

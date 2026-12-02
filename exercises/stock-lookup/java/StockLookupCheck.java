@@ -13,6 +13,9 @@ final class StockLookupCheck {
 
         var missing = StockLookup.lookupStock(stockById, 999);
         assert missing.isEmpty() : "商品 999 应返回空值，实际为 " + missing;
+        // Map.of 构造的表不能修改。再传一张只有 1 号的表，仍查同一个编号 2。
+        var afterRemoval = Map.of(1, 5);
+        assert StockLookup.lookupStock(afterRemoval, 2).isEmpty() : "商品 2 已移除，应返回空值";
         System.out.println("库存查询用例通过");
     }
 }
