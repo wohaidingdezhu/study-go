@@ -265,7 +265,7 @@ function Task({ task, refresh, draft, setDraft, canRestore, resumeNote }) {
       {task.id === 'order-journey' && <OrderJourney />}
       {task.id === 'database' && <LastItemLab guideURL={taskGuideURL} />}
       {task.id === 'cache' && <CacheReadLab guideURL={taskGuideURL} />}
-      {task.id === 'http' && <HttpOrderLesson />}
+      {task.id === 'http' && <HttpOrderLesson guideURL={taskGuideURL} />}
       {task.id === 'cart-check' && <CartCheck />}
       {task.id === 'stock' && <StockLookup guideURL={taskGuideURL} />}
       {task.id === 'stock' ? <details className="panel course-stage"><summary>对照两门语言的参考解</summary>{guideLinks}</details> :

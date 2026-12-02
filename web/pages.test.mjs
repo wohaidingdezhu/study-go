@@ -5,6 +5,17 @@ import { build } from 'esbuild';
 import { newShop, submitOrder } from './src/order-retry.js';
 import { changeDraft, draftStorageKey, loadDrafts } from './src/note-drafts.js';
 
+import { orderTraces } from './src/http-order-traces.js';
+
+test('HTTP lesson excerpts match the source files linked to each response', async () => {
+  for (const trace of Object.values(orderTraces)) {
+    for (const [path, ...lines] of [trace.go, trace.java]) {
+      const source = await readFile(new URL('../' + path, import.meta.url), 'utf8');
+      for (const line of lines) assert.ok(source.includes(line), path + ': ' + line);
+    }
+  }
+});
+
 test('a refreshed tab restores each draft with its original note revision', () => {
   const typed = { text: '数据库 4 本，缓存显示 5 本。', revision: 2 };
   const saved = { cache: typed, database: { text: '', revision: 0 }, bad: { text: '缺版本' } };
