@@ -10,6 +10,7 @@ import LastItemLab from './LastItemLab.jsx';
 import CacheReadLab from './CacheReadLab.jsx';
 import RepairReview from './RepairReview.jsx';
 import { changeDraft, draftStorageKey, loadDrafts } from './note-drafts.js';
+import CartCheck from './CartCheck.jsx';
 import StockLookup from './StockLookup.jsx';
 import OrderRetryLab from './OrderRetryLab.jsx';
 import './style.css';
@@ -263,12 +264,13 @@ function Task({ task, refresh, draft, setDraft, canRestore, resumeNote }) {
       {task.id === 'order-journey' && <OrderJourney />}
       {task.id === 'database' && <LastItemLab guideURL={taskGuideURL} />}
       {task.id === 'cache' && <CacheReadLab guideURL={taskGuideURL} />}
+      {task.id === 'cart-check' && <CartCheck />}
       {task.id === 'stock' && <StockLookup guideURL={taskGuideURL} />}
       {task.id === 'stock' ? <details className="panel course-stage"><summary>对照两门语言的参考解</summary>{guideLinks}</details> :
       task.id === 'order-journey' ? <details className="panel course-stage"><summary>接下来，怎样自己做出这个后端？</summary>{guideLinks}</details> :
       task.id === 'product-table' ? <details className="panel course-stage"><summary>想自己写数据库指令？展开 SQL 讲义</summary>
         <p>先做上面的网页练习。想用代码做同样的事时，再读这里。</p>{guideLinks}</details> :
-      <section className="panel"><h2>{{ database: '在真实数据库里验证', cache: '在真实服务里核对缓存日志' }[task.id] || '先打开这份讲解'}</h2><p>{task.id === 'cart-check' ? '假设只有 5 本笔记本。同一个人先加 2 本、再加 4 本，结算时够吗？打开题目，先算一遍，再照着命令做。' : task.practice}</p>
+      <section className="panel"><h2>{{ database: '在真实数据库里验证', cache: '在真实服务里核对缓存日志', 'cart-check': '把购物车预检写成函数' }[task.id] || '先打开这份讲解'}</h2><p>{task.id === 'cart-check' ? '打开题目，用 Go 或 Java 实现刚才的判断。测试还会检查空购物车、缺少商品和预检后原库存是否改变。' : task.practice}</p>
       {guideLinks}{task.id === 'idempotency' && <p className="actions"><a className="btn" href="#/order-retry">打开下单重试实验</a></p>}</section>}
       <form className="panel" onSubmit={save}><h2>做完后，记下你看到的结果</h2><p>{task.evidence}</p><label htmlFor="note">我的记录</label><textarea id="note" ref={noteField} rows="7" value={note} disabled={busy}
         onChange={(event) => { const text = event.target.value; setDraft(text === (task.note ?? '') ? null : { text, revision: draft?.revision ?? task.revision }); setStatus(''); }}
