@@ -5,13 +5,20 @@ import { build } from 'esbuild';
 import { newShop, submitOrder } from './src/order-retry.js';
 import { changeDraft, draftStorageKey, loadDrafts } from './src/note-drafts.js';
 
-import { orderTraces } from './src/http-order-traces.js';
+import { locateOrderTrace, orderTraces } from './src/http-order-traces.js';
 
 test('HTTP lesson excerpts match the source files linked to each response', async () => {
-  for (const trace of Object.values(orderTraces)) {
+  for (const [id, trace] of Object.entries(orderTraces)) {
     for (const [path, ...lines] of [trace.go, trace.java]) {
       const source = await readFile(new URL('../' + path, import.meta.url), 'utf8');
-      for (const line of lines) assert.ok(source.includes(line), path + ': ' + line);
+      const anchor = 'trace-' + id;
+      const match = locateOrderTrace(path, source, anchor);
+      assert.ok(match, path + ': ' + id);
+      const highlighted = source.split('\n').slice(match.start, match.end);
+      assert.equal(highlighted.length, lines.length);
+      lines.forEach((line, i) => assert.ok(highlighted[i].includes(line)));
+      assert.equal(locateOrderTrace(path, '// 学习注释\n' + source, anchor).start, match.start + 1);
+      assert.equal(locateOrderTrace(path, source, ''), null);
     }
   }
 });

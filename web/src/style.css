@@ -308,3 +308,5 @@ main { min-width: 0; }
   .metric strong { font-size: 20px; }
   .panel { padding: 15px; }
 }
+
+.trace-source { background: #ffebad; color: #30250b; }

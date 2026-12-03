@@ -10,6 +10,7 @@ import LastItemLab from './LastItemLab.jsx';
 import CacheReadLab from './CacheReadLab.jsx';
 import RepairReview from './RepairReview.jsx';
 import { changeDraft, draftStorageKey, loadDrafts } from './note-drafts.js';
+import SourceGuide from './SourceGuide.jsx';
 import HttpOrderLesson from './HttpOrderLesson.jsx';
 import CartCheck from './CartCheck.jsx';
 import StockLookup from './StockLookup.jsx';
@@ -648,9 +649,9 @@ function Guide({ path, at, sourceTask }) {
       .then(setContent).catch((err) => { if (err.name !== 'AbortError') setError(err.message); });
     return () => controller.abort();
   }, [path]);
-  useEffect(() => { if (content && at) document.getElementById(at)?.scrollIntoView(); }, [content, at]);
+  useEffect(() => { if (content?.type === '.md' && at) document.getElementById(at)?.scrollIntoView(); }, [content, at]);
   return <>{sourceTask ? <a className="back" href={`#/tasks/${sourceTask.id}`}>← 返回练习：{sourceTask.title}</a> : path === roadmapPath ? <a className="back" href="#/tasks/read-product">从第一课开始：查询商品 →</a> : path.startsWith('docs/concepts-') ? <a className="back" href="#/concepts">← 回到概念课</a> : <a className="back" href="#/tasks">← 全部课程</a>}<Notice message={error} />
-    {content ? <article className="panel prose">{content.type === '.md' ? <div dangerouslySetInnerHTML={{ __html: renderGuide(content, sourceTask) }} /> : <><h1>{content.path.split('/').at(-1)}</h1><pre>{content.text}</pre></>}</article> : !error && <p role="status">正在读取学习材料…</p>}
+    {content ? <article className="panel prose">{content.type === '.md' ? <div dangerouslySetInnerHTML={{ __html: renderGuide(content, sourceTask) }} /> : <SourceGuide content={content} at={at} />}</article> : !error && <p role="status">正在读取学习材料…</p>}
   </>;
 }
 

@@ -28,3 +28,16 @@ export const orderTraces = {
     explanation: 'Go 同时读出订单和是否找到的标记 ok。Java 的 get 按编号找订单，没找到时得到 null。这两行都只读取订单表。',
   },
 };
+
+// 用题目中的代码匹配源文件，源码前面增加注释时，链接仍能指向原来的判断。
+// 从第一段向后找，避免把前一个校验分支里相同的错误回复也标出来。
+export function locateOrderTrace(path, text, anchor) {
+  const entry = Object.entries(orderTraces).find(([id]) => anchor === 'trace-' + id);
+  if (!entry) return null;
+  const excerpt = [entry[1].go, entry[1].java].find(([file]) => file === path);
+  if (!excerpt) return null;
+  const lines = text.split('\n');
+  const start = lines.findIndex(line => line.includes(excerpt[1]));
+  if (start < 0 || !excerpt.slice(1).every((piece, offset) => lines[start + offset]?.includes(piece))) return null;
+  return { start, end: start + excerpt.length - 1, explanation: entry[1].explanation };
+}

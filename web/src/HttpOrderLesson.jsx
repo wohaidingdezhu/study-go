@@ -40,7 +40,7 @@ export default function HttpOrderLesson({ guideURL }) {
         <p>{trace.explanation}</p>
         {[['Go', trace.go], ['Java', trace.java]].map(([language, [path, ...lines]]) =>
           <div key={language}><h4>{language} · 关键片段</h4><pre><code>{lines.join('\n')}</code></pre>
-            <a className="subtle-link" href={guideURL(path)} target="_blank" rel="noopener">打开 {language} 源文件（新标签页）</a></div>)}
+            <a className="subtle-link" href={guideURL(path, 'trace-' + item.trace)} target="_blank" rel="noopener">打开 {language} 源码，定位到本题（新标签页）</a></div>)}
       </ConceptQuestion>
     </details>}
     {sent && <button type="button" className="btn" onClick={() => {
