@@ -459,8 +459,8 @@
     "id": "agent-loop",
     "title": "跟踪 Agent 的工具请求与结果回填",
     "guide": "docs/agent-app-roadmap.md · 自选问题与短循环 | labs/stack/agentruntime/engine.go · Model 与执行器",
-    "practice": "完成 HTTP 对照后，运行 trace ops-runbook-v1，分别输入 Redis 故障和如何烤面包。先预测事件，再画出模型、执行器、工具和结果回填的顺序。",
-    "evidence": "保留正常查询的三步事件和无匹配时的空引用，指出固定规则模型的代码位置，以及 HTTP 请求和工具请求各由谁校验。",
+    "practice": "先在网页比较查到资料和没有资料的两次回答。准备好 Go 环境后，运行 trace ops-runbook-v1，分别输入 Redis 故障和如何烤面包。先预测事件，再画出模型、执行器、工具和结果回填的顺序。",
+    "evidence": "用自己的话写下工具名、一次返回的资料编号，以及没有资料时助手应该怎样答。做了 Go 实验后，再补上三步事件和模型的代码位置。",
     "cards": [
       {
         "id": "agent-loop-tool-calls",

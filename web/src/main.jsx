@@ -11,6 +11,7 @@ import CacheReadLab from './CacheReadLab.jsx';
 import RepairReview from './RepairReview.jsx';
 import { changeDraft, draftStorageKey, loadDrafts } from './note-drafts.js';
 import SourceGuide from './SourceGuide.jsx';
+import { AgentFirstLesson, AgentPath, agentLessons } from './AgentLearning.jsx';
 import HttpOrderLesson from './HttpOrderLesson.jsx';
 import CartCheck from './CartCheck.jsx';
 import StockLookup from './StockLookup.jsx';
@@ -31,7 +32,7 @@ const stages = [
   { title: '开始写 Go 和 Java', description: '把刚才查库存的步骤写成函数，再让它接收网页请求。', ids: ['stock', 'cart-check', 'http', 'code-foundations', 'idempotency', 'electron-ipc'] },
   { title: '订单正确性', description: '并发、事务和查询', ids: ['concurrency', 'database', 'pagination', 'spring-mysql'] },
   { title: '跨服务与交付', description: '缓存、消息、取消、可观测和综合实战', ids: ['cache', 'messaging', 'async-cancellation', 'reliability', 'project'] },
-  { title: 'Agent 应用与上下文', description: 'HTTP 入门后可穿插工具循环、检索与评估', ids: ['agent-loop', 'agent-context', 'agent-evaluation'] },
+  { title: 'Agent 应用与上下文', description: '从工具调用开始，接着练检索与评估', ids: ['agent-loop', 'agent-context', 'agent-evaluation'] },
   { title: 'Agent Infra', description: '任务恢复、评估、发布与回滚', ids: ['agent-runtime', 'agent-release'] },
 ];
 
@@ -137,7 +138,8 @@ function App() {
     setDraft={(next, expected) => setDrafts(current => changeDraft(current, task.id, next, expected))} /> : <RouteList tasks={data.tasks} />;
   else if (route.page === 'review' && route.detail) content = <RepairReview key={route.detail} id={route.detail} request={request} />;
   else if (route.page === 'review') content = <Review due={data.due} upcoming={data.upcoming} refresh={refresh} />;
-  else content = <Today data={data} drafts={drafts} />;
+  else if (route.page === 'today' && route.detail === 'backend') content = <><a className="back" href="#/today">← AI Agent 学习路线</a><Today data={data} drafts={drafts} /></>;
+  else content = <AgentPath data={data} drafts={drafts} guideURL={guideURL} />;
 
   return <div className="shell">
     <aside className="sidebar">
@@ -175,15 +177,17 @@ function BeginnerPath({ tasks }) {
 }
 
 function Today({ data, drafts }) {
-  const done = data.tasks.filter((task) => task.note).length;
+  // Agent 练习单独推进，第一次进入后端路线仍从查商品开始。
+  const backendTasks = data.tasks.filter(task => !agentLessons.some(([id]) => id === task.id));
+  const done = backendTasks.filter(task => task.note).length;
   const unfinished = data.tasks.filter(task => drafts[task.id]);
   const resume = unfinished.length > 0 && <section className="panel"><h2>继续写练习记录</h2>
     <ul className="guide-links">{unfinished.map(task => <li key={task.id}><a href={`#/tasks/${task.id}?at=note`}>{task.title} →</a></li>)}</ul></section>;
   // 已有笔记的学员继续做原课程，新加入的入门课也可随时从目录打开。
-  const next = data.tasks.find((t) => !t.note && t.id !== 'read-product') ?? data.tasks.find((t) => !t.note);
+  const next = backendTasks.find(t => !t.note && t.id !== 'read-product') ?? backendTasks.find(t => !t.note);
   const nextReview = data.due[0];
   // 刚开始时一次只推荐一课。已进入后续课程的人仍能从原来的工作台接着学。
-  if (done < firstLessons.length && data.tasks.every(t => !t.note || firstLessons.some(l => l.id === t.id))) return <div className="lesson-column">
+  if (done < firstLessons.length && backendTasks.every(t => !t.note || firstLessons.some(l => l.id === t.id))) return <div className="lesson-column">
     <div className="page-head"><div><h1>{done ? '接着上次，继续学后端' : '从零开始学后端'}</h1><p>前三课都在网页里练。每完成一课并保存记录，这里就会推荐下一课。</p></div></div>
     {resume}<BeginnerPath tasks={data.tasks} />{data.due.length > 0 && <a className="subtle-link" href="#/review">复习已学内容（{data.due.length} 张卡片） →</a>}</div>;
   return <>
@@ -194,7 +198,7 @@ function Today({ data, drafts }) {
       <a className="btn primary" href={next ? `#/tasks/${next.id}` : '#/review'}>{next ? '继续这道练习' : '打开复习卡片'} →</a>
     </section>
     <section className="overview" aria-label="学习进度">
-      <article className="metric"><span className="metric-icon">✓</span><div><span>已做练习</span><strong>{done}<small> / {data.tasks.length}</small></strong></div></article>
+      <article className="metric"><span className="metric-icon">✓</span><div><span>已做后端练习</span><strong>{done}<small> / {backendTasks.length}</small></strong></div></article>
       <article className="metric"><span className="metric-icon mint">↻</span><div><span>今日待复习</span><strong>{data.due.length}<small> 张</small></strong></div></article>
       <article className="metric"><span className="metric-icon sand">▤</span><div><span>项目阶段</span><strong>{stages.length}<small> 个</small></strong></div></article>
     </section>
@@ -266,6 +270,7 @@ function Task({ task, refresh, draft, setDraft, canRestore, resumeNote }) {
       {task.id === 'order-journey' && <OrderJourney />}
       {task.id === 'database' && <LastItemLab guideURL={taskGuideURL} />}
       {task.id === 'cache' && <CacheReadLab guideURL={taskGuideURL} />}
+      {task.id === 'agent-loop' && <AgentFirstLesson />}
       {task.id === 'http' && <HttpOrderLesson guideURL={taskGuideURL} />}
       {task.id === 'cart-check' && <CartCheck />}
       {task.id === 'stock' && <StockLookup guideURL={taskGuideURL} />}
@@ -273,12 +278,13 @@ function Task({ task, refresh, draft, setDraft, canRestore, resumeNote }) {
       task.id === 'order-journey' ? <details className="panel course-stage"><summary>接下来，怎样自己做出这个后端？</summary>{guideLinks}</details> :
       task.id === 'product-table' ? <details className="panel course-stage"><summary>想自己写数据库指令？展开 SQL 讲义</summary>
         <p>先做上面的网页练习。想用代码做同样的事时，再读这里。</p>{guideLinks}</details> :
-      <section className="panel"><h2>{{ http: '在真实的 Go 和 Java 服务上试一次', database: '在真实数据库里验证', cache: '在真实服务里核对缓存日志', 'cart-check': '把购物车预检写成函数' }[task.id] || '先打开这份讲解'}</h2><p>{task.id === 'cart-check' ? '打开题目，用 Go 或 Java 实现刚才的判断。测试还会检查空购物车、缺少商品和预检后原库存是否改变。' : task.practice}</p>
-      {guideLinks}{task.id === 'idempotency' && <p className="actions"><a className="btn" href="#/order-retry">打开下单重试实验</a></p>}</section>}
+      <section className="panel"><h2>{{ 'agent-loop': '用 Go 复现刚才的循环', http: '在真实的 Go 和 Java 服务上试一次', database: '在真实数据库里验证', cache: '在真实服务里核对缓存日志', 'cart-check': '把购物车预检写成函数' }[task.id] || '先打开这份讲解'}</h2><p>{task.id === 'cart-check' ? '打开题目，用 Go 或 Java 实现刚才的判断。测试还会检查空购物车、缺少商品和预检后原库存是否改变。' : task.practice}</p>
+      {guideLinks}{['agent-context', 'agent-evaluation'].includes(task.id) && <a className="btn" href="#/agent" target="_blank" rel="noopener">{__PAGES__ ? '打开固定样本回放，对照两个版本' : '打开本机 Agent 实验'}（新标签页）</a>}{task.id === 'idempotency' && <p className="actions"><a className="btn" href="#/order-retry">打开下单重试实验</a></p>}</section>}
       <form className="panel" onSubmit={save}><h2>做完后，记下你看到的结果</h2><p>{task.evidence}</p><label htmlFor="note">我的记录</label><textarea id="note" ref={noteField} rows="7" value={note} disabled={busy}
         onChange={(event) => { const text = event.target.value; setDraft(text === (task.note ?? '') ? null : { text, revision: draft?.revision ?? task.revision }); setStatus(''); }}
         maxLength={2000} required placeholder={task.id === 'product-table' ? '卖出一本前有 __ 本，卖出后有 __ 本。查 2 号时我看到 __，查 999 号时我看到 __。'
           : task.id === 'order-journey' ? '保存订单后库存是 __ 本。这时通知有 __ 条，通知程序处理后有 __ 条。'
+          : task.id === 'agent-loop' ? '模型请求了 __。工具返回 __，助手据此 __。手册没有资料时，我会 __。'
           : task.id === 'stock' ? '我用 __ 跑测试，看到了 __。查 2 号得到 __，查 999 号得到 __，区别是 __。' : '我试了……，看到……，因为……'} />
         {draft && <p className="muted">{canRestore ? '草稿已暂存在此标签页，查讲义或刷新后可以接着写。' : '草稿暂存在当前页面，刷新前请保存练习记录。'}</p>}
         {stale && <div className="answer"><h3>其他窗口已保存的内容</h3><p>{task.note}</p>
@@ -287,6 +293,7 @@ function Task({ task, refresh, draft, setDraft, canRestore, resumeNote }) {
         <Notice message={error} /><div className="actions"><button className="btn primary" disabled={busy || stale || !note.trim()}>{busy ? '保存中…' : '保存练习记录'}</button>{task.note && <a className="subtle-link" href="#/review">去复习 →</a>}</div><p className="feedback" role="status">{status}</p>
       </form>
       {task.id === 'product-table' && task.note && !draft && <a className="btn primary" href="#/tasks/order-journey">下一课：买一本，跟着订单去看通知 →</a>}
+      {task.note && !draft && agentLessons.some(([id]) => id === task.id) && <a className="btn primary" href="#/today">回到 Agent 路线，继续学习 →</a>}
       {task.id === 'cart-check' && task.note && !draft && <a className="btn primary" href="#/tasks/http">下一课：用 HTTP 发出购买请求 →</a>}
       {task.id === 'stock' && task.note && !draft && <a className="btn primary" href="#/tasks/cart-check">下一课：用查到的库存判断购物车够不够 →</a>}
       {task.id === 'order-journey' && task.note && !draft && <section className="panel"><h2>接下来，把查库存写成代码</h2><p>还用刚才的商品表。先选 Go 或 Java 写一个函数，验证它能区分「卖光了」和「没找到商品」，再对照另一种语言。</p><a className="btn primary" href="#/tasks/stock">打开第一道代码练习 →</a></section>}
@@ -301,7 +308,7 @@ function Review({ due, upcoming, refresh }) {
     {card && <ReviewCard key={`${card.id}-${card.date}`} card={card} refresh={refresh} onGraded={setFeedback} />}
     {!card && (upcoming
       ? <section className="panel empty"><h2>今天的复习已完成</h2><p>下一次是 <time dateTime={upcoming.date}>{upcoming.date}</time>，有 {upcoming.count} 张卡片到期。</p><a className="btn" href="#/today">回到今日学习</a></section>
-      : <section className="panel empty"><h2>从第一张复习卡开始</h2><p>第一课会带你查两个商品编号。完成练习并保存记录后，回来试试能不能用自己的话讲清楚查询结果。</p><a className="btn primary" href="#/tasks/read-product">进入第一课：看懂商品库存 →</a></section>)}
+      : <section className="panel empty"><h2>从第一张复习卡开始</h2><p>完成一次练习并保存记录，这里就会出现对应的复习题。</p><div className="actions"><a className="btn primary" href="#/tasks/agent-loop">从 Agent 工具调用开始 →</a><a className="subtle-link" href="#/tasks/read-product">从商品查询开始</a></div></section>)}
   </>;
 }
 
@@ -368,7 +375,7 @@ function HostedAgent() {
     <div className="detail-grid replay-details">
       <section className="panel"><div className="panel-head"><h2>执行步骤</h2><span className="tag" role="status">{step + 1} / {run.events.length}</span></div>
         <div className="answer"><h3>{eventLabels[event.kind] ?? event.kind}</h3>
-          {event.kind === 'tool_requested' && <p>执行器请求 <code>{event.data.name}</code>，查询内容是「{event.data.query}」。</p>}
+          {event.kind === 'tool_requested' && <p>模型提出工具请求 <code>{event.data.name}</code>，查询内容是「{event.data.query}」。</p>}
           {event.kind === 'tool_denied' && <p>该版本的白名单未授权 <code>{event.data.call.name}</code>，步骤在执行工具前被拦截。</p>}
           {event.kind === 'tool_completed' && <>{event.data.evidence.length === 0 ? <p>手册中没有匹配证据。</p> : <ul>{event.data.evidence.map((item) => <li key={item.id}><code>{item.id}</code><p>{item.text}</p></li>)}</ul>}</>}
           {event.kind === 'run_completed' && <p>{event.data.text}</p>}

@@ -4,7 +4,7 @@
 
 ## 今天练什么
 
-零基础先在工作台查一件商品，再跟着它走到数据库、订单、通知和 AI 排障助手。想知道先学什么、每周要能做什么，打开 [12 周学习路线与概念讲义](docs/twelve-week-roadmap.md)。需要某个仓库实验的逐步命令时，可以查 [56 日练习手册](docs/day-by-day-study-plan.md#每天怎么执行)。
+工作台默认从 AI Agent 开始。第一课用商店手册练工具调用，保存记录后再练检索与评估。也可以从首页切换到 Go × Java 后端路线，从查商品开始。想知道先学什么、每周要能做什么，打开 [12 周学习路线与概念讲义](docs/twelve-week-roadmap.md)。需要某个仓库实验的逐步命令时，可以查 [56 日练习手册](docs/day-by-day-study-plan.md#每天怎么执行)。
 
 想知道学到什么程度，可以从四次独立验收看起。第一关用同款分两行的购物车检验你能否自己写库存规则，后面再用接口变更、跨服务排错和 Agent 任务恢复检验工程能力。[学完能独立做什么](docs/day-by-day-study-plan.md#学完能独立做什么)
 
@@ -32,7 +32,7 @@ python3 scripts/study.py today
 
 [Go × Java 后端招聘能力地图](docs/backend-job-roadmap.md)将公开岗位样本映射到可验证的练习。Java 可用 [Spring Boot + MySQL](labs/spring-orders/README.md) 实现与 Go 相同的订单契约。
 
-AI Agent 可以沿同一个订单项目一起学习。完成 HTTP 对照后，先走 [Go × Java × AI Agent 合并路线](docs/agent-app-roadmap.md)，用自选问题观察工具调用、检索、结果回填和评估。继续用 [Go Agent Runtime](labs/agent-runtime/README.md) 练任务恢复、发布门禁、版本回滚和事件审计，岗位进阶见 [AI Agent Infra](docs/agent-infra-roadmap.md)。
+AI Agent 可以沿同一个订单项目一起学习。优先学 Agent 时，先走 [Go × Java × AI Agent 合并路线](docs/agent-app-roadmap.md)，用自选问题观察工具调用、检索、结果回填和评估。继续用 [Go Agent Runtime](labs/agent-runtime/README.md) 练任务恢复、发布门禁、版本回滚和事件审计，岗位进阶见 [AI Agent Infra](docs/agent-infra-roadmap.md)。
 
 第一次学后端，可以先完成第 01、02 章。先对照两边的代码，再发一次 HTTP 请求，顺着代码找到处理它的地方。到第 03 章再用 Docker，跟着一笔订单理解每个组件的作用。已经看到了浏览器里的商品 JSON，可以直接做[第 02 章的读取练习](docs/02-http.md#先读懂浏览器里的-json)。
 
