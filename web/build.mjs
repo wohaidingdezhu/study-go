@@ -2,6 +2,7 @@ import { execFileSync } from 'node:child_process';
 import { copyFile, lstat, mkdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { dirname, extname, join } from 'node:path';
 import { build } from 'esbuild';
+import { retrievalExamples } from './retrieval-examples.mjs';
 
 const pages = process.argv.includes('--pages');
 const output = pages ? 'dist-pages' : 'dist';
@@ -11,6 +12,9 @@ const revision = /^[a-f0-9]{40}$/.test(process.env.GITHUB_SHA ?? '') ? process.e
 // 发布时用 Go 测试样本生成回放，避免网页与执行器使用两份手工维护的轨迹。
 const replay = pages ? execFileSync('go', ['run', './cmd/agent-runtime', 'replay'], { cwd: '../labs/stack', encoding: 'utf8' }) : 'null';
 
+// 公网课取本次 Go 回放，本地网页可直接使用随课样本，无需为首次构建安装 Go。
+const samples = pages ? retrievalExamples(JSON.parse(replay)) : JSON.parse(await readFile('retrieval-examples.json', 'utf8'));
+
 const result = await build({
   entryPoints: ['src/main.jsx'],
   bundle: true,
@@ -18,7 +22,7 @@ const result = await build({
   outdir: `${output}/assets`,
   entryNames: pages ? 'app-[hash]' : 'app',
   metafile: true,
-  define: { 'process.env.NODE_ENV': '"production"', __PAGES__: String(pages), __AGENT_REPLAY__: JSON.stringify(JSON.parse(replay)) },
+  define: { 'process.env.NODE_ENV': '"production"', __PAGES__: String(pages), __RETRIEVAL_EXAMPLES__: JSON.stringify(samples), __AGENT_REPLAY__: JSON.stringify(JSON.parse(replay)) },
   jsx: 'automatic',
 });
 if (!pages) {

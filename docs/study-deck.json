@@ -493,13 +493,13 @@
     "title": "比较检索、上下文与引用的边界",
     "guide": "docs/agent-app-roadmap.md · 检索与上下文 | labs/stack/agentruntime/releases.go · 检索上限",
     "practice": "对 Redis、PostgreSQL 和 RabbitMQ 如何排查这个相同问题，分别运行 trace v1 与 v2。比较工具返回片段与最终引用，定位 v1 漏掉队列手册的原因。",
-    "evidence": "v1 两条、v2 三条引用，以及上限分别为 2 和 3 的代码位置。解释关键词检索、真实模型上下文窗口、任务检查点与长期记忆各自的作用。",
+    "evidence": "用自己的话写出两个观察：故障问题在 v2 多得到哪份手册？换成烤面包时，两版各返回了几条？说明资料在哪一步已经缺失。",
     "cards": [
       {
         "id": "agent-context-retrieval",
         "question": "同一问题在 v1 中漏掉 RabbitMQ 引用，怎样区分资料缺失、召回失败、截断和回答遗漏？",
         "answer": "先查资料是否存在，再查检索匹配、排序和数量上限，随后查 Observations 中实际回填的片段，最后对照回答引用。本例 v1 上限为两条，v2 三条会包含 outbox-backlog。",
-        "repair": "对同一问题运行两版 trace，比较 tool_completed 里的 evidence 与 answer.citations。"
+        "repair": "回到第二课切换两个版本，先看工具返回给模型的资料，再看回答引用。本机也可对同一问题运行两版 trace，比较 tool_completed 里的 evidence 与 answer.citations。"
       },
       {
         "id": "agent-context-memory",

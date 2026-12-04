@@ -1,0 +1,57 @@
+{
+  "incident": {
+    "question": "Redis、PostgreSQL 和 RabbitMQ 如何排查？",
+    "versions": [
+      {
+        "evidence": [
+          {
+            "id": "cache-fallback",
+            "text": "Redis 不可用时先查 /readyz，再检查商品读取日志中的 BYPASS。PostgreSQL 可用时，商品读取会回源。"
+          },
+          {
+            "id": "database-readiness",
+            "text": "先比较 /livez 和 /readyz。若进程能响应而就绪返回 503，检查 PostgreSQL 连接。恢复后确认就绪返回 200，再查订单。"
+          }
+        ],
+        "citations": [
+          "cache-fallback",
+          "database-readiness"
+        ]
+      },
+      {
+        "evidence": [
+          {
+            "id": "cache-fallback",
+            "text": "Redis 不可用时先查 /readyz，再检查商品读取日志中的 BYPASS。PostgreSQL 可用时，商品读取会回源。"
+          },
+          {
+            "id": "database-readiness",
+            "text": "先比较 /livez 和 /readyz。若进程能响应而就绪返回 503，检查 PostgreSQL 连接。恢复后确认就绪返回 200，再查订单。"
+          },
+          {
+            "id": "outbox-backlog",
+            "text": "用订单 ID 对照 outbox 的 published_at。未发布时检查 relay 与 RabbitMQ；已发布时检查队列积压、消费者和通知表。"
+          }
+        ],
+        "citations": [
+          "cache-fallback",
+          "database-readiness",
+          "outbox-backlog"
+        ]
+      }
+    ]
+  },
+  "unmatched": {
+    "question": "如何烤面包？",
+    "versions": [
+      {
+        "evidence": [],
+        "citations": []
+      },
+      {
+        "evidence": [],
+        "citations": []
+      }
+    ]
+  }
+}

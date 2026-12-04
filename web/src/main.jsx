@@ -11,6 +11,7 @@ import CacheReadLab from './CacheReadLab.jsx';
 import RepairReview from './RepairReview.jsx';
 import { changeDraft, draftStorageKey, loadDrafts } from './note-drafts.js';
 import SourceGuide from './SourceGuide.jsx';
+import AgentRetrievalLesson from './AgentRetrievalLesson.jsx';
 import AgentEvidenceLesson from './AgentEvidenceLesson.jsx';
 import { AgentFirstLesson, AgentPath, agentLessons } from './AgentLearning.jsx';
 import HttpOrderLesson from './HttpOrderLesson.jsx';
@@ -272,6 +273,7 @@ function Task({ task, refresh, draft, setDraft, canRestore, resumeNote }) {
       {task.id === 'database' && <LastItemLab guideURL={taskGuideURL} />}
       {task.id === 'cache' && <CacheReadLab guideURL={taskGuideURL} />}
       {task.id === 'agent-loop' && <AgentFirstLesson />}
+      {task.id === 'agent-context' && <AgentRetrievalLesson />}
       {task.id === 'agent-evaluation' && <AgentEvidenceLesson guideURL={taskGuideURL} />}
       {task.id === 'http' && <HttpOrderLesson guideURL={taskGuideURL} />}
       {task.id === 'cart-check' && <CartCheck />}
@@ -280,12 +282,13 @@ function Task({ task, refresh, draft, setDraft, canRestore, resumeNote }) {
       task.id === 'order-journey' ? <details className="panel course-stage"><summary>接下来，怎样自己做出这个后端？</summary>{guideLinks}</details> :
       task.id === 'product-table' ? <details className="panel course-stage"><summary>想自己写数据库指令？展开 SQL 讲义</summary>
         <p>先做上面的网页练习。想用代码做同样的事时，再读这里。</p>{guideLinks}</details> :
-      <section className="panel"><h2>{{ 'agent-loop': '用 Go 复现刚才的循环', 'agent-evaluation': '接着检查版本能否发布', http: '在真实的 Go 和 Java 服务上试一次', database: '在真实数据库里验证', cache: '在真实服务里核对缓存日志', 'cart-check': '把购物车预检写成函数' }[task.id] || '先打开这份讲解'}</h2><p>{task.id === 'cart-check' ? '打开题目，用 Go 或 Java 实现刚才的判断。测试还会检查空购物车、缺少商品和预检后原库存是否改变。' : task.practice}</p>
+      <section className="panel"><h2>{{ 'agent-loop': '用 Go 复现刚才的循环', 'agent-context': '在 Go 项目里找出条数上限', 'agent-evaluation': '接着检查版本能否发布', http: '在真实的 Go 和 Java 服务上试一次', database: '在真实数据库里验证', cache: '在真实服务里核对缓存日志', 'cart-check': '把购物车预检写成函数' }[task.id] || '先打开这份讲解'}</h2><p>{task.id === 'cart-check' ? '打开题目，用 Go 或 Java 实现刚才的判断。测试还会检查空购物车、缺少商品和预检后原库存是否改变。' : task.practice}</p>
       {guideLinks}{['agent-context', 'agent-evaluation'].includes(task.id) && <a className="btn" href="#/agent" target="_blank" rel="noopener">{__PAGES__ ? '打开固定样本回放，对照两个版本' : '打开本机 Agent 实验'}（新标签页）</a>}{task.id === 'idempotency' && <p className="actions"><a className="btn" href="#/order-retry">打开下单重试实验</a></p>}</section>}
       <form className="panel" onSubmit={save}><h2>做完后，记下你看到的结果</h2><p>{task.evidence}</p><label htmlFor="note">我的记录</label><textarea id="note" ref={noteField} rows="7" value={note} disabled={busy}
         onChange={(event) => { const text = event.target.value; setDraft(text === (task.note ?? '') ? null : { text, revision: draft?.revision ?? task.revision }); setStatus(''); }}
         maxLength={2000} required placeholder={task.id === 'product-table' ? '卖出一本前有 __ 本，卖出后有 __ 本。查 2 号时我看到 __，查 999 号时我看到 __。'
           : task.id === 'order-journey' ? '保存订单后库存是 __ 本。这时通知有 __ 条，通知程序处理后有 __ 条。'
+          : task.id === 'agent-context' ? '同一个故障问题，v2 多返回了 __。v1 在 __ 时已经少了它。换成烤面包，两次结果都是 __，因为 __。'
           : task.id === 'agent-evaluation' ? '我会这样答店员：__。手册支持 __。关于 __，还缺 __。'
           : task.id === 'agent-loop' ? '模型请求了 __。工具返回 __，助手据此 __。手册没有资料时，我会 __。'
           : task.id === 'stock' ? '我用 __ 跑测试，看到了 __。查 2 号得到 __，查 999 号得到 __，区别是 __。' : '我试了……，看到……，因为……'} />
