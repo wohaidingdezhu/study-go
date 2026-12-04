@@ -519,8 +519,8 @@
     "id": "agent-evaluation",
     "title": "用离线评估检查 Agent 证据和工具权限",
     "guide": "docs/agent-app-roadmap.md · 评估与缺陷 | labs/stack/agentruntime/eval.go · 评估代码",
-    "practice": "运行 eval ops-runbook-v2 和 eval ops-runbook-regression，再对回归版运行 trace。记录失败发生在哪一步，并设计一个现有引用检查无法发现的答复错误。",
-    "evidence": "合格版 passed=true，回归版 passed=false 且非零退出。回归轨迹停在 tool_denied，说明当前四项检查的覆盖范围和一项待补评估。",
+    "practice": "先在网页里判断三句答复，再打开 Agent 实验对照合格版和回归版。本机可运行两版 eval，再对回归版运行 trace。记录失败发生在哪一步，并设计一个现有引用检查无法发现的答复错误。",
+    "evidence": "写下你给店员的答复，指出手册支持的前提，以及哪项承诺还缺证据。完成版本对照后，可以再记下回归版停止在哪一步。",
     "cards": [
       {
         "id": "agent-eval-permission",
@@ -532,7 +532,7 @@
         "id": "agent-eval-grounding",
         "question": "回答里的引用 ID 都来自本次检索，是否就能证明回答内容正确？怎样进一步检查？",
         "answer": "引用存在性只证明 ID 来自证据，仍需检查资料是否相关、内容是否支持具体结论和任务是否完成。固定问题与预期行为，保留工具轨迹，对真实模型重复采样并检查证据支持率。",
-        "repair": "运行 (cd labs/stack && go run ./cmd/agent-evidence-lab)，记录“只换结论”的执行状态、评估结果和手册原句。合上源码解释为什么会出现这个组合。"
+        "repair": "回到本课的“核对答复”，解释“一定失败”和“100 毫秒内完成”分别哪里有问题。本机也可运行 (cd labs/stack && go run ./cmd/agent-evidence-lab)，对照执行状态、评估结果和手册原句。"
       },
       {
         "id": "agent-eval-injection",

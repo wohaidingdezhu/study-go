@@ -1,4 +1,4 @@
-// 这堂课用同一份手册检查三种答复。运行逻辑和四项评估都来自现有订单 Agent。
+// 这堂课用同一份手册检查四种答复。运行逻辑和四项评估都来自现有订单 Agent。
 package main
 
 import (
@@ -36,6 +36,10 @@ func main() {
 		}},
 		{name: "只换结论", edit: func(a *agentruntime.Answer) {
 			a.Text = "[cache-fallback] 即使 PostgreSQL 可用，Redis 下线后商品查询也一定失败。"
+		}},
+		// 这句保留了回源条件，却额外保证了手册没有测量过的耗时。
+		{name: "只加耗时承诺", edit: func(a *agentruntime.Answer) {
+			a.Text = "[cache-fallback] PostgreSQL 可用时，回源查询一定在 100 毫秒内完成。"
 		}},
 	} {
 		engine := agentruntime.DefaultEngine()
