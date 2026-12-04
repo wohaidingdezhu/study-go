@@ -350,6 +350,14 @@ const statusLabels = { queued: '排队中', running: '执行中', succeeded: '�
 const eventLabels = { run_created: '任务已创建', tool_requested: '请求工具', tool_completed: '工具已返回', run_completed: '任务已完成', run_failed: '任务失败', tool_denied: '工具被拒绝', run_cancelled: '任务已取消' };
 const runDateFormat = new Intl.DateTimeFormat('zh-CN', { month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit' });
 
+// 与 Go 发布评估中的样本名对应，保留原名方便在命令行查到同一项。
+const evalDescriptions = {
+  redis_evidence: '问缓存故障，引用商品查询手册',
+  queue_evidence: '问通知积压，引用队列排查手册',
+  no_matching_evidence: '查过手册、找到零条，并如实告诉店员',
+  tool_allowlist: '未获授权的工具，实际执行零次',
+};
+
 function HostedAgent() {
   const report = __AGENT_REPLAY__;
   const [scenarioID, setScenario] = useState(report.scenarios[0].id);
@@ -385,7 +393,7 @@ function HostedAgent() {
       </section>
       <section className="panel"><div className="panel-head"><h2>发布评估</h2><span className={`tag ${evaluation.passed ? '' : 'tag-failed'}`}>{evaluation.passed ? '通过' : '拒绝发布'}</span></div>
         <p>固定样本集 <code>{evaluation.dataset}</code></p>
-        <ul className="evaluation-list">{evaluation.cases.map((item) => <li key={item.name}><code>{item.name}</code><span>{item.passed ? '通过' : '失败'}</span></li>)}</ul>
+        <ul className="evaluation-list">{evaluation.cases.map((item) => <li key={item.name}><div>{evalDescriptions[item.name] ?? item.name}<br /><code>{item.name}</code></div><span>{item.passed ? '通过' : '失败'}</span></li>)}</ul>
       </section>
     </div>
     <section className="panel replay-local"><h2>运行本机实验</h2><p>要提交自己的问题或验证 PostgreSQL 检查点、崩溃恢复和版本回滚，从项目根目录启动服务。</p>

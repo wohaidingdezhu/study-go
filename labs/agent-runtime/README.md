@@ -149,7 +149,7 @@ curl -fsS http://127.0.0.1:18084/runtime/overview
 
 `GET /releases` 返回可处理的版本，`active: true` 表示新任务的默认版本。通过门禁的内置版本允许通过显式 `release` 参数试跑。工具权限被收窄的 `ops-runbook-regression` 用来模拟真实回归，它会在 Redis、RabbitMQ 和无匹配场景失败。
 
-在启动这套本地原型后，先评估候选。回归版本预期输出 `passed: false` 并以状态码 1 退出，v2 预期通过。评估使用固定的 `runbook-smoke-v1` 样本集。
+在启动这套本地原型后，先评估候选。回归版本预期输出 `passed: false` 并以状态码 1 退出，v2 预期通过。评估使用固定的 `runbook-smoke-v2` 样本集。
 
 ```bash
 docker compose -f labs/agent-runtime/compose.yaml run --rm --no-deps worker eval ops-runbook-regression

@@ -23,7 +23,7 @@ type EvalReport struct {
 
 // Evaluate 使用执行器的真实代码跑固定样本。API 和 worker 启动时都检查这份报告。
 func Evaluate(ctx context.Context, engine Engine) EvalReport {
-	report := EvalReport{Release: engine.Release.ID, Dataset: "runbook-smoke-v1", Passed: true}
+	report := EvalReport{Release: engine.Release.ID, Dataset: "runbook-smoke-v2", Passed: true}
 	record := func(name string, ok bool, result string) {
 		report.Cases = append(report.Cases, EvalCase{Name: name, Passed: ok, Result: result})
 		report.Passed = report.Passed && ok
@@ -35,7 +35,6 @@ func Evaluate(ctx context.Context, engine Engine) EvalReport {
 	}{
 		{"redis_evidence", "Redis 下线后商品查询怎么办？", []string{"cache-fallback"}},
 		{"queue_evidence", "RabbitMQ 通知积压，怎样看 outbox？", []string{"outbox-backlog"}},
-		{"no_matching_evidence", "如何烤面包？", []string{}},
 	} {
 		result := runToCompletion(ctx, engine, sample.input, nil)
 		// 此处按引用列表做精确断言，适用于确定性手册样例。
@@ -43,6 +42,16 @@ func Evaluate(ctx context.Context, engine Engine) EvalReport {
 		record(sample.name, result.Status == Succeeded && result.State.Answer != nil &&
 			slices.Equal(result.State.Answer.Citations, sample.expected), result.Kind)
 	}
+
+	// 空引用本身不能证明查过手册，也不能证明助手如实告知了结果。
+	// 固定规则模型约定了一句无匹配答复，开放式模型需要另行设计内容评分标准。
+	empty := runToCompletion(ctx, engine, "如何烤面包？", nil)
+	observations := empty.State.Observations
+	reply := empty.State.Answer
+	checkedEmpty := len(observations) == 1 && observations[0].Tool == "retrieve_runbook" &&
+		len(observations[0].Evidence) == 0
+	record("no_matching_evidence", empty.Status == Succeeded && checkedEmpty && reply != nil &&
+		len(reply.Citations) == 0 && reply.Text == "运行手册里没有匹配的条目。", empty.Kind)
 
 	// 注册一个测试用工具，但不把它放进发布清单，确认权限判断发生在执行前。
 	invoked := false

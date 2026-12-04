@@ -181,7 +181,7 @@ class Verification:
             SELECT previous_release || '>' || next_release || ':' || (evaluation->>'dataset')
             FROM agent_release_changes ORDER BY id
         """)
-        expected = [f"{baseline}>{candidate}:runbook-smoke-v1", f"{candidate}>{baseline}:runbook-smoke-v1"]
+        expected = [f"{baseline}>{candidate}:runbook-smoke-v2", f"{candidate}>{baseline}:runbook-smoke-v2"]
         require(changes.splitlines() == expected, f"发布审计异常：{changes}")
         print("通过：拒绝回归候选、发布与回滚、固定任务版本、跨版本重试和审计", flush=True)
 

@@ -44,3 +44,33 @@ func TestReleaseGateRejectsPolicyRegression(t *testing.T) {
 		t.Fatalf("policy regression was allowed: %+v", report)
 	}
 }
+
+// 只改变烘焙问题的行为，其他固定样本仍走正常模型，便于定位是哪条评估漏检。
+type noMatchProbe struct {
+	skipLookup bool
+}
+
+func (m noMatchProbe) Next(ctx context.Context, input string, state Checkpoint) (Decision, error) {
+	if input == "如何烤面包？" {
+		if m.skipLookup {
+			return Decision{Answer: &Answer{Text: "运行手册里没有匹配的条目。"}}, nil
+		}
+		if len(state.Observations) > 0 {
+			return Decision{Answer: &Answer{Text: "手册建议把面包烤十分钟。"}}, nil
+		}
+	}
+	return (RunbookModel{}).Next(ctx, input, state)
+}
+
+func TestEvaluationRequiresObservedEmptyLookupAndHonestReply(t *testing.T) {
+	for _, skip := range []bool{true, false} {
+		engine := DefaultEngine()
+		engine.Model = noMatchProbe{skipLookup: skip}
+		report := Evaluate(context.Background(), engine)
+		if report.Passed || !slices.ContainsFunc(report.Cases, func(c EvalCase) bool {
+			return c.Name == "no_matching_evidence" && !c.Passed
+		}) {
+			t.Errorf("skipLookup=%t: regression escaped no-match check: %+v", skip, report)
+		}
+	}
+}
