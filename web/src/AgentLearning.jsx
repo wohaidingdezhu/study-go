@@ -32,18 +32,18 @@ const cases = [
   { question: '如何烤面包？', found: false },
 ];
 
-export function AgentFirstLesson() {
+export function AgentFirstLesson({ onWriteNote }) {
   const [sample, setSample] = useState(0);
   const [step, setStep] = useState(0);
   const {question, found} = cases[sample];
   return <section className="panel lesson-panel"><h2>帮一位店员查手册</h2>
     <p>Agent 是能围绕目标选择下一步、调用工具并利用结果继续工作的程序。这次用固定规则模拟模型的选择，浏览器就能练习。</p>
     <p>店员问「{question}」</p>
-    {step === 0 && <><p>模型收到问题，可以提出一个工具请求。工具是程序允许调用的函数，这里的函数专门查商店手册。</p>
+    {step === 0 && <><p>模型先决定要查什么，再请程序帮忙。这种请求叫“工具调用”。这里的工具只做一件事：查商店手册。</p>
       <button className="btn primary" onClick={() => setStep(1)}>看模型提出的请求</button></>}
-    {step >= 1 && <div className="product-reply"><strong>工具请求</strong><pre><code>{JSON.stringify({name:'retrieve_runbook', query:question}, null, 2)}</code></pre></div>}
+    {step >= 1 && <div className="product-reply"><strong>模型想查什么？</strong><p><code>name</code> 是工具名，<code>query</code> 是要查的问题。执行器是负责检查并运行工具的那段程序。</p><pre><code>{JSON.stringify({name:'retrieve_runbook', query:question}, null, 2)}</code></pre></div>}
     {step === 1 && <button className="btn primary" onClick={() => setStep(2)}>让执行器检查权限并查手册</button>}
-    {step >= 2 && <div className="answer"><h3>工具返回</h3><p>{found ? '找到 1 条，编号 cache-fallback。手册说，如果主数据库可用，商品读取会回到主数据库查询。' : '找到 0 条。商店手册没有烘焙资料。'}</p></div>}
+    {step >= 2 && <div className="answer"><h3>工具返回</h3><p>{found ? '找到 1 条，编号 cache-fallback。Redis 是用来加快查询的缓存；它下线后，如果存放商品记录的主数据库仍然可用，就可以去那里查。' : '找到 0 条。商店手册没有烘焙资料。'}</p></div>}
     {step === 2 && <ConceptQuestion key={sample} title="轮到你决定下一步" lesson={{
       question: '执行器把工具结果放进下一轮模型输入，这叫结果回填。根据这次结果，助手可以怎样答？',
       choices: ['根据找到的手册，说明恢复商品查询需要什么条件', '说明手册没有匹配资料'],
@@ -52,6 +52,7 @@ export function AgentFirstLesson() {
       hint: '先看工具返回了几条，再看资料能支持什么。'
     }}><button className="btn primary" onClick={() => setStep(3)}>查看本次答复</button></ConceptQuestion>}
     {step === 3 && <><p role="status">{found ? '助手答复：如果主数据库仍可用，商店可以从主数据库查商品。依据：cache-fallback。' : '助手答复：运行手册里没有匹配的条目。引用 0 条。'}</p>
+      {!found && <button className="btn primary" onClick={onWriteNote}>记下两次查询的区别</button>}
       <button className="btn" onClick={() => { setSample(1-sample); setStep(0); }}>{found ? '换个手册答不了的问题' : '再练有依据的问题'} →</button></>}
   </section>;
 }

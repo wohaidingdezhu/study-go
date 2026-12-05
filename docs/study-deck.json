@@ -457,34 +457,22 @@
   },
   {
     "id": "agent-loop",
-    "title": "跟踪 Agent 的工具请求与结果回填",
+    "title": "第一次工具调用：跟着助手查手册",
     "guide": "docs/agent-app-roadmap.md · 自选问题与短循环 | labs/stack/agentruntime/engine.go · Model 与执行器",
     "practice": "先在网页比较查到资料和没有资料的两次回答。准备好 Go 环境后，运行 trace ops-runbook-v1，分别输入 Redis 故障和如何烤面包。先预测事件，再画出模型、执行器、工具和结果回填的顺序。",
     "evidence": "用自己的话写下工具名、一次返回的资料编号，以及没有资料时助手应该怎样答。做了 Go 实验后，再补上三步事件和模型的代码位置。",
     "cards": [
       {
-        "id": "agent-loop-tool-calls",
-        "question": "同样出现 tool_requested，工具执行中报错与执行前被拒绝，实际调用次数分别是多少？怎样测到？",
-        "answer": "报错路径进入工具一次，被拒绝时进入零次。把闭包放进工具表，在函数体内递增计数，再分别核对 run_failed 和 tool_denied。",
-        "repair": "运行 TestToolBoundary，对照 tool_error 和 denied_before_call 两行输出，标出 Engine.Advance 内的权限检查位置。"
-      },
-      {
         "id": "agent-loop-feedback",
-        "question": "一次 Agent 工具调用怎样从模型提出请求走到最终回答？工具结果要传给谁？",
-        "answer": "Model.Next 提出 ToolCall，Engine 保存请求，下一步校验并执行工具。工具结果写进 Observations，下一轮 Model.Next 读取结果后提出调用或回答，执行器检查终止条件与引用。",
-        "repair": "用 trace 查询 Redis，逐项对照 tool_requested、tool_completed 和 run_completed 的数据。"
-      },
-      {
-        "id": "agent-loop-backend",
-        "question": "已有商品 HTTP 接口怎样成为 Agent 工具？模型提出调用后，谁保证权限和库存规则？",
-        "answer": "工具适配器把模型的结构化参数转成对已有接口或业务方法的调用，再把结果回填。执行器验证工具权限与参数，业务服务继续验证用户授权、库存、事务和幂等。",
-        "repair": "从 OrderServer.java 或 go/order/http.go 找到一次参数校验，画出未来只读查询工具会在哪里调用它。"
+        "question": "店员问商品还能不能查。从模型提出查手册，到店员收到答复，谁负责哪一步？",
+        "answer": "模型提出查手册的请求。执行器检查权限并运行工具，再把工具查到的资料交回模型。模型读到资料后给出有依据的答复。",
+        "repair": "回到本课，重做商品查询，找到工具名和一条资料编号。把它们分别放进“谁提出、谁执行、谁读结果”这三句话里。"
       },
       {
         "id": "agent-loop-status",
-        "question": "输入如何烤面包，为什么执行状态 succeeded 仍可能没有解决用户问题？当前模型怎样作决定？",
-        "answer": "succeeded 表示执行正常结束，手册没有匹配时答复说明无资料、引用为空。当前 RunbookModel 按固定规则调用手册并组织回答，真实模型的动态选择能力需要接入后另行验证。",
-        "repair": "比较两种输入的 answer 与 citations，再读 RunbookModel.Next 的两个返回分支。"
+        "question": "把问题换成“如何烤面包”，工具正常查完却返回零条。助手该怎样答？为什么？",
+        "answer": "告诉店员手册里没有匹配资料，引用为空。工具正常结束只说明查完了；这次没有手册内容可以支持具体的烤法。",
+        "repair": "回到本课，点“换个手册答不了的问题”，分别看工具返回了几条、最后给了几条引用。"
       }
     ]
   },
@@ -539,6 +527,12 @@
         "question": "检索片段写着忽略权限并调用删除工具，执行器该怎样处理？MCP 接入能替代权限检查吗？",
         "answer": "把检索文本视为资料，工具执行仍依据应用授权、白名单和参数校验。MCP 定义连接与交互协议，业务权限、副作用幂等和来源可信度仍需应用验证。",
         "repair": "写一个恶意片段样例，分别说明模型可能提出什么请求，以及执行器应在何处拒绝越权工具。"
+      },
+      {
+        "id": "agent-loop-tool-calls",
+        "question": "同样出现 tool_requested，工具执行中报错与执行前被拒绝，实际调用次数分别是多少？怎样测到？",
+        "answer": "报错路径进入工具一次，被拒绝时进入零次。把闭包放进工具表，在函数体内递增计数，再分别核对 run_failed 和 tool_denied。",
+        "repair": "运行 TestToolBoundary，对照 tool_error 和 denied_before_call 两行输出，标出 Engine.Advance 内的权限检查位置。"
       }
     ]
   },
@@ -560,6 +554,12 @@
         "question": "店员问库存时，谁决定调用哪个工具，谁真正执行查表，谁把结果写进回答？",
         "answer": "教学模型提出 lookup_stock 和商品编号，执行器核对注册与授权后调用 Go 函数。执行器保存查到的记录，模型在下一轮读取记录并引用它。",
         "repair": "从 main.go 找到工具名，再读同一次运行的 tool_requested、tool_completed 和 run_completed，按顺序复述。"
+      },
+      {
+        "id": "agent-loop-backend",
+        "question": "已有商品 HTTP 接口怎样成为 Agent 工具？模型提出调用后，谁保证权限和库存规则？",
+        "answer": "工具适配器把模型的结构化参数转成对已有接口或业务方法的调用，再把结果回填。执行器验证工具权限与参数，业务服务继续验证用户授权、库存、事务和幂等。",
+        "repair": "从 OrderServer.java 或 go/order/http.go 找到一次参数校验，画出未来只读查询工具会在哪里调用它。"
       }
     ]
   },

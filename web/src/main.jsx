@@ -272,17 +272,18 @@ function Task({ task, refresh, draft, setDraft, canRestore, resumeNote }) {
       {task.id === 'order-journey' && <OrderJourney />}
       {task.id === 'database' && <LastItemLab guideURL={taskGuideURL} />}
       {task.id === 'cache' && <CacheReadLab guideURL={taskGuideURL} />}
-      {task.id === 'agent-loop' && <AgentFirstLesson />}
+      {task.id === 'agent-loop' && <AgentFirstLesson onWriteNote={() => noteField.current?.focus()} />}
       {task.id === 'agent-context' && <AgentRetrievalLesson />}
       {task.id === 'agent-evaluation' && <AgentEvidenceLesson guideURL={taskGuideURL} />}
       {task.id === 'http' && <HttpOrderLesson guideURL={taskGuideURL} />}
       {task.id === 'cart-check' && <CartCheck />}
       {task.id === 'stock' && <StockLookup guideURL={taskGuideURL} />}
-      {task.id === 'stock' ? <details className="panel course-stage"><summary>对照两门语言的参考解</summary>{guideLinks}</details> :
+      {task.id === 'agent-loop' ? <details className="panel course-stage"><summary>选学：用 Go 复现工具调用</summary><p>{task.practice}</p>{guideLinks}</details> :
+      task.id === 'stock' ? <details className="panel course-stage"><summary>对照两门语言的参考解</summary>{guideLinks}</details> :
       task.id === 'order-journey' ? <details className="panel course-stage"><summary>接下来，怎样自己做出这个后端？</summary>{guideLinks}</details> :
       task.id === 'product-table' ? <details className="panel course-stage"><summary>想自己写数据库指令？展开 SQL 讲义</summary>
         <p>先做上面的网页练习。想用代码做同样的事时，再读这里。</p>{guideLinks}</details> :
-      <section className="panel"><h2>{{ 'agent-loop': '用 Go 复现刚才的循环', 'agent-context': '在 Go 项目里找出条数上限', 'agent-stock-tool': '打开终端，先看哪个用例失败', 'agent-evaluation': '接着检查版本能否发布', http: '在真实的 Go 和 Java 服务上试一次', database: '在真实数据库里验证', cache: '在真实服务里核对缓存日志', 'cart-check': '把购物车预检写成函数' }[task.id] || '先打开这份讲解'}</h2><p>{task.id === 'cart-check' ? '打开题目，用 Go 或 Java 实现刚才的判断。测试还会检查空购物车、缺少商品和预检后原库存是否改变。' : task.practice}</p>
+      <section className="panel"><h2>{{ 'agent-context': '在 Go 项目里找出条数上限', 'agent-stock-tool': '打开终端，先看哪个用例失败', 'agent-evaluation': '接着检查版本能否发布', http: '在真实的 Go 和 Java 服务上试一次', database: '在真实数据库里验证', cache: '在真实服务里核对缓存日志', 'cart-check': '把购物车预检写成函数' }[task.id] || '先打开这份讲解'}</h2><p>{task.id === 'cart-check' ? '打开题目，用 Go 或 Java 实现刚才的判断。测试还会检查空购物车、缺少商品和预检后原库存是否改变。' : task.practice}</p>
       {task.id === 'agent-stock-tool' && <><pre><code>{'cd labs/stack\ngo test -tags practice -v ./cmd/agent-stock-lab'}</code></pre>
         <p>从仓库根目录运行。起步代码预计两项失败。打开下面的练习说明，对照库存表补完一个函数，再运行同一条测试。</p></>}
       {guideLinks}{['agent-context', 'agent-evaluation'].includes(task.id) && <a className="btn" href="#/agent" target="_blank" rel="noopener">{__PAGES__ ? '打开固定样本回放，对照两个版本' : '打开本机 Agent 实验'}（新标签页）</a>}{task.id === 'idempotency' && <p className="actions"><a className="btn" href="#/order-retry">打开下单重试实验</a></p>}</section>}
