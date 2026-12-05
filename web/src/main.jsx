@@ -13,7 +13,7 @@ import { changeDraft, draftStorageKey, loadDrafts } from './note-drafts.js';
 import SourceGuide from './SourceGuide.jsx';
 import AgentRetrievalLesson from './AgentRetrievalLesson.jsx';
 import AgentEvidenceLesson from './AgentEvidenceLesson.jsx';
-import { AgentFirstLesson, AgentPath, agentLessons } from './AgentLearning.jsx';
+import { AgentFirstLesson, AgentPath } from './AgentLearning.jsx';
 import HttpOrderLesson from './HttpOrderLesson.jsx';
 import CartCheck from './CartCheck.jsx';
 import StockLookup from './StockLookup.jsx';
@@ -35,6 +35,7 @@ const stages = [
   { title: '订单正确性', description: '并发、事务和查询', ids: ['concurrency', 'database', 'pagination', 'spring-mysql'] },
   { title: '跨服务与交付', description: '缓存、消息、取消、可观测和综合实战', ids: ['cache', 'messaging', 'async-cancellation', 'reliability', 'project'] },
   { title: 'Agent 应用与上下文', description: '从工具调用开始，接着练检索与评估', ids: ['agent-loop', 'agent-context', 'agent-evaluation', 'agent-stock-tool'] },
+  { title: 'Agent 选学实验', description: '深入检查点、输入预算与工具权限', ids: ['agent-context-lab', 'agent-tool-policy'] },
   { title: 'Agent Infra', description: '任务恢复、评估、发布与回滚', ids: ['agent-runtime', 'agent-release'] },
 ];
 
@@ -180,7 +181,7 @@ function BeginnerPath({ tasks }) {
 
 function Today({ data, drafts }) {
   // Agent 练习单独推进，第一次进入后端路线仍从查商品开始。
-  const backendTasks = data.tasks.filter(task => !agentLessons.some(([id]) => id === task.id));
+  const backendTasks = data.tasks.filter(task => !task.id.startsWith('agent-'));
   const done = backendTasks.filter(task => task.note).length;
   const unfinished = data.tasks.filter(task => drafts[task.id]);
   const resume = unfinished.length > 0 && <section className="panel"><h2>继续写练习记录</h2>
@@ -279,14 +280,17 @@ function Task({ task, refresh, draft, setDraft, canRestore, resumeNote }) {
       {task.id === 'cart-check' && <CartCheck />}
       {task.id === 'stock' && <StockLookup guideURL={taskGuideURL} />}
       {task.id === 'agent-loop' ? <details className="panel course-stage"><summary>选学：用 Go 复现工具调用</summary><p>{task.practice}</p>{guideLinks}</details> :
+      ['agent-context', 'agent-evaluation'].includes(task.id) ? <details className="panel course-stage"><summary>选学：{task.id === 'agent-context' ? '进一步看上下文和记忆' : '进一步看工具权限'}</summary>
+        <p>{task.practice}</p>{guideLinks}<div className="actions"><a className="btn" href={task.id === 'agent-context' ? '#/tasks/agent-context-lab' : '#/tasks/agent-tool-policy'}>打开选学练习 →</a>
+        <a className="subtle-link" href="#/agent" target="_blank" rel="noopener">{__PAGES__ ? '打开固定样本回放' : '打开本机 Agent 实验'}（新标签页）</a></div></details> :
       task.id === 'stock' ? <details className="panel course-stage"><summary>对照两门语言的参考解</summary>{guideLinks}</details> :
       task.id === 'order-journey' ? <details className="panel course-stage"><summary>接下来，怎样自己做出这个后端？</summary>{guideLinks}</details> :
       task.id === 'product-table' ? <details className="panel course-stage"><summary>想自己写数据库指令？展开 SQL 讲义</summary>
         <p>先做上面的网页练习。想用代码做同样的事时，再读这里。</p>{guideLinks}</details> :
-      <section className="panel"><h2>{{ 'agent-context': '在 Go 项目里找出条数上限', 'agent-stock-tool': '打开终端，先看哪个用例失败', 'agent-evaluation': '接着检查版本能否发布', http: '在真实的 Go 和 Java 服务上试一次', database: '在真实数据库里验证', cache: '在真实服务里核对缓存日志', 'cart-check': '把购物车预检写成函数' }[task.id] || '先打开这份讲解'}</h2><p>{task.id === 'cart-check' ? '打开题目，用 Go 或 Java 实现刚才的判断。测试还会检查空购物车、缺少商品和预检后原库存是否改变。' : task.practice}</p>
+      <section className="panel"><h2>{{ 'agent-stock-tool': '打开终端，先看哪个用例失败', http: '在真实的 Go 和 Java 服务上试一次', database: '在真实数据库里验证', cache: '在真实服务里核对缓存日志', 'cart-check': '把购物车预检写成函数' }[task.id] || '先打开这份讲解'}</h2><p>{task.id === 'cart-check' ? '打开题目，用 Go 或 Java 实现刚才的判断。测试还会检查空购物车、缺少商品和预检后原库存是否改变。' : task.practice}</p>
       {task.id === 'agent-stock-tool' && <><pre><code>{'cd labs/stack\ngo test -tags practice -v ./cmd/agent-stock-lab'}</code></pre>
         <p>从仓库根目录运行。起步代码预计两项失败。打开下面的练习说明，对照库存表补完一个函数，再运行同一条测试。</p></>}
-      {guideLinks}{['agent-context', 'agent-evaluation'].includes(task.id) && <a className="btn" href="#/agent" target="_blank" rel="noopener">{__PAGES__ ? '打开固定样本回放，对照两个版本' : '打开本机 Agent 实验'}（新标签页）</a>}{task.id === 'idempotency' && <p className="actions"><a className="btn" href="#/order-retry">打开下单重试实验</a></p>}</section>}
+      {guideLinks}{task.id === 'agent-tool-policy' && <a className="btn" href="#/agent" target="_blank" rel="noopener">{__PAGES__ ? '打开固定样本回放，对照两个版本' : '打开本机 Agent 实验'}（新标签页）</a>}{task.id === 'idempotency' && <p className="actions"><a className="btn" href="#/order-retry">打开下单重试实验</a></p>}</section>}
       <form className="panel" onSubmit={save}><h2>做完后，记下你看到的结果</h2><p>{task.evidence}</p><label htmlFor="note">我的记录</label><textarea id="note" ref={noteField} rows="7" value={note} disabled={busy}
         onChange={(event) => { const text = event.target.value; setDraft(text === (task.note ?? '') ? null : { text, revision: draft?.revision ?? task.revision }); setStatus(''); }}
         maxLength={2000} required placeholder={task.id === 'product-table' ? '卖出一本前有 __ 本，卖出后有 __ 本。查 2 号时我看到 __，查 999 号时我看到 __。'
@@ -303,7 +307,7 @@ function Task({ task, refresh, draft, setDraft, canRestore, resumeNote }) {
         <Notice message={error} /><div className="actions"><button className="btn primary" disabled={busy || stale || !note.trim()}>{busy ? '保存中…' : '保存练习记录'}</button>{task.note && <a className="subtle-link" href="#/review">去复习 →</a>}</div><p className="feedback" role="status">{status}</p>
       </form>
       {task.id === 'product-table' && task.note && !draft && <a className="btn primary" href="#/tasks/order-journey">下一课：买一本，跟着订单去看通知 →</a>}
-      {task.note && !draft && agentLessons.some(([id]) => id === task.id) && <a className="btn primary" href="#/today">回到 Agent 路线，继续学习 →</a>}
+      {task.note && !draft && task.id.startsWith('agent-') && <a className="btn primary" href="#/today">回到 Agent 路线，继续学习 →</a>}
       {task.id === 'cart-check' && task.note && !draft && <a className="btn primary" href="#/tasks/http">下一课：用 HTTP 发出购买请求 →</a>}
       {task.id === 'stock' && task.note && !draft && <a className="btn primary" href="#/tasks/cart-check">下一课：用查到的库存判断购物车够不够 →</a>}
       {task.id === 'order-journey' && task.note && !draft && <section className="panel"><h2>接下来，把查库存写成代码</h2><p>还用刚才的商品表。先选 Go 或 Java 写一个函数，验证它能区分「卖光了」和「没找到商品」，再对照另一种语言。</p><a className="btn primary" href="#/tasks/stock">打开第一道代码练习 →</a></section>}

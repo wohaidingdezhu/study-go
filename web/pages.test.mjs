@@ -110,6 +110,31 @@ test('completed task gains new cards while evidence and existing schedules stay 
   assert.equal(storage.writeCount(), 1);
 });
 
+test('beginner Agent practice schedules the observed examples and keeps an existing elective review', async () => {
+  const storage = browserProgress({ notes: {}, reviews: { 'agent-context-budget': savedSchedule } });
+  async function savePractice(id) {
+    await pagesRequest('/api/practice/' + id, {
+      method: 'POST', body: JSON.stringify({ evidence: '已做实验并记录结果', expectedRevision: 0 }),
+    });
+  }
+  await savePractice('agent-context');
+  await savePractice('agent-evaluation');
+  const { due } = await pagesRequest('/api/study');
+  assert.deepEqual(due.map(card => card.id).sort(), [
+    'agent-context-no-match', 'agent-context-retrieval', 'agent-eval-grounding', 'agent-eval-unsupported',
+  ]);
+  await savePractice('agent-context-lab');
+  await savePractice('agent-tool-policy');
+  assert.deepEqual(storage.read().reviews['agent-context-budget'], savedSchedule);
+  for (const [card, taskId] of [
+    ['agent-context-memory', 'agent-context-lab'], ['agent-eval-permission', 'agent-tool-policy'],
+    ['agent-loop-tool-calls', 'agent-tool-policy'], ['agent-eval-injection', 'agent-tool-policy'],
+  ]) {
+    assert.equal(storage.read().reviews[card].streak, 0);
+    assert.equal((await pagesRequest('/api/review/' + card)).taskId, taskId);
+  }
+});
+
 test('unfinished tasks gain no cards and require no storage write', async () => {
   const storage = browserProgress({ notes: {}, reviews: {} });
   const result = await pagesRequest('/api/study');

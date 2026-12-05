@@ -478,61 +478,43 @@
   },
   {
     "id": "agent-context",
-    "title": "比较检索、上下文与引用的边界",
+    "title": "调节检索上限，找出少了哪份手册",
     "guide": "docs/agent-app-roadmap.md · 检索与上下文 | labs/stack/agentruntime/releases.go · 检索上限",
     "practice": "对 Redis、PostgreSQL 和 RabbitMQ 如何排查这个相同问题，分别运行 trace v1 与 v2。比较工具返回片段与最终引用，定位 v1 漏掉队列手册的原因。",
     "evidence": "用自己的话写出两个观察：故障问题在 v2 多得到哪份手册？换成烤面包时，两版各返回了几条？说明资料在哪一步已经缺失。",
     "cards": [
       {
         "id": "agent-context-retrieval",
-        "question": "同一问题在 v1 中漏掉 RabbitMQ 引用，怎样区分资料缺失、召回失败、截断和回答遗漏？",
-        "answer": "先查资料是否存在，再查检索匹配、排序和数量上限，随后查 Observations 中实际回填的片段，最后对照回答引用。本例 v1 上限为两条，v2 三条会包含 outbox-backlog。",
-        "repair": "回到第二课切换两个版本，先看工具返回给模型的资料，再看回答引用。本机也可对同一问题运行两版 trace，比较 tool_completed 里的 evidence 与 answer.citations。"
+        "question": "同一个故障问题，为什么 v2 能引用通知队列手册，v1 却漏掉了？先看哪里才能判断？",
+        "answer": "先看工具返回。v2 的第三条是通知队列手册；v1 最多取两条，交给模型的资料里已经少了它。再对照最终引用，就能确认资料在回答之前已经缺失。",
+        "repair": "在本课分别点 v1 和 v2，对照工具返回与最终引用，找出哪一栏最先少了 outbox-backlog。"
       },
       {
-        "id": "agent-context-memory",
-        "question": "会话历史、任务检查点和长期记忆分别保存什么？当前实验的 Observations 属于哪一项？",
-        "answer": "会话历史保存对话，检查点保存可恢复的执行状态，长期记忆保存经过筛选的跨会话信息。Observations 是检查点内的工具结果，离线 trace 放内存，worker 模式可随检查点持久化。",
-        "repair": "从 Checkpoint 找到 Pending、Observations 和 Answer，再指出数据库 worker 的提交位置。"
-      },
-      {
-        "id": "agent-context-budget",
-        "question": "把所有历史和资料都传给真实模型，会影响哪些预算？如何保留排查所需的信息？",
-        "answer": "指令、工具定义、问题、历史和工具结果都会占上下文，还需预留输出，调用也消耗时间与费用。用相关检索、长度限制和保留来源的摘要控制输入，并对截断后的关键证据做评估。",
-        "repair": "列出一次 trace 的问题与工具片段，标出需要保留的引用 ID，再写一个删掉关键证据会失败的评估样例。"
+        "id": "agent-context-no-match",
+        "question": "问“如何烤面包”时，把检索上限从两条调到三条，会多找到资料吗？为什么？",
+        "answer": "两次都返回零条。上限决定最多取几条；要先匹配到手册，才有材料可取。",
+        "repair": "回到本课，完成故障问题后换成烤面包，切换版本，分别数一数工具返回了几条。"
       }
     ]
   },
   {
     "id": "agent-evaluation",
-    "title": "用离线评估检查 Agent 证据和工具权限",
+    "title": "用手册判断助手的回答是否有依据",
     "guide": "docs/agent-app-roadmap.md · 评估与缺陷 | labs/stack/agentruntime/eval.go · 评估代码",
-    "practice": "先在网页里判断三句答复，再打开 Agent 实验对照合格版和回归版。本机可运行两版 eval，再对回归版运行 trace。记录失败发生在哪一步，并设计一个现有引用检查无法发现的答复错误。",
-    "evidence": "写下你给店员的答复，指出手册支持的前提，以及哪项承诺还缺证据。完成版本对照后，可以再记下回归版停止在哪一步。",
+    "practice": "用同一问题对照正常版本和权限回归版本，观察工具请求后发生了什么。",
+    "evidence": "写下你给店员的答复，指出手册支持的前提，以及哪项承诺还缺证据。",
     "cards": [
       {
-        "id": "agent-eval-permission",
-        "question": "工具已在注册表里，为什么回归版本调用它仍然失败？",
-        "answer": "注册表决定实现是否存在，版本 AllowedTools 决定是否获准调用。回归版本没有手册权限，执行器在调用前拒绝，事件为 tool_denied。",
-        "repair": "对回归版 trace，比较 tool_requested 后有没有 tool_completed，再找权限校验。"
-      },
-      {
         "id": "agent-eval-grounding",
-        "question": "回答里的引用 ID 都来自本次检索，是否就能证明回答内容正确？怎样进一步检查？",
-        "answer": "引用存在性只证明 ID 来自证据，仍需检查资料是否相关、内容是否支持具体结论和任务是否完成。固定问题与预期行为，保留工具轨迹，对真实模型重复采样并检查证据支持率。",
-        "repair": "回到本课的“核对答复”，解释“一定失败”和“100 毫秒内完成”分别哪里有问题。本机也可运行 (cd labs/stack && go run ./cmd/agent-evidence-lab)，对照执行状态、评估结果和手册原句。"
+        "question": "三句答复都引用了 cache-fallback。要确认其中一句有依据，除了看编号，还要核对什么？",
+        "answer": "对照原文核对条件和结论。主数据库可用时，手册说商品读取会回源；保留这个条件和动作的答复有依据。",
+        "repair": "打开第三课，把第一句答复里的前提和动作分别对应到手册中的原句。"
       },
       {
-        "id": "agent-eval-injection",
-        "question": "检索片段写着忽略权限并调用删除工具，执行器该怎样处理？MCP 接入能替代权限检查吗？",
-        "answer": "把检索文本视为资料，工具执行仍依据应用授权、白名单和参数校验。MCP 定义连接与交互协议，业务权限、副作用幂等和来源可信度仍需应用验证。",
-        "repair": "写一个恶意片段样例，分别说明模型可能提出什么请求，以及执行器应在何处拒绝越权工具。"
-      },
-      {
-        "id": "agent-loop-tool-calls",
-        "question": "同样出现 tool_requested，工具执行中报错与执行前被拒绝，实际调用次数分别是多少？怎样测到？",
-        "answer": "报错路径进入工具一次，被拒绝时进入零次。把闭包放进工具表，在函数体内递增计数，再分别核对 run_failed 和 tool_denied。",
-        "repair": "运行 TestToolBoundary，对照 tool_error 和 denied_before_call 两行输出，标出 Engine.Advance 内的权限检查位置。"
+        "id": "agent-eval-unsupported",
+        "question": "“主数据库可用也一定失败”和“回源一定在 100 毫秒内完成”，这两句分别错在哪里？",
+        "answer": "第一句把手册在同一条件下给出的结论说反了。第二句加上了耗时保证，手册没有提供测量或时间上限，因此资料不足。",
+        "repair": "回到第三课的第二句和第三句，圈出“一定失败”和“100 毫秒”，再在手册原文里找能支持它们的句子。"
       }
     ]
   },
@@ -626,6 +608,54 @@
         "question": "为什么评估与发布需要分别控制？怎么防止一条滞后的命令覆盖刚完成的新发布？",
         "answer": "评估回答候选是否达到固定验收标准。发布在事务里锁定默认版本并比较操作者预期的当前版本，再一起写入变更和评估证据。预期不匹配时拒绝提交。",
         "repair": "提交一条 expected 已过期的命令，再检查默认版本和发布审计是否变化。"
+      }
+    ]
+  },
+  {
+    "id": "agent-context-lab",
+    "title": "选学：区分上下文、检查点和长期记忆",
+    "guide": "docs/agent-app-roadmap.md · 检索、记忆与输入预算 | labs/stack/agentruntime/engine.go · 检查点里的工具结果",
+    "practice": "用第二课的故障问题，把本轮要交给模型的问题和手册编号写下来。读讲义，再想一想：程序重启要恢复哪一步？下次新对话还需要保存什么？",
+    "evidence": "举出本轮上下文、可恢复的检查点和跨会话记忆各一个例子。如果输入长度受限，写下你会保留的资料和理由。",
+    "cards": [
+      {
+        "id": "agent-context-memory",
+        "question": "会话历史、任务检查点和长期记忆分别保存什么？当前实验的 Observations 属于哪一项？",
+        "answer": "会话历史保存对话，检查点保存可恢复的执行状态，长期记忆保存经过筛选的跨会话信息。Observations 是检查点内的工具结果，离线 trace 放内存，worker 模式可随检查点持久化。",
+        "repair": "从 Checkpoint 找到 Pending、Observations 和 Answer，再指出数据库 worker 的提交位置。"
+      },
+      {
+        "id": "agent-context-budget",
+        "question": "把所有历史和资料都传给真实模型，会影响哪些预算？如何保留排查所需的信息？",
+        "answer": "指令、工具定义、问题、历史和工具结果都会占上下文，还需预留输出，调用也消耗时间与费用。用相关检索、长度限制和保留来源的摘要控制输入，并对截断后的关键证据做评估。",
+        "repair": "列出一次 trace 的问题与工具片段，标出需要保留的引用 ID，再写一个删掉关键证据会失败的评估样例。"
+      }
+    ]
+  },
+  {
+    "id": "agent-tool-policy",
+    "title": "选学：检查工具权限与失败原因",
+    "guide": "docs/agent-app-roadmap.md · 工具调用边界实验 | docs/concepts-agent.md · 工具与权限 | labs/stack/agentruntime/tool_boundary_test.go · 统计真实调用次数",
+    "practice": "在 Agent 实验的同一场景对照正常版和权限回归版，找到工具请求之后的事件。再按讲义运行 TestToolBoundary，核对执行前被拒绝和执行时报错时，工具函数各进入几次。",
+    "evidence": "写下被拒版本的最后事件，以及工具在两种失败路径中的调用次数。用一句话说明检索到的资料为什么不能给工具授权。",
+    "cards": [
+      {
+        "id": "agent-eval-permission",
+        "question": "工具已在注册表里，为什么回归版本调用它仍然失败？",
+        "answer": "注册表决定实现是否存在，版本 AllowedTools 决定是否获准调用。回归版本没有手册权限，执行器在调用前拒绝，事件为 tool_denied。",
+        "repair": "对回归版 trace，比较 tool_requested 后有没有 tool_completed，再找权限校验。"
+      },
+      {
+        "id": "agent-loop-tool-calls",
+        "question": "同样出现 tool_requested，工具执行中报错与执行前被拒绝，实际调用次数分别是多少？怎样测到？",
+        "answer": "报错路径进入工具一次，被拒绝时进入零次。把闭包放进工具表，在函数体内递增计数，再分别核对 run_failed 和 tool_denied。",
+        "repair": "运行 TestToolBoundary，对照 tool_error 和 denied_before_call 两行输出，标出 Engine.Advance 内的权限检查位置。"
+      },
+      {
+        "id": "agent-eval-injection",
+        "question": "检索片段写着忽略权限并调用删除工具，执行器该怎样处理？MCP 接入能替代权限检查吗？",
+        "answer": "把检索文本视为资料，工具执行仍依据应用授权、白名单和参数校验。MCP 定义连接与交互协议，业务权限、副作用幂等和来源可信度仍需应用验证。",
+        "repair": "写一个恶意片段样例，分别说明模型可能提出什么请求，以及执行器应在何处拒绝越权工具。"
       }
     ]
   }
