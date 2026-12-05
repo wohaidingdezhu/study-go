@@ -543,6 +543,27 @@
     ]
   },
   {
+    "id": "agent-stock-tool",
+    "title": "给商店助手写一个 Go 库存工具",
+    "guide": "labs/stack/cmd/agent-stock-lab/README.md · 从起步代码到四项通过 | labs/stack/cmd/agent-stock-lab/stock.go · 要改的函数 | labs/stack/cmd/agent-stock-lab/main.go · 看模型怎样选工具",
+    "practice": "这是一道本机编码题，需要 Go 1.26+。工具已经注册。你要实现 lookupStock，让模型拿到有来源编号的真实查询结果。",
+    "evidence": "记录四项测试结果。对比已卖光和不存在的商品，再增加一个自己的商品编号，写下工具返回的依据和助手的答复。",
+    "cards": [
+      {
+        "id": "agent-stock-tool-empty",
+        "question": "库存 2 和库存 999 都可能从 Go 的 map 读到数字 0，工具该分别给模型什么证据？",
+        "answer": "用存在标记区分：2 号是存在的商品，返回 stock-2 和库存 0 本；999 号没有商品记录，返回空列表。模型据此生成售罄信息或说明未找到。",
+        "repair": "把两条命令再跑一次，只看 tool_completed 里的 evidence，写下每次的条数和来源编号。"
+      },
+      {
+        "id": "agent-stock-tool-boundary",
+        "question": "店员问库存时，谁决定调用哪个工具，谁真正执行查表，谁把结果写进回答？",
+        "answer": "教学模型提出 lookup_stock 和商品编号，执行器核对注册与授权后调用 Go 函数。执行器保存查到的记录，模型在下一轮读取记录并引用它。",
+        "repair": "从 main.go 找到工具名，再读同一次运行的 tool_requested、tool_completed 和 run_completed，按顺序复述。"
+      }
+    ]
+  },
+  {
     "id": "agent-runtime",
     "title": "证明 Agent 任务能恢复、取消并阻止迟到写入",
     "guide": "labs/agent-runtime/README.md · 验收",
