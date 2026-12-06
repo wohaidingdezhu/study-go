@@ -95,7 +95,7 @@ export async function pagesRequest(path, options) {
       })),
       upcoming: upcoming ? { date: upcoming, count: scheduled.filter(([, review]) => review.date === upcoming).length } : null,
       due: scheduled.filter(([, review]) => review.date <= today)
-        .map(([id, review]) => ({ id, question: cards.get(id).question, task: cards.get(id).task, ...review })),
+        .map(([id, review]) => ({ id, question: cards.get(id).question, task: cards.get(id).task, taskId: cards.get(id).taskId, ...review })),
     };
   }
   if (url.pathname === '/api/guide') return readGuide(url.searchParams.get('path'), options?.signal);

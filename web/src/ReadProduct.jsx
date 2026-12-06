@@ -48,7 +48,7 @@ export default function ReadProduct({ task, save, guideURL }) {
     <section className="panel lesson-panel"><h2>回看这次练习</h2><p>{task.note}</p>
       <p>现在去看看回复里的库存从哪里来。你会看到两种商品，还可以亲手改变其中一种的数量。</p>
       <div className="actions"><a className="btn primary" href="#/tasks/product-table">下一课：打开商品表 →</a>
-        <a className="subtle-link" href="#/review">打开复习卡片</a>
+        <a className="subtle-link" href="#/review?from=read-product">复习本课</a>
         <button className="btn" onClick={() => { setIndex(0); setSent(false); setAnswer(''); setReplaying(true); }}>再练一次</button></div>
       <a className="subtle-link" href="#/tasks/stock">用 Go 和 Java 查库存</a>
     </section></div>;

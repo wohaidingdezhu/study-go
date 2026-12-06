@@ -92,6 +92,7 @@ class ReviewSyncTests(unittest.TestCase):
         handler.server = SimpleNamespace(db_path=self.path, deck=(tasks, cards))
         snapshot = handler.study_data("/api/study", {})
         self.assertEqual({card["id"] for card in snapshot["due"]}, {card["id"] for card in task["cards"]})
+        self.assertEqual({card["taskId"] for card in snapshot["due"]}, {"cache"})
         self.assertEqual(next(row for row in snapshot["tasks"] if row["id"] == "cache")["note"], "已完成缓存练习")
 
     def test_repair_lookup_preserves_the_failed_cards_schedule(self):

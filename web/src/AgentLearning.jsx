@@ -11,8 +11,11 @@ export const agentLessons = [
   ['agent-release', '发布、回滚并复盘', '比较一次发布和一次回滚，解释旧任务用哪个版本。'],
 ];
 
-export function AgentPath({ data, drafts, guideURL }) {
-  const next = agentLessons.find(([id]) => !data.tasks.find(task => task.id === id)?.note);
+export function nextAgentLesson(tasks) {
+  return agentLessons.find(([id]) => tasks.some(task => task.id === id && !task.note));
+}
+
+export function AgentPath({ data, drafts, guideURL, next }) {
   const unfinished = data.tasks.filter(task => drafts[task.id]);
   return <div className="lesson-column"><div className="page-head"><h1>今天学 AI Agent</h1></div>
     <section className="panel lesson-panel"><h2>{next ? next[1] : '回顾你的 Agent 实验'}</h2>

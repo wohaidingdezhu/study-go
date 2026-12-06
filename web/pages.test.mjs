@@ -123,6 +123,8 @@ test('beginner Agent practice schedules the observed examples and keeps an exist
   assert.deepEqual(due.map(card => card.id).sort(), [
     'agent-context-no-match', 'agent-context-retrieval', 'agent-eval-grounding', 'agent-eval-unsupported',
   ]);
+  assert.deepEqual(due.filter(card => card.taskId === 'agent-context').map(card => card.id).sort(),
+    ['agent-context-no-match', 'agent-context-retrieval']);
   await savePractice('agent-context-lab');
   await savePractice('agent-tool-policy');
   assert.deepEqual(storage.read().reviews['agent-context-budget'], savedSchedule);

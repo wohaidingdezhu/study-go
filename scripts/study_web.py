@@ -111,7 +111,7 @@ class StudyHandler(BaseHTTPRequestHandler):
                     "tasks": [{**{key: task[key] for key in ("id", "title", "guide", "practice", "evidence")},
                                "note": evidence.get(task["id"], (None, 0))[0],
                                "revision": evidence.get(task["id"], (None, 0))[1]} for task in tasks.values()],
-                    "due": [{"id": card_id, "task": cards[card_id][0]["title"],
+                    "due": [{"id": card_id, "taskId": cards[card_id][0]["id"], "task": cards[card_id][0]["title"],
                              "question": cards[card_id][1]["question"], "date": due, "streak": streak}
                             for card_id, streak, due in queue],
                     "upcoming": {"date": upcoming, "count": counts[upcoming]} if upcoming else None,

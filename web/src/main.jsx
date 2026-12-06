@@ -13,7 +13,7 @@ import { changeDraft, draftStorageKey, loadDrafts } from './note-drafts.js';
 import SourceGuide from './SourceGuide.jsx';
 import AgentRetrievalLesson from './AgentRetrievalLesson.jsx';
 import AgentEvidenceLesson from './AgentEvidenceLesson.jsx';
-import { AgentFirstLesson, AgentPath } from './AgentLearning.jsx';
+import { AgentFirstLesson, AgentPath, nextAgentLesson } from './AgentLearning.jsx';
 import HttpOrderLesson from './HttpOrderLesson.jsx';
 import CartCheck from './CartCheck.jsx';
 import StockLookup from './StockLookup.jsx';
@@ -80,6 +80,12 @@ function currentRoute() {
   }
 }
 
+// from 保留本次复习的课程，答错后重练仍可回到同一组到期卡片。
+function reviewURL(cardId, taskId) {
+  const path = cardId ? '#/review/' + encodeURIComponent(cardId) : '#/review';
+  return taskId ? path + '?from=' + encodeURIComponent(taskId) : path;
+}
+
 function Notice({ message }) {
   return message && <div className="notice" role="alert">{message}</div>;
 }
@@ -128,6 +134,7 @@ function App() {
   const section = route.page === 'order-retry' ? '下单重试实验' : nav.find(([id]) => id === route.page)?.[2] ?? '学习材料';
   const task = data?.tasks.find(({ id }) => id === route.detail);
   const sourceTask = data?.tasks.find(({ id }) => id === route.from);
+  const nextAgent = data && nextAgentLesson(data.tasks);
   let content;
   if (route.page === 'concepts' && route.detail === 'glossary') content = <Glossary guideURL={guideURL} />;
   else if (route.page === 'concepts') content = <Concepts topic={route.detail} guideURL={guideURL} />;
@@ -136,13 +143,13 @@ function App() {
   else if (route.page === 'order-retry') content = <OrderRetryLab />;
   else if (route.page === 'guide') content = <Guide key={route.detail} path={route.detail} at={route.at} sourceTask={sourceTask} />;
   else if (!data) content = error ? <section className="panel"><Notice message={error} /><button className="btn" onClick={refresh}>重试</button></section> : <p role="status">正在读取学习进度…</p>;
-  else if (route.page === 'tasks') content = route.detail && task ? <Task key={task.id} task={task} refresh={refresh}
+  else if (route.page === 'tasks') content = route.detail && task ? <Task key={task.id} task={task} refresh={refresh} nextAgent={nextAgent}
     draft={drafts[task.id] ?? null} canRestore={canRestore} resumeNote={route.at === 'note'}
     setDraft={(next, expected) => setDrafts(current => changeDraft(current, task.id, next, expected))} /> : <RouteList tasks={data.tasks} />;
-  else if (route.page === 'review' && route.detail) content = <RepairReview key={route.detail} id={route.detail} request={request} />;
-  else if (route.page === 'review') content = <Review due={data.due} upcoming={data.upcoming} refresh={refresh} />;
+  else if (route.page === 'review' && route.detail) content = <RepairReview key={route.detail} id={route.detail} request={request} returnURL={reviewURL(null, sourceTask?.id)} />;
+  else if (route.page === 'review') content = <Review key={sourceTask?.id ?? 'all'} due={data.due} upcoming={data.upcoming} refresh={refresh} scope={sourceTask} nextAgent={nextAgent} />;
   else if (route.page === 'today' && route.detail === 'backend') content = <><a className="back" href="#/today">← AI Agent 学习路线</a><Today data={data} drafts={drafts} /></>;
-  else content = <AgentPath data={data} drafts={drafts} guideURL={guideURL} />;
+  else content = <AgentPath next={nextAgent} data={data} drafts={drafts} guideURL={guideURL} />;
 
   return <div className="shell">
     <aside className="sidebar">
@@ -236,7 +243,7 @@ function RouteList({ tasks }) {
       })}</ul></details>)}</div></>;
 }
 
-function Task({ task, refresh, draft, setDraft, canRestore, resumeNote }) {
+function Task({ task, refresh, nextAgent, draft, setDraft, canRestore, resumeNote }) {
   // 未编辑时跟随最新记录。开始输入后，把草稿和当时的版本一起保留。
   const taskGuideURL = (path, anchor) => guideURL(path, anchor, task.id);
   const note = draft?.text ?? task.note ?? '';
@@ -304,29 +311,37 @@ function Task({ task, refresh, draft, setDraft, canRestore, resumeNote }) {
         {stale && <div className="answer"><h3>其他窗口已保存的内容</h3><p>{task.note}</p>
           <div className="actions"><button className="btn" type="button" onClick={() => { setDraft({ text: note, revision: task.revision }); setError(''); }}>已对照，继续编辑草稿</button>
             <button className="btn" type="button" onClick={() => { setDraft(null); setError(''); }}>采用已保存内容</button></div></div>}
-        <Notice message={error} /><div className="actions"><button className="btn primary" disabled={busy || stale || !note.trim()}>{busy ? '保存中…' : '保存练习记录'}</button>{task.note && <a className="subtle-link" href="#/review">去复习 →</a>}</div><p className="feedback" role="status">{status}</p>
+        <Notice message={error} /><div className="actions"><button className="btn primary" disabled={busy || stale || !note.trim()}>{busy ? '保存中…' : '保存练习记录'}</button>{task.note && <a className="subtle-link" href={reviewURL(null, task.id)}>复习本课 →</a>}</div><p className="feedback" role="status">{status}</p>
       </form>
       {task.id === 'product-table' && task.note && !draft && <a className="btn primary" href="#/tasks/order-journey">下一课：买一本，跟着订单去看通知 →</a>}
-      {task.note && !draft && task.id.startsWith('agent-') && <a className="btn primary" href="#/today">回到 Agent 路线，继续学习 →</a>}
+      {task.note && !draft && task.id.startsWith('agent-') && <AgentContinue next={nextAgent} />}
       {task.id === 'cart-check' && task.note && !draft && <a className="btn primary" href="#/tasks/http">下一课：用 HTTP 发出购买请求 →</a>}
       {task.id === 'stock' && task.note && !draft && <a className="btn primary" href="#/tasks/cart-check">下一课：用查到的库存判断购物车够不够 →</a>}
       {task.id === 'order-journey' && task.note && !draft && <section className="panel"><h2>接下来，把查库存写成代码</h2><p>还用刚才的商品表。先选 Go 或 Java 写一个函数，验证它能区分「卖光了」和「没找到商品」，再对照另一种语言。</p><a className="btn primary" href="#/tasks/stock">打开第一道代码练习 →</a></section>}
     </div></>;
 }
 
-function Review({ due, upcoming, refresh }) {
+function AgentContinue({ next }) {
+  return <a className="btn primary" href={next ? '#/tasks/' + next[0] : '#/today'}>{next ? '接着学：' + next[1] : '回顾 Agent 路线'} →</a>;
+}
+
+function Review({ due, upcoming, refresh, scope, nextAgent }) {
   const [feedback, setFeedback] = useState('');
-  const card = due[0];
-  return <><div className="page-head"><div><h1>复习卡片</h1>{card && <p>合上资料，先独立回答，再揭晓要点。</p>}</div>{card && <span className="tag">还剩 {due.length} 张</span>}</div>
+  const queue = scope ? due.filter(item => item.taskId === scope.id) : due;
+  const card = queue[0];
+  return <><div className="page-head"><div><h1>{scope ? '复习本课' : '复习卡片'}</h1>{scope && <p>{scope.title}</p>}{card && <p>合上资料，先独立回答，再揭晓要点。</p>}</div>{card && <span className="tag">还剩 {queue.length} 张</span>}</div>
     {feedback && <p className="feedback" role="status">{feedback}</p>}
-    {card && <ReviewCard key={`${card.id}-${card.date}`} card={card} refresh={refresh} onGraded={setFeedback} />}
-    {!card && (upcoming
+    {card && <ReviewCard key={`${card.id}-${card.date}`} card={card} refresh={refresh} scopeId={scope?.id} onGraded={setFeedback} />}
+    {scope && <a className="subtle-link" href="#/review">查看全部到期卡片（{due.length} 张） →</a>}
+    {!card && scope && <section className="panel empty"><h2>本课今天没有待复习的卡片</h2>
+      <div className="actions"><a className="btn" href={'#/tasks/' + scope.id}>返回本课</a>{scope.id.startsWith('agent-') && <AgentContinue next={nextAgent} />}</div></section>}
+    {!card && !scope && (upcoming
       ? <section className="panel empty"><h2>今天的复习已完成</h2><p>下一次是 <time dateTime={upcoming.date}>{upcoming.date}</time>，有 {upcoming.count} 张卡片到期。</p><a className="btn" href="#/today">回到今日学习</a></section>
       : <section className="panel empty"><h2>从第一张复习卡开始</h2><p>完成一次练习并保存记录，这里就会出现对应的复习题。</p><div className="actions"><a className="btn primary" href="#/tasks/agent-loop">从 Agent 工具调用开始 →</a><a className="subtle-link" href="#/tasks/read-product">从商品查询开始</a></div></section>)}
   </>;
 }
 
-function ReviewCard({ card, refresh, onGraded }) {
+function ReviewCard({ card, refresh, onGraded, scopeId }) {
   const [solution, setSolution] = useState(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
@@ -342,7 +357,7 @@ function ReviewCard({ card, refresh, onGraded }) {
     try {
       const { nextDue } = await request(`/api/review/${card.id}`, post({ date: card.date, streak: card.streak, correct }));
       if (correct) onGraded(`已记录，下次复习 ${nextDue}。`);
-      else if (location.hash === startingRoute) location.hash = '/review/' + encodeURIComponent(card.id);
+      else if (location.hash === startingRoute) location.hash = reviewURL(card.id, scopeId);
       await refresh();
     } catch (err) {
       if (err.status === 409) {

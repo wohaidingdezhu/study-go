@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 
-export default function RepairReview({ id, request }) {
+export default function RepairReview({ id, request, returnURL }) {
   const [card, setCard] = useState(null);
   const [error, setError] = useState('');
   const [attempt, setAttempt] = useState(0);
@@ -16,7 +16,7 @@ export default function RepairReview({ id, request }) {
   }, [id, request, attempt]);
 
   return <div className="lesson-column">
-    <a className="back" href="#/review">← 返回复习队列</a>
+    <a className="back" href={returnURL}>← 返回复习队列</a>
     <div className="page-head"><div><h1>再练刚才这道题</h1>
       {card?.nextDue && <p>下次复习安排在 {card.nextDue}。现在可以先练一遍。</p>}</div></div>
     {error && <div role="alert" className="notice">{error} <button className="btn" onClick={() => setAttempt(attempt + 1)}>重新读取</button></div>}
@@ -31,7 +31,7 @@ export default function RepairReview({ id, request }) {
           {step === 'compare' && <div className="answer"><h3>参考要点</h3><p>{card.answer}</p></div>}
           <div className="actions">
             {step === 'recall' ? <button className="btn primary" onClick={() => setStep('compare')}>对照参考要点</button> :
-              <a className="btn primary" href="#/review">回到复习队列 →</a>}
+              <a className="btn primary" href={returnURL}>回到复习队列 →</a>}
             <button className="btn" onClick={() => setStep('repair')}>再看练习提示</button>
           </div></>}
     </section>}
