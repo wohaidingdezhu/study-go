@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 
-export default function RepairReview({ id, request, returnURL }) {
+export default function RepairReview({ id, request, returnURL, firstResponse }) {
   const [card, setCard] = useState(null);
   const [error, setError] = useState('');
   const [attempt, setAttempt] = useState(0);
@@ -24,11 +24,14 @@ export default function RepairReview({ id, request, returnURL }) {
     {card && <section className="panel lesson-panel"><h2>{card.question}</h2>
       {step === 'repair' ? <><h3>回到项目里找证据</h3><p>{card.repair}</p>
         <a className="subtle-link" href={`#/tasks/${encodeURIComponent(card.taskId)}`} target="_blank" rel="noopener">打开原练习（新标签页） · {card.task}</a>
-        <div className="actions"><button className="btn primary" onClick={() => setStep('recall')}>收起提示，重新回答</button></div></> :
-        <><label htmlFor="repair-response">用自己的话回答（临时自测，刷新后清空）</label>
+        <div className="actions"><button className="btn primary" onClick={() => { setResponse(''); setStep('recall'); }}>收起提示，重新回答</button></div></> :
+        <>{step === 'recall' && <><label htmlFor="repair-response">再答一次（选填，刷新后清空）</label>
           <textarea id="repair-response" rows="3" maxLength={2000} value={response} autoFocus placeholder="可以先口述，也可以在这里写下想法。"
-            onChange={event => setResponse(event.target.value)} />
-          {step === 'compare' && <div className="answer"><h3>参考要点</h3><p>{card.answer}</p></div>}
+            onChange={event => setResponse(event.target.value)} /></>}
+          {step === 'compare' && <>
+            {firstResponse?.trim() && <div className="answer"><h3>第一次回答</h3><p>{firstResponse}</p></div>}
+            {response.trim() && <div className="answer"><h3>这次回答</h3><p>{response}</p></div>}
+            <div className="answer"><h3>参考要点</h3><p>{card.answer}</p></div></>}
           <div className="actions">
             {step === 'recall' ? <button className="btn primary" onClick={() => setStep('compare')}>对照参考要点</button> :
               <a className="btn primary" href={returnURL}>回到复习队列 →</a>}

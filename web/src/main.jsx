@@ -95,6 +95,13 @@ function App() {
   const [data, setData] = useState(null);
   const [error, setError] = useState('');
   const snapshot = useRef(0);
+  // 初答只在这次错题重练中用来对照，不写入练习笔记或复习评分。
+  const [repairAttempt, setRepairAttempt] = useState(null);
+  function openRepair(id, scopeId, response) {
+    const target = reviewURL(id, scopeId);
+    setRepairAttempt({ target, response });
+    location.hash = target;
+  }
   const [drafts, setDrafts] = useState(loadDrafts);
   const [canRestore, setCanRestore] = useState(true);
   useEffect(() => {
@@ -120,7 +127,11 @@ function App() {
   }
 
   useEffect(() => {
-    const routeChanged = () => { setRoute(currentRoute()); window.scrollTo(0, 0); };
+    const routeChanged = () => {
+      setRepairAttempt(attempt => attempt?.target === location.hash ? attempt : null);
+      setRoute(currentRoute());
+      window.scrollTo(0, 0);
+    };
     const refreshOnFocus = () => void refresh();
     window.addEventListener('hashchange', routeChanged);
     window.addEventListener('focus', refreshOnFocus);
@@ -146,8 +157,8 @@ function App() {
   else if (route.page === 'tasks') content = route.detail && task ? <Task key={task.id} task={task} refresh={refresh} nextAgent={nextAgent}
     draft={drafts[task.id] ?? null} canRestore={canRestore} resumeNote={route.at === 'note'}
     setDraft={(next, expected) => setDrafts(current => changeDraft(current, task.id, next, expected))} /> : <RouteList tasks={data.tasks} />;
-  else if (route.page === 'review' && route.detail) content = <RepairReview key={route.detail} id={route.detail} request={request} returnURL={reviewURL(null, sourceTask?.id)} />;
-  else if (route.page === 'review') content = <Review key={sourceTask?.id ?? 'all'} due={data.due} upcoming={data.upcoming} refresh={refresh} scope={sourceTask} nextAgent={nextAgent} />;
+  else if (route.page === 'review' && route.detail) content = <RepairReview key={route.detail} id={route.detail} request={request} firstResponse={repairAttempt?.response} returnURL={reviewURL(null, sourceTask?.id)} />;
+  else if (route.page === 'review') content = <Review key={sourceTask?.id ?? 'all'} due={data.due} upcoming={data.upcoming} refresh={refresh} openRepair={openRepair} scope={sourceTask} nextAgent={nextAgent} />;
   else if (route.page === 'today' && route.detail === 'backend') content = <><a className="back" href="#/today">← AI Agent 学习路线</a><Today data={data} drafts={drafts} /></>;
   else content = <AgentPath next={nextAgent} data={data} drafts={drafts} guideURL={guideURL} />;
 
@@ -325,13 +336,13 @@ function AgentContinue({ next }) {
   return <a className="btn primary" href={next ? '#/tasks/' + next[0] : '#/today'}>{next ? '接着学：' + next[1] : '回顾 Agent 路线'} →</a>;
 }
 
-function Review({ due, upcoming, refresh, scope, nextAgent }) {
+function Review({ due, upcoming, refresh, scope, nextAgent, openRepair }) {
   const [feedback, setFeedback] = useState('');
   const queue = scope ? due.filter(item => item.taskId === scope.id) : due;
   const card = queue[0];
   return <><div className="page-head"><div><h1>{scope ? '复习本课' : '复习卡片'}</h1>{scope && <p>{scope.title}</p>}{card && <p>合上资料，先独立回答，再揭晓要点。</p>}</div>{card && <span className="tag">还剩 {queue.length} 张</span>}</div>
     {feedback && <p className="feedback" role="status">{feedback}</p>}
-    {card && <ReviewCard key={`${card.id}-${card.date}`} card={card} refresh={refresh} scopeId={scope?.id} onGraded={setFeedback} />}
+    {card && <ReviewCard key={`${card.id}-${card.date}`} card={card} refresh={refresh} scopeId={scope?.id} openRepair={openRepair} onGraded={setFeedback} />}
     {scope && <a className="subtle-link" href="#/review">查看全部到期卡片（{due.length} 张） →</a>}
     {!card && scope && <section className="panel empty"><h2>本课今天没有待复习的卡片</h2>
       <div className="actions"><a className="btn" href={'#/tasks/' + scope.id}>返回本课</a>{scope.id.startsWith('agent-') && <AgentContinue next={nextAgent} />}</div></section>}
@@ -341,7 +352,8 @@ function Review({ due, upcoming, refresh, scope, nextAgent }) {
   </>;
 }
 
-function ReviewCard({ card, refresh, onGraded, scopeId }) {
+function ReviewCard({ card, refresh, onGraded, scopeId, openRepair }) {
+  const [response, setResponse] = useState('');
   const [solution, setSolution] = useState(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
@@ -357,7 +369,7 @@ function ReviewCard({ card, refresh, onGraded, scopeId }) {
     try {
       const { nextDue } = await request(`/api/review/${card.id}`, post({ date: card.date, streak: card.streak, correct }));
       if (correct) onGraded(`已记录，下次复习 ${nextDue}。`);
-      else if (location.hash === startingRoute) location.hash = reviewURL(card.id, scopeId);
+      else if (location.hash === startingRoute) openRepair(card.id, scopeId, response);
       await refresh();
     } catch (err) {
       if (err.status === 409) {
@@ -368,7 +380,11 @@ function ReviewCard({ card, refresh, onGraded, scopeId }) {
     finally { setBusy(false); }
   }
   return <section className="panel question-card"><span className="tag">{card.task}</span><h2>{card.question}</h2><Notice message={error} />
-    {!solution ? <button className="btn primary" onClick={reveal} disabled={busy}>揭晓要点</button> : <>
+    {!solution ? <><label htmlFor="recall-response">我的回答（选填，刷新后清空）</label>
+      <textarea id="recall-response" rows="3" maxLength={2000} value={response} disabled={busy}
+        placeholder="先合上资料，用自己的话写一句，也可以直接口述。" onChange={event => setResponse(event.target.value)} />
+      <div className="actions"><button className="btn primary" onClick={reveal} disabled={busy}>揭晓要点</button></div></> : <>
+      {response.trim() && <div className="answer"><h3>我的回答</h3><p>{response}</p></div>}
       <div className="answer"><h3>参考要点</h3><p>{solution.answer}</p></div>
       <div className="actions"><button className="btn" disabled={busy} onClick={() => grade(false)}>需要再练</button><button className="btn primary" disabled={busy} onClick={() => grade(true)}>独立答全</button></div>
     </>}

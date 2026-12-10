@@ -126,7 +126,7 @@ input, select { min-height: 41px; }
 .question-card h2 { font-size: clamp(17px, 2.4vw, 25px); margin: 17px 0; line-height: 1.5; }
 .answer { padding: 15px; background: #f0f5ed; border: 1px solid #e5eee3; border-radius: 9px; margin: 14px 0; }
 .answer h3 { font-size: 14px; margin-bottom: 7px; }
-.answer p { margin-bottom: 0; color: #345241; white-space: pre-wrap; }
+.answer p { margin-bottom: 0; color: #345241; white-space: pre-wrap; overflow-wrap: anywhere; }
 .answer .tag { margin: 9px 7px 0 0; background: #dfece0; }
 .agent-offline { margin-bottom: 15px; }
 .lookup { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; margin: 14px 0; }
