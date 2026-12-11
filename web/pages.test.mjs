@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import test from 'node:test';
 import { build } from 'esbuild';
+import { agentLessons, nextAgentLesson } from './src/agent-path.js';
 import { newShop, submitOrder } from './src/order-retry.js';
 import { changeDraft, draftStorageKey, loadDrafts } from './src/note-drafts.js';
 
@@ -76,6 +77,20 @@ const bundle = await build({
 });
 const { pagesRequest } = await import(`data:text/javascript;base64,${Buffer.from(bundle.outputFiles[0].text).toString('base64')}`);
 const deck = JSON.parse(await readFile(new URL('../docs/study-deck.json', import.meta.url), 'utf8'));
+test('each day of the Agent guide opens the same task recommended on the homepage', async () => {
+  const guide = await readFile(new URL('../docs/agent-first-week.md', import.meta.url), 'utf8');
+  const days = [...guide.matchAll(/\[Day (\d+) · [^\]]+\]\(https:\/\/wohaidingdezhu\.github\.io\/study-go\/#\/tasks\/([a-z-]+)\)/g)];
+  assert.equal(days.length, 7);
+  assert.deepEqual(days.map(match => match[2]), agentLessons.map(([id]) => id));
+  const tasks = deck.map(task => ({ ...task, note: null }));
+  for (const [index, match] of days.entries()) {
+    assert.equal(Number(match[1]), index + 1);
+    assert.equal(nextAgentLesson(tasks)[0], match[2]);
+    tasks.find(task => task.id === match[2]).note = '完成当天练习';
+  }
+  assert.equal(nextAgentLesson(tasks), undefined);
+});
+
 const task = deck.find(({ id }) => id === 'cache');
 const [existing, added] = task.cards;
 const savedSchedule = { date: '2099-01-01', streak: 3 };

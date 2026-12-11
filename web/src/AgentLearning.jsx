@@ -1,29 +1,17 @@
 import { useState } from 'react';
 import ConceptQuestion from './ConceptQuestion.jsx';
 
-// 顺序也是首页推荐下一课的依据。复用原课程编号，旧笔记和复习卡会继续生效。
-export const agentLessons = [
-  ['agent-loop', '跟着助手查一次手册', '说出谁提出工具调用、谁执行、谁读取结果。'],
-  ['agent-context', '找出助手漏掉了哪份手册', '换一次检索上限，找出少了哪条资料。'],
-  ['agent-evaluation', '核对回答是否有依据', '用同一份手册，分清有依据、说反了和证据不足的回答。'],
-  ['agent-stock-tool', '动手写一个 Go 库存工具', '让助手区分卖光和查无商品，再用四个测试核对工具与回答。'],
-  ['agent-runtime', '让中断的任务接着跑', '用本机实验验证任务恢复，核对恢复前后的记录。'],
-  ['agent-release', '发布、回滚并复盘', '比较一次发布和一次回滚，解释旧任务用哪个版本。'],
-];
-
-export function nextAgentLesson(tasks) {
-  return agentLessons.find(([id]) => tasks.some(task => task.id === id && !task.note));
-}
+import { agentLessons } from './agent-path.js';
 
 export function AgentPath({ data, drafts, guideURL, next }) {
   const unfinished = data.tasks.filter(task => drafts[task.id]);
   return <div className="lesson-column"><div className="page-head"><h1>今天学 AI Agent</h1></div>
-    <section className="panel lesson-panel"><h2>{next ? next[1] : '回顾你的 Agent 实验'}</h2>
+    <section className="panel lesson-panel"><h2>{next ? 'Day ' + (agentLessons.indexOf(next) + 1) + ' · ' + next[1] : '回顾你的 Agent 实验'}</h2>
       <p>{next ? next[2] : '从一条工具请求讲起，沿着结果、评估和运行记录解释整个过程。'}</p>
       <a className="btn primary" href={next ? '#/tasks/' + next[0] : '#/review'}>{next ? '进入这节课' : '打开复习卡片'} →</a>
-      <ol className="starter-route" aria-label="Agent 学习路线">{agentLessons.map(([id,title]) =>
-        <li key={id}><a href={'#/tasks/' + id}><span>{title}</span><small>{data.tasks.find(t => t.id === id)?.note ? '已记录' : id === next?.[0] ? '建议现在学' : '待学习'}</small></a></li>)}</ol>
-      <a className="subtle-link" href={guideURL('docs/agent-app-roadmap.md')}>查看每日练习与验收标准 →</a>
+      <ol className="starter-route" aria-label="Agent 学习路线">{agentLessons.map(([id,title], index) =>
+        <li key={id}><a href={'#/tasks/' + id}><span>Day {index + 1} · {title}</span><small>{data.tasks.find(t => t.id === id)?.note ? '已记录' : id === next?.[0] ? '建议现在学' : '待学习'}</small></a></li>)}</ol>
+      <a className="subtle-link" href={guideURL('docs/agent-first-week.md')}>查看每日练习与验收标准 →</a>
     </section>
     {unfinished.map(task => <a key={task.id} href={'#/tasks/' + task.id + '?at=note'}>接着写「{task.title}」的记录</a>)}
     <a className="subtle-link" href="#/review">复习卡片（今天到期 {data.due.length} 张） →</a>

@@ -1,6 +1,6 @@
 # Go × Java × Electron × AI Agent 逐日学习计划
 
-优先学 AI Agent，可以从[手册助手的七天练习](agent-app-roadmap.md)开始。第一次工具调用在浏览器里就能完成；做到哪一步需要 Go、HTTP 或数据库，再回这里查对应的课程。
+优先学 AI Agent，可以从[AI Agent 首周逐日计划](agent-first-week.md)开始。第一次工具调用在浏览器里就能完成；做到哪一步需要 Go、HTTP 或数据库，再回这里查对应的课程。
 
 如果你按三个月安排学习，以 [12 周路线](twelve-week-roadmap.md) 的周次和验收为准。本页的 56 个学习日是仓库实验索引，两份材料可以配合使用。
 

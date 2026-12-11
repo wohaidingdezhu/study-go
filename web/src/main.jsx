@@ -13,7 +13,8 @@ import { changeDraft, draftStorageKey, loadDrafts } from './note-drafts.js';
 import SourceGuide from './SourceGuide.jsx';
 import AgentRetrievalLesson from './AgentRetrievalLesson.jsx';
 import AgentEvidenceLesson from './AgentEvidenceLesson.jsx';
-import { AgentFirstLesson, AgentPath, nextAgentLesson } from './AgentLearning.jsx';
+import { nextAgentLesson } from './agent-path.js';
+import { AgentFirstLesson, AgentPath } from './AgentLearning.jsx';
 import HttpOrderLesson from './HttpOrderLesson.jsx';
 import CartCheck from './CartCheck.jsx';
 import StockLookup from './StockLookup.jsx';
@@ -34,7 +35,7 @@ const stages = [
   { title: '开始写 Go 和 Java', description: '把刚才查库存的步骤写成函数，再让它接收网页请求。', ids: ['stock', 'cart-check', 'http', 'code-foundations', 'idempotency', 'electron-ipc'] },
   { title: '订单正确性', description: '并发、事务和查询', ids: ['concurrency', 'database', 'pagination', 'spring-mysql'] },
   { title: '跨服务与交付', description: '缓存、消息、取消、可观测和综合实战', ids: ['cache', 'messaging', 'async-cancellation', 'reliability', 'project'] },
-  { title: 'Agent 应用与上下文', description: '从工具调用开始，接着练检索与评估', ids: ['agent-loop', 'agent-context', 'agent-evaluation', 'agent-stock-tool'] },
+  { title: 'Agent 应用与上下文', description: '从工具调用开始，接着练检索与评估', ids: ['agent-loop', 'agent-context', 'agent-evaluation', 'agent-stock-tool', 'agent-runbook-edit'] },
   { title: 'Agent 选学实验', description: '深入检查点、输入预算与工具权限', ids: ['agent-context-lab', 'agent-tool-policy'] },
   { title: 'Agent Infra', description: '任务恢复、评估、发布与回滚', ids: ['agent-runtime', 'agent-release'] },
 ];
@@ -686,7 +687,10 @@ function renderGuide(document, sourceTask) {
   md.renderer.rules.link_open = (tokens, index, options, _env, renderer) => {
     const token = tokens[index];
     const href = token.attrGet('href');
-    if (href && !/^[a-z][a-z0-9+.-]*:|^\/\//i.test(href)) {
+    // 逐日讲义也在 GitHub 阅读。工作台内打开同一课程时，继续使用当前环境的学习记录。
+    const lesson = href?.match(/^https:\/\/wohaidingdezhu\.github\.io\/study-go\/(#\/tasks\/[a-z0-9-]+)$/);
+    if (lesson) token.attrSet('href', lesson[1]);
+    else if (href && !/^[a-z][a-z0-9+.-]*:|^\/\//i.test(href)) {
       const url = new URL(href, `http://local/${document.path}`);
       token.attrSet('href', guideURL(decodeURIComponent(url.pathname.slice(1)), decodeURIComponent(url.hash.slice(1)), sourceTask?.id));
     }
