@@ -12,6 +12,7 @@ import RepairReview from './RepairReview.jsx';
 import { changeDraft, draftStorageKey, loadDrafts } from './note-drafts.js';
 import SourceGuide from './SourceGuide.jsx';
 import AgentRetrievalLesson from './AgentRetrievalLesson.jsx';
+import AgentStockLesson from './AgentStockLesson.jsx';
 import AgentEvidenceLesson from './AgentEvidenceLesson.jsx';
 import { nextAgentLesson } from './agent-path.js';
 import { AgentFirstLesson, AgentPath } from './AgentLearning.jsx';
@@ -298,7 +299,8 @@ function Task({ task, refresh, nextAgent, draft, setDraft, canRestore, resumeNot
       {task.id === 'http' && <HttpOrderLesson guideURL={taskGuideURL} />}
       {task.id === 'cart-check' && <CartCheck />}
       {task.id === 'stock' && <StockLookup guideURL={taskGuideURL} />}
-      {task.id === 'agent-loop' ? <details className="panel course-stage"><summary>选学：用 Go 复现工具调用</summary><p>{task.practice}</p>{guideLinks}</details> :
+      {task.id === 'agent-stock-tool' ? <AgentStockLesson guideLinks={guideLinks} /> :
+      task.id === 'agent-loop' ? <details className="panel course-stage"><summary>选学：用 Go 复现工具调用</summary><p>{task.practice}</p>{guideLinks}</details> :
       ['agent-context', 'agent-evaluation'].includes(task.id) ? <details className="panel course-stage"><summary>选学：{task.id === 'agent-context' ? '进一步看上下文和记忆' : '进一步看工具权限'}</summary>
         <p>{task.practice}</p>{guideLinks}<div className="actions"><a className="btn" href={task.id === 'agent-context' ? '#/tasks/agent-context-lab' : '#/tasks/agent-tool-policy'}>打开选学练习 →</a>
         <a className="subtle-link" href="#/agent" target="_blank" rel="noopener">{__PAGES__ ? '打开固定样本回放' : '打开本机 Agent 实验'}（新标签页）</a></div></details> :
@@ -306,9 +308,7 @@ function Task({ task, refresh, nextAgent, draft, setDraft, canRestore, resumeNot
       task.id === 'order-journey' ? <details className="panel course-stage"><summary>接下来，怎样自己做出这个后端？</summary>{guideLinks}</details> :
       task.id === 'product-table' ? <details className="panel course-stage"><summary>想自己写数据库指令？展开 SQL 讲义</summary>
         <p>先做上面的网页练习。想用代码做同样的事时，再读这里。</p>{guideLinks}</details> :
-      <section className="panel"><h2>{{ 'agent-stock-tool': '打开终端，先看哪个用例失败', http: '在真实的 Go 和 Java 服务上试一次', database: '在真实数据库里验证', cache: '在真实服务里核对缓存日志', 'cart-check': '把购物车预检写成函数' }[task.id] || '先打开这份讲解'}</h2><p>{task.id === 'cart-check' ? '打开题目，用 Go 或 Java 实现刚才的判断。测试还会检查空购物车、缺少商品和预检后原库存是否改变。' : task.practice}</p>
-      {task.id === 'agent-stock-tool' && <><pre><code>{'cd labs/stack\ngo test -tags practice -v ./cmd/agent-stock-lab'}</code></pre>
-        <p>从仓库根目录运行。起步代码预计两项失败。打开下面的练习说明，对照库存表补完一个函数，再运行同一条测试。</p></>}
+      <section className="panel"><h2>{{ http: '在真实的 Go 和 Java 服务上试一次', database: '在真实数据库里验证', cache: '在真实服务里核对缓存日志', 'cart-check': '把购物车预检写成函数' }[task.id] || '先打开这份讲解'}</h2><p>{task.id === 'cart-check' ? '打开题目，用 Go 或 Java 实现刚才的判断。测试还会检查空购物车、缺少商品和预检后原库存是否改变。' : task.practice}</p>
       {guideLinks}{task.id === 'agent-tool-policy' && <a className="btn" href="#/agent" target="_blank" rel="noopener">{__PAGES__ ? '打开固定样本回放，对照两个版本' : '打开本机 Agent 实验'}（新标签页）</a>}{task.id === 'idempotency' && <p className="actions"><a className="btn" href="#/order-retry">打开下单重试实验</a></p>}</section>}
       <form className="panel" onSubmit={save}><h2>做完后，记下你看到的结果</h2><p>{task.evidence}</p><label htmlFor="note">我的记录</label><textarea id="note" ref={noteField} rows="7" value={note} disabled={busy}
         onChange={(event) => { const text = event.target.value; setDraft(text === (task.note ?? '') ? null : { text, revision: draft?.revision ?? task.revision }); setStatus(''); }}

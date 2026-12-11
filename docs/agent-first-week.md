@@ -7,7 +7,7 @@
 | [Day 1 · 工具调用](https://wohaidingdezhu.github.io/study-go/#/tasks/agent-loop) | 浏览器 | 让助手查缓存故障，再问如何烤面包。 | 能说出谁提出请求、谁执行查询，以及零条资料时该怎么答。 |
 | [Day 2 · 检索与上下文](https://wohaidingdezhu.github.io/study-go/#/tasks/agent-context) | 浏览器 | 同一个故障问题分别取两条、三条手册，再换无关问题。 | 找出新增的通知队列手册，指出它在 v1 的哪一步已经缺失。 |
 | [Day 3 · 核对回答依据](https://wohaidingdezhu.github.io/study-go/#/tasks/agent-evaluation) | 浏览器 | 用同一条手册判断三句答复。 | 能解释“一定失败”为什么与原文矛盾，以及“100 毫秒内完成”还缺什么证据。 |
-| [Day 4 · 写库存工具](https://wohaidingdezhu.github.io/study-go/#/tasks/agent-stock-tool) | 本机 Go 1.26+ | 补全 lookupStock，分别查有货、卖光和不存在的商品。 | 四个用例通过，能解释卖光的商品为什么仍有引用。 |
+| [Day 4 · 写库存工具](https://wohaidingdezhu.github.io/study-go/#/tasks/agent-stock-tool) | 本机 Go 1.26+ | 先在网页预测卖光与查无商品的区别，再在本机补全 lookupStock。 | 四个用例通过，能解释卖光的商品为什么仍有引用。 |
 | [Day 5 · 扩充助手手册](https://wohaidingdezhu.github.io/study-go/#/tasks/agent-runbook-edit) | 本机 Go 1.26+ | 按下方步骤新增一条打印机手册，比对修改前后的工具输出。 | 同一句问题从零条变成一条，无关问题仍返回零条。 |
 | [Day 6 · 恢复中断的任务](https://wohaidingdezhu.github.io/study-go/#/tasks/agent-runtime) | 本机 Docker Compose、Python 3 | 运行恢复实验，观察原来的 worker 停下后谁接手。worker 是后台执行任务的程序。 | 记下同一任务编号和恢复前后的租约代次，解释旧 worker 为什么不能再写结果。 |
 | [Day 7 · 发布、回滚与复盘](https://wohaidingdezhu.github.io/study-go/#/tasks/agent-release) | 本机 Docker Compose、Python 3 | 对照候选版本的评估、发布与回滚。合上讲义演示一个成功样本和一个失败样本。 | 能说明切换后新任务用哪个版本、旧任务为什么继续用原版本，并留下可复跑的证据。 |
