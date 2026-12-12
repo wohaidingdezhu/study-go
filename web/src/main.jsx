@@ -15,7 +15,7 @@ import AgentRetrievalLesson from './AgentRetrievalLesson.jsx';
 import AgentStockLesson from './AgentStockLesson.jsx';
 import AgentEvidenceLesson from './AgentEvidenceLesson.jsx';
 import { nextAgentLesson } from './agent-path.js';
-import { AgentFirstLesson, AgentPath } from './AgentLearning.jsx';
+import { AgentConceptLesson, AgentFirstLesson, AgentPath, dailyConcepts } from './AgentLearning.jsx';
 import HttpOrderLesson from './HttpOrderLesson.jsx';
 import CartCheck from './CartCheck.jsx';
 import StockLookup from './StockLookup.jsx';
@@ -259,6 +259,7 @@ function RouteList({ tasks }) {
 function Task({ task, refresh, nextAgent, draft, setDraft, canRestore, resumeNote }) {
   // 未编辑时跟随最新记录。开始输入后，把草稿和当时的版本一起保留。
   const taskGuideURL = (path, anchor) => guideURL(path, anchor, task.id);
+  const dailyConcept = dailyConcepts.find(section => section.drill.task === task.id);
   const note = draft?.text ?? task.note ?? '';
   const stale = draft != null && draft.revision !== task.revision;
   const [busy, setBusy] = useState(false);
@@ -299,7 +300,8 @@ function Task({ task, refresh, nextAgent, draft, setDraft, canRestore, resumeNot
       {task.id === 'http' && <HttpOrderLesson guideURL={taskGuideURL} />}
       {task.id === 'cart-check' && <CartCheck />}
       {task.id === 'stock' && <StockLookup guideURL={taskGuideURL} />}
-      {task.id === 'agent-stock-tool' ? <AgentStockLesson guideLinks={guideLinks} /> :
+      {dailyConcept ? <AgentConceptLesson section={dailyConcept} guideURL={taskGuideURL} guideLinks={guideLinks} /> :
+      task.id === 'agent-stock-tool' ? <AgentStockLesson guideLinks={guideLinks} /> :
       task.id === 'agent-loop' ? <details className="panel course-stage"><summary>选学：用 Go 复现工具调用</summary><p>{task.practice}</p>{guideLinks}</details> :
       ['agent-context', 'agent-evaluation'].includes(task.id) ? <details className="panel course-stage"><summary>选学：{task.id === 'agent-context' ? '进一步看上下文和记忆' : '进一步看工具权限'}</summary>
         <p>{task.practice}</p>{guideLinks}<div className="actions"><a className="btn" href={task.id === 'agent-context' ? '#/tasks/agent-context-lab' : '#/tasks/agent-tool-policy'}>打开选学练习 →</a>
@@ -315,6 +317,9 @@ function Task({ task, refresh, nextAgent, draft, setDraft, canRestore, resumeNot
         maxLength={2000} required placeholder={task.id === 'product-table' ? '卖出一本前有 __ 本，卖出后有 __ 本。查 2 号时我看到 __，查 999 号时我看到 __。'
           : task.id === 'order-journey' ? '保存订单后库存是 __ 本。这时通知有 __ 条，通知程序处理后有 __ 条。'
           : task.id === 'agent-stock-tool' ? '我改了 __。库存 2 的依据是 __，库存 999 返回 __。我又测了 __，结果是 __。'
+          : task.id === 'agent-runbook-edit' ? '同一句问题，修改前查到 __ 条，修改后引用 __。无关问题返回 __。原文能支持 __。'
+          : task.id === 'agent-runtime' ? '任务 __ 中断后，代次从 __ 到 __。取消实验的最后事件序号是 __，旧提交被拒的原因是 __。'
+          : task.id === 'agent-release' ? '候选在样本 __ 失败。默认版本从 __ 切到 __ 再回滚。回滚后任务甲用 __，任务乙用 __，我从 __ 看出来。'
           : task.id === 'agent-context' ? '同一个故障问题，v2 多返回了 __。v1 在 __ 时已经少了它。换成烤面包，两次结果都是 __，因为 __。'
           : task.id === 'agent-evaluation' ? '我会这样答店员：__。手册支持 __。关于 __，还缺 __。'
           : task.id === 'agent-loop' ? '模型请求了 __。工具返回 __，助手据此 __。手册没有资料时，我会 __。'

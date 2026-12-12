@@ -2,6 +2,25 @@ import { useState } from 'react';
 import ConceptQuestion from './ConceptQuestion.jsx';
 
 import { agentLessons } from './agent-path.js';
+import { sections } from './glossary.js';
+
+// 每日课和名词词典显示同一份定义与判断题，方便从任务回到概念复习。
+export const dailyConcepts = sections.filter(section => section.daily);
+
+export function AgentConceptLesson({ section, guideURL, guideLinks }) {
+  return <section className="panel lesson-panel"><h2>{section.daily.title}</h2>
+    <ConceptQuestion key={section.drill.task} title="先试着判断" lesson={section.drill} />
+    <details className="course-stage"><summary>用项目里的例子理解这几个词</summary>
+      <dl>{section.terms.map(([term, english, meaning, example]) => <div key={term}>
+        <dt><strong>{term}</strong> <span lang="en">{english}</span></dt>
+        <dd>{meaning} {example}</dd>
+      </div>)}</dl>
+    </details>
+    <h3>去本机验证</h3><p>{section.daily.step}</p>
+    <a href={guideURL('docs/agent-first-week.md', section.daily.anchor)}>查看本日命令和结果读法 →</a>
+    <details className="course-stage"><summary>继续看实验说明和源码</summary>{guideLinks}</details>
+  </section>;
+}
 
 export function AgentPath({ data, drafts, guideURL, next }) {
   const unfinished = data.tasks.filter(task => drafts[task.id]);
@@ -12,6 +31,7 @@ export function AgentPath({ data, drafts, guideURL, next }) {
       <ol className="starter-route" aria-label="Agent 学习路线">{agentLessons.map(([id,title], index) =>
         <li key={id}><a href={'#/tasks/' + id}><span>Day {index + 1} · {title}</span><small>{data.tasks.find(t => t.id === id)?.note ? '已记录' : id === next?.[0] ? '建议现在学' : '待学习'}</small></a></li>)}</ol>
       <a className="subtle-link" href={guideURL('docs/agent-first-week.md')}>查看每日练习与验收标准 →</a>
+      {!next && <p><a href={guideURL('docs/agent-app-roadmap.md', '首周之后的三次练习')}>首周之后，继续练工具权限、输入预算和模型接入准备 →</a></p>}
     </section>
     {unfinished.map(task => <a key={task.id} href={'#/tasks/' + task.id + '?at=note'}>接着写「{task.title}」的记录</a>)}
     <a className="subtle-link" href="#/review">复习卡片（今天到期 {data.due.length} 张） →</a>

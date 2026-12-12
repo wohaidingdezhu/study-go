@@ -160,6 +160,9 @@ class Verification:
         old_id, old_task = self.submit("before-release", question)
         report = self.release_command("publish", baseline, regression, expected=1)
         require(not report["passed"] and self.active_release() == baseline, f"评估门禁未拦截：{report}")
+        # 展示实际失败的样本名，学员可以记录哪种行为退化了。
+        failed = [sample["name"] for sample in report["cases"] if not sample["passed"]]
+        print(f"候选 {regression} 被拒，未通过样本：{', '.join(failed)}", flush=True)
         self.request("/runs", 404, body={"input": question, "release": regression}, key="denied-release")
 
         report = self.release_command("publish", baseline, candidate)
@@ -183,6 +186,10 @@ class Verification:
         """)
         expected = [f"{baseline}>{candidate}:runbook-smoke-v2", f"{candidate}>{baseline}:runbook-smoke-v2"]
         require(changes.splitlines() == expected, f"发布审计异常：{changes}")
+        for task in (first, second):
+            citations = task["state"]["answer"]["citations"]
+            print(f"回滚后执行：任务 {task['id']} 使用 {task['release']}，引用 {', '.join(citations)}", flush=True)
+        print("默认版本变更记录：" + "，".join(changes.splitlines()), flush=True)
         print("通过：拒绝回归候选、发布与回滚、固定任务版本、跨版本重试和审计", flush=True)
 
     def cancelled(self, path, expected_events):
@@ -221,7 +228,9 @@ class Verification:
         require(rejection["error"] == "worker lease is no longer valid", f"提交拒绝原因异常：{rejection}")
         expected = ["run_created", "tool_requested", "run_cancelled"]
         require(aborted == self.cancelled(path, expected), "取消结果被 worker 修改")
-        require(self.request(path + "/events?after=2")[0][0]["kind"] == "run_cancelled", "增量事件缺少取消记录")
+        event = self.request(path + "/events?after=2")[0][0]
+        require(event["kind"] == "run_cancelled", "增量事件缺少取消记录")
+        print(f"取消任务 {run_id}：事件序号 {event['seq']}，旧代次 {in_flight['epoch']} 提交被拒：{rejection['error']}", flush=True)
         docker("rm", name, "--force")
         self.compose("start", "worker")
         print("通过：排队时并发取消、运行中取消、迟到提交拒绝和幂等重试", flush=True)

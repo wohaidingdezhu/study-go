@@ -6,6 +6,18 @@
 
 按[AI Agent 首周逐日计划](agent-first-week.md)进入当天课程、准备环境和核对结果。首页按你已经保存的练习记录推荐下一个学习日。下文用于查项目原理、源码和进阶实验。
 
+## 首周之后的三次练习
+
+这三天可按自己的进度完成。前两项用已有课程记录结果，第三项给以后接入真实模型准备一份可以对照验收的样例。
+
+| 学习日 | 项目任务 | 闭卷验收 |
+| --- | --- | --- |
+| Day 8 · 工具权限 | 在[工具权限练习](https://wohaidingdezhu.github.io/study-go/#/tasks/agent-tool-policy)对照正常调用、被拒调用和工具内部出错。按讲义运行 TestToolBoundary。 | 找到工具函数里的计数器。能解释为什么被拒时调用 0 次、工具自己报错时调用 1 次。 |
+| Day 9 · 输入预算 | 在[上下文练习](https://wohaidingdezhu.github.io/study-go/#/tasks/agent-context-lab)拿三条手册，假设下一轮只容得下两条。根据店员的问题选出两条，写下因此可能漏掉的信息。 | 能各举一例说明本轮要给模型读什么、程序重启要恢复什么、换一次会话后哪些资料才值得长期保存。 |
+| Day 10 · 模型接入准备 | 在项目根目录运行下文的 [trace 命令](#1-跟踪一个自选问题)。分别保留有匹配和无匹配的轨迹，用自己的话写出工具名、输入、结果和最终引用。 | 对照[真实模型接入的验收单](#真实模型接入的验收单)，解释换成模型 API 之后，程序怎样把工具结果交回正确的调用，以及模型请求超时该在哪里终止。 |
+
+Day 10 的轨迹来自项目内的固定规则。真实模型适配器、向量检索、MCP 服务和跨会话记忆属于后续自建项目。
+
 ## 后端开发与单独做一个 Agent 应用的区别
 
 | 对照点 | Go / Java 后端练习 | Agent 应用增加的工作 | 在本项目如何一起练 |
@@ -121,7 +133,7 @@ v1 的检索上限是两条，预期引用 `cache-fallback`、`database-readines
 
 ## 用 Go 工具替身验证执行边界
 
-先完成 Day 13 的一次 `trace`。Day 46 回访时，打开 Eino 的 ReAct 源码，搜索 `AgentConfig` 和 `modelPostBranchCondition`，找到模型输出通往工具节点或结束节点的分支。回到本项目，找 `Decision.Call`、`Decision.Answer` 和 `Checkpoint.Pending`。两份实现都要根据模型输出决定下一步，本项目还把待执行调用记录在检查点里。[Eino ReAct 源码](https://github.com/cloudwego/eino/blob/main/flow/agent/react/react.go) · [本项目执行器](../labs/stack/agentruntime/engine.go)
+这里的 Day 13、46、48、51 对应[后端逐日手册](day-by-day-study-plan.md)。沿 Agent 路线学习时，先完成一次 `trace`。Day 46 回访时，打开 Eino 的 ReAct 源码，搜索 `AgentConfig` 和 `modelPostBranchCondition`，找到模型输出通往工具节点或结束节点的分支。回到本项目，找 `Decision.Call`、`Decision.Answer` 和 `Checkpoint.Pending`。两份实现都要根据模型输出决定下一步，本项目还把待执行调用记录在检查点里。[Eino ReAct 源码](https://github.com/cloudwego/eino/blob/main/flow/agent/react/react.go) · [本项目执行器](../labs/stack/agentruntime/engine.go)
 
 下面的练习保留确定性模型和真实执行器，仅替换 `engine.Tools["retrieve_runbook"]` 对应的函数。这个测试替身可以返回一份专用证据，也可以返回错误。先猜三种情况下工具分别执行几次，再从仓库根目录运行。使用 Go 1.26+，首次需准备模块依赖。
 
