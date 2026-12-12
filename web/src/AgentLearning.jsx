@@ -24,14 +24,16 @@ export function AgentConceptLesson({ section, guideURL, guideLinks }) {
 
 export function AgentPath({ data, drafts, guideURL, next }) {
   const unfinished = data.tasks.filter(task => drafts[task.id]);
+  const dayIndex = agentLessons.indexOf(next);
+  const firstWeek = next && dayIndex < 7;
+  const guide = firstWeek ? guideURL('docs/agent-first-week.md') : guideURL('docs/agent-app-roadmap.md', '首周之后的三次练习');
   return <div className="lesson-column"><div className="page-head"><h1>今天学 AI Agent</h1></div>
-    <section className="panel lesson-panel"><h2>{next ? 'Day ' + (agentLessons.indexOf(next) + 1) + ' · ' + next[1] : '回顾你的 Agent 实验'}</h2>
+    <section className="panel lesson-panel"><h2>{next ? 'Day ' + (dayIndex + 1) + ' · ' + next[1] : '回顾你的 Agent 实验'}</h2>
       <p>{next ? next[2] : '从一条工具请求讲起，沿着结果、评估和运行记录解释整个过程。'}</p>
       <a className="btn primary" href={next ? '#/tasks/' + next[0] : '#/review'}>{next ? '进入这节课' : '打开复习卡片'} →</a>
-      <ol className="starter-route" aria-label="Agent 学习路线">{agentLessons.map(([id,title], index) =>
+      <ol className="starter-route" aria-label="Agent 学习路线">{(firstWeek ? agentLessons.slice(0, 7) : agentLessons).map(([id,title], index) =>
         <li key={id}><a href={'#/tasks/' + id}><span>Day {index + 1} · {title}</span><small>{data.tasks.find(t => t.id === id)?.note ? '已记录' : id === next?.[0] ? '建议现在学' : '待学习'}</small></a></li>)}</ol>
-      <a className="subtle-link" href={guideURL('docs/agent-first-week.md')}>查看每日练习与验收标准 →</a>
-      {!next && <p><a href={guideURL('docs/agent-app-roadmap.md', '首周之后的三次练习')}>首周之后，继续练工具权限、输入预算和模型接入准备 →</a></p>}
+      <a className="subtle-link" href={guide}>查看{firstWeek ? '首周' : '第 8～10 天'}练习与验收标准 →</a>
     </section>
     {unfinished.map(task => <a key={task.id} href={'#/tasks/' + task.id + '?at=note'}>接着写「{task.title}」的记录</a>)}
     <a className="subtle-link" href="#/review">复习卡片（今天到期 {data.due.length} 张） →</a>

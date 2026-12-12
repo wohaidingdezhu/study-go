@@ -634,7 +634,7 @@
   },
   {
     "id": "agent-context-lab",
-    "title": "选学：区分上下文、检查点和长期记忆",
+    "title": "区分上下文、检查点和长期记忆",
     "guide": "docs/agent-app-roadmap.md · 检索、记忆与输入预算 | labs/stack/agentruntime/engine.go · 检查点里的工具结果",
     "practice": "用第二课的故障问题，把本轮要交给模型的问题和手册编号写下来。读讲义，再想一想：程序重启要恢复哪一步？下次新对话还需要保存什么？",
     "evidence": "举出本轮上下文、可恢复的检查点和跨会话记忆各一个例子。如果输入长度受限，写下你会保留的资料和理由。",
@@ -654,8 +654,23 @@
     ]
   },
   {
+    "id": "agent-model-baseline",
+    "title": "为接入模型留下对照样例",
+    "guide": "docs/agent-app-roadmap.md · 真实模型接入的验收单 | labs/stack/agentruntime/engine.go · 固定规则执行器",
+    "practice": "用 v1 对照跨组件故障和无关问题。分别核对工具、问题、返回资料和引用。再预测真实模型请求超时后该记录什么。",
+    "evidence": "留下两次输入及各自的资料与引用。说明你会怎样区分零条命中与请求超时。",
+    "cards": [
+      {
+        "id": "agent-baseline-timeout",
+        "question": "为什么工具查完返回零条和请求超时应该用不同的验收结果？",
+        "answer": "查完才知道零条命中，助手可以如实说明缺少依据。超时只说明没能按时取得完整结果，应记录失败环节和原因。",
+        "repair": "再对照烤面包轨迹的工具完成事件，指出它怎样证明这次查询完成了。"
+      }
+    ]
+  },
+  {
     "id": "agent-tool-policy",
-    "title": "选学：检查工具权限与失败原因",
+    "title": "检查工具权限与失败原因",
     "guide": "docs/agent-app-roadmap.md · 工具调用边界实验 | docs/concepts-agent.md · 工具与权限 | labs/stack/agentruntime/tool_boundary_test.go · 统计真实调用次数",
     "practice": "在 Agent 实验的同一场景对照正常版和权限回归版，找到工具请求之后的事件。再按讲义运行 TestToolBoundary，核对执行前被拒绝和执行时报错时，工具函数各进入几次。",
     "evidence": "写下被拒版本的最后事件，以及工具在两种失败路径中的调用次数。用一句话说明检索到的资料为什么不能给工具授权。",

@@ -238,6 +238,8 @@ main { min-width: 0; }
 .concept-count { font-size: 13px; color: var(--muted); margin: 0 0 10px; }
 .concept-picker { display: none; }
 .concept-options { display: grid; gap: 8px; justify-items: start; }
+.context-options label { display: flex; gap: 10px; align-items: baseline; padding: 8px; line-height: 1.6; font-size: 1rem; font-weight: 400; cursor: pointer; }
+.context-options input { flex: 0 0 1em; width: 1em; min-height: 0; padding: 0; }
 .concept-question details { margin-top: 12px; }
 .concept-code { margin-block: 16px; }
 .concept-code summary { cursor: pointer; color: var(--green); }

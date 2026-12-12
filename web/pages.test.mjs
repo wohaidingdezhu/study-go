@@ -79,8 +79,9 @@ const { pagesRequest } = await import(`data:text/javascript;base64,${Buffer.from
 const deck = JSON.parse(await readFile(new URL('../docs/study-deck.json', import.meta.url), 'utf8'));
 test('each day of the Agent guide opens the same task recommended on the homepage', async () => {
   const guide = await readFile(new URL('../docs/agent-first-week.md', import.meta.url), 'utf8');
-  const days = [...guide.matchAll(/\[Day (\d+) · [^\]]+\]\(https:\/\/wohaidingdezhu\.github\.io\/study-go\/#\/tasks\/([a-z-]+)\)/g)];
-  assert.equal(days.length, 7);
+  const followUp = await readFile(new URL('../docs/agent-app-roadmap.md', import.meta.url), 'utf8');
+  const days = [...(guide + followUp).matchAll(/\[Day (\d+) · [^\]]+\]\(https:\/\/wohaidingdezhu\.github\.io\/study-go\/#\/tasks\/([a-z-]+)\)/g)];
+  assert.equal(days.length, 10);
   assert.deepEqual(days.map(match => match[2]), agentLessons.map(([id]) => id));
   const tasks = deck.map(task => ({ ...task, note: null }));
   for (const [index, match] of days.entries()) {
@@ -89,6 +90,15 @@ test('each day of the Agent guide opens the same task recommended on the homepag
     tasks.find(task => task.id === match[2]).note = '完成当天练习';
   }
   assert.equal(nextAgentLesson(tasks), undefined);
+});
+
+test('existing week-one notes and early optional work carry forward', () => {
+  const completed = new Set(agentLessons.slice(0, 7).map(([id]) => id));
+  completed.add('agent-context-lab');
+  const tasks = deck.map(task => ({ ...task, note: completed.has(task.id) ? '之前的练习记录' : null }));
+  assert.equal(nextAgentLesson(tasks)[0], 'agent-tool-policy');
+  tasks.find(task => task.id === 'agent-tool-policy').note = '工具调用次数已核对';
+  assert.equal(nextAgentLesson(tasks)[0], 'agent-model-baseline');
 });
 
 const task = deck.find(({ id }) => id === 'cache');

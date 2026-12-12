@@ -7,6 +7,22 @@ const titles = {
   'outbox-backlog': '通知队列积压',
 };
 
+export function ContextBudgetExercise() {
+  const [kept, setKept] = useState([]);
+  // 用 v2 真正取回的三份手册做选择。这里用条数演示预算，模型 API 通常按 token 计量。
+  const items = __RETRIEVAL_EXAMPLES__.incident.versions[1].evidence;
+  const full = kept.length === 2;
+  return <section className="panel lesson-panel"><h2>只能带两条资料，你会留下哪两条？</h2>
+    <p>店员说「订单已经创建，顾客迟迟没收到通知」。工具查到了下面三条资料。先读内容，再为下一轮回答选两条。可以取消一条重新选。</p>
+    <div className="context-options">{items.map(({id, text}) => <label key={id}>
+      <input type="checkbox" checked={kept.includes(id)} disabled={full && !kept.includes(id)}
+        onChange={event => setKept(event.target.checked ? [...kept, id] : kept.filter(value => value !== id))} />
+      <span><strong>{titles[id]}</strong> · {text}</span></label>)}</div>
+    <p role="status">{full ? '本轮暂时舍弃：' + items.filter(item => !kept.includes(item.id)).map(item => titles[item.id]).join('、') : '已选 ' + kept.length + ' / 2 条'}</p>
+    {full && <p>{kept.includes('outbox-backlog') ? '你保留了通知队列手册。它能告诉你下一步查哪里。要断定这笔订单究竟卡在哪里，还得查订单对应的事件与通知记录。' : '你舍弃了通知队列手册。现在手上的资料能解释缓存和数据库故障，店员关于通知的问题还缺一条直接依据。'} 把取舍和理由记在课末。这次用条数模拟容量，真实模型通常按 token 计算输入长度。</p>}
+  </section>;
+}
+
 const checks = {
   incident: {
     question: 'v1 的回答少了通知队列。对照两个版本，资料最早在哪一步消失？',

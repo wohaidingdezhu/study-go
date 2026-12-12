@@ -11,7 +11,8 @@ import CacheReadLab from './CacheReadLab.jsx';
 import RepairReview from './RepairReview.jsx';
 import { changeDraft, draftStorageKey, loadDrafts } from './note-drafts.js';
 import SourceGuide from './SourceGuide.jsx';
-import AgentRetrievalLesson from './AgentRetrievalLesson.jsx';
+import AgentModelBaseline from './AgentModelBaseline.jsx';
+import AgentRetrievalLesson, { ContextBudgetExercise } from './AgentRetrievalLesson.jsx';
 import AgentStockLesson from './AgentStockLesson.jsx';
 import AgentEvidenceLesson from './AgentEvidenceLesson.jsx';
 import { nextAgentLesson } from './agent-path.js';
@@ -37,7 +38,7 @@ const stages = [
   { title: '订单正确性', description: '并发、事务和查询', ids: ['concurrency', 'database', 'pagination', 'spring-mysql'] },
   { title: '跨服务与交付', description: '缓存、消息、取消、可观测和综合实战', ids: ['cache', 'messaging', 'async-cancellation', 'reliability', 'project'] },
   { title: 'Agent 应用与上下文', description: '从工具调用开始，接着练检索与评估', ids: ['agent-loop', 'agent-context', 'agent-evaluation', 'agent-stock-tool', 'agent-runbook-edit'] },
-  { title: 'Agent 选学实验', description: '深入检查点、输入预算与工具权限', ids: ['agent-context-lab', 'agent-tool-policy'] },
+  { title: 'Agent 首周后的练习', description: '练习工具权限、输入预算和模型接入准备', ids: ['agent-tool-policy', 'agent-context-lab', 'agent-model-baseline'] },
   { title: 'Agent Infra', description: '任务恢复、评估、发布与回滚', ids: ['agent-runtime', 'agent-release'] },
 ];
 
@@ -296,11 +297,13 @@ function Task({ task, refresh, nextAgent, draft, setDraft, canRestore, resumeNot
       {task.id === 'cache' && <CacheReadLab guideURL={taskGuideURL} />}
       {task.id === 'agent-loop' && <AgentFirstLesson onWriteNote={() => noteField.current?.focus()} />}
       {task.id === 'agent-context' && <AgentRetrievalLesson />}
+      {task.id === 'agent-context-lab' && <ContextBudgetExercise />}
       {task.id === 'agent-evaluation' && <AgentEvidenceLesson guideURL={taskGuideURL} />}
       {task.id === 'http' && <HttpOrderLesson guideURL={taskGuideURL} />}
       {task.id === 'cart-check' && <CartCheck />}
       {task.id === 'stock' && <StockLookup guideURL={taskGuideURL} />}
-      {dailyConcept ? <AgentConceptLesson section={dailyConcept} guideURL={taskGuideURL} guideLinks={guideLinks} /> :
+      {task.id === 'agent-model-baseline' ? <AgentModelBaseline guideURL={taskGuideURL} /> :
+      dailyConcept ? <AgentConceptLesson section={dailyConcept} guideURL={taskGuideURL} guideLinks={guideLinks} /> :
       task.id === 'agent-stock-tool' ? <AgentStockLesson guideLinks={guideLinks} /> :
       task.id === 'agent-loop' ? <details className="panel course-stage"><summary>选学：用 Go 复现工具调用</summary><p>{task.practice}</p>{guideLinks}</details> :
       ['agent-context', 'agent-evaluation'].includes(task.id) ? <details className="panel course-stage"><summary>选学：{task.id === 'agent-context' ? '进一步看上下文和记忆' : '进一步看工具权限'}</summary>
@@ -311,11 +314,14 @@ function Task({ task, refresh, nextAgent, draft, setDraft, canRestore, resumeNot
       task.id === 'product-table' ? <details className="panel course-stage"><summary>想自己写数据库指令？展开 SQL 讲义</summary>
         <p>先做上面的网页练习。想用代码做同样的事时，再读这里。</p>{guideLinks}</details> :
       <section className="panel"><h2>{{ http: '在真实的 Go 和 Java 服务上试一次', database: '在真实数据库里验证', cache: '在真实服务里核对缓存日志', 'cart-check': '把购物车预检写成函数' }[task.id] || '先打开这份讲解'}</h2><p>{task.id === 'cart-check' ? '打开题目，用 Go 或 Java 实现刚才的判断。测试还会检查空购物车、缺少商品和预检后原库存是否改变。' : task.practice}</p>
+      {task.id === 'agent-tool-policy' && <><h3>用本机 Go 数一数调用次数</h3><p>在项目根目录运行。先预测“没有权限”和“工具已经运行但报错”各调用了几次，再看每行输出的 calls。计数器就在下面链接的测试函数中。</p>
+        <pre><code>{"(cd labs/stack && go test -count=1 -v ./agentruntime -run '^TestToolBoundary$')"}</code></pre></>}
       {guideLinks}{task.id === 'agent-tool-policy' && <a className="btn" href="#/agent" target="_blank" rel="noopener">{__PAGES__ ? '打开固定样本回放，对照两个版本' : '打开本机 Agent 实验'}（新标签页）</a>}{task.id === 'idempotency' && <p className="actions"><a className="btn" href="#/order-retry">打开下单重试实验</a></p>}</section>}
       <form className="panel" onSubmit={save}><h2>做完后，记下你看到的结果</h2><p>{task.evidence}</p><label htmlFor="note">我的记录</label><textarea id="note" ref={noteField} rows="7" value={note} disabled={busy}
         onChange={(event) => { const text = event.target.value; setDraft(text === (task.note ?? '') ? null : { text, revision: draft?.revision ?? task.revision }); setStatus(''); }}
         maxLength={2000} required placeholder={task.id === 'product-table' ? '卖出一本前有 __ 本，卖出后有 __ 本。查 2 号时我看到 __，查 999 号时我看到 __。'
           : task.id === 'order-journey' ? '保存订单后库存是 __ 本。这时通知有 __ 条，通知程序处理后有 __ 条。'
+          : task.id === 'agent-model-baseline' ? '工具 __ 收到 __。故障问题返回 __，引用 __。无关问题返回 __。超时时我会记录 __。'
           : task.id === 'agent-stock-tool' ? '我改了 __。库存 2 的依据是 __，库存 999 返回 __。我又测了 __，结果是 __。'
           : task.id === 'agent-runbook-edit' ? '同一句问题，修改前查到 __ 条，修改后引用 __。无关问题返回 __。原文能支持 __。'
           : task.id === 'agent-runtime' ? '任务 __ 中断后，代次从 __ 到 __。取消实验的最后事件序号是 __，旧提交被拒的原因是 __。'
