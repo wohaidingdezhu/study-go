@@ -10,6 +10,10 @@ export const agentLessons = [
   ['agent-tool-policy', '检查工具到底执行了几次', '比较权限拒绝与工具报错，找到工具函数实际运行次数的证据。'],
   ['agent-context-lab', '给下一轮模型挑资料', '只留下两条手册，解释保留和舍弃的理由。'],
   ['agent-model-baseline', '为接入模型留下对照样例', '对照有匹配和无匹配两次调用，记下换用模型 API 后仍要满足的行为。'],
+  ['agent-http-request', '读懂两轮模型请求', '运行 ok，画出两轮模型请求和一次工具执行的先后顺序。'],
+  ['agent-http-results', '让模型看到工具结果', '临时去掉结果回填，观察重复请求，再补回这行 Go 代码。'],
+  ['agent-http-failures', '定位两类接口失败', '分别运行 busy 和 conflict，用响应码和事件判断错误发生在哪一层。'],
+  ['agent-http-check', '给商店助手写验收测试', '给无匹配场景新增断言，故意写错一次，再按实际约定修复。'],
 ];
 
 export function nextAgentLesson(tasks) {

@@ -1,0 +1,313 @@
+{
+  "ok": {
+    "exchanges": [
+      {
+        "request": {
+          "question": "Redis 下线后商品查询怎么办？",
+          "results": null
+        },
+        "status": 200,
+        "reply": {
+          "call": {
+            "name": "retrieve_runbook",
+            "query": "Redis 下线后商品查询怎么办？"
+          }
+        }
+      },
+      {
+        "request": {
+          "question": "Redis 下线后商品查询怎么办？",
+          "results": [
+            {
+              "tool": "retrieve_runbook",
+              "evidence": [
+                {
+                  "id": "cache-fallback",
+                  "text": "Redis 不可用时先查 /readyz，再检查商品读取日志中的 BYPASS。PostgreSQL 可用时，商品读取会回源。"
+                }
+              ]
+            }
+          ]
+        },
+        "status": 200,
+        "reply": {
+          "answer": {
+            "text": "[cache-fallback] Redis 不可用时先查 /readyz，再检查商品读取日志中的 BYPASS。PostgreSQL 可用时，商品读取会回源。",
+            "citations": [
+              "cache-fallback"
+            ]
+          }
+        }
+      }
+    ],
+    "run": {
+      "release": "shop-http-practice",
+      "status": "succeeded",
+      "answer": {
+        "text": "[cache-fallback] Redis 不可用时先查 /readyz，再检查商品读取日志中的 BYPASS。PostgreSQL 可用时，商品读取会回源。",
+        "citations": [
+          "cache-fallback"
+        ]
+      },
+      "events": [
+        {
+          "seq": 1,
+          "kind": "tool_requested",
+          "data": {
+            "name": "retrieve_runbook",
+            "query": "Redis 下线后商品查询怎么办？"
+          }
+        },
+        {
+          "seq": 2,
+          "kind": "tool_completed",
+          "data": {
+            "tool": "retrieve_runbook",
+            "evidence": [
+              {
+                "id": "cache-fallback",
+                "text": "Redis 不可用时先查 /readyz，再检查商品读取日志中的 BYPASS。PostgreSQL 可用时，商品读取会回源。"
+              }
+            ]
+          }
+        },
+        {
+          "seq": 3,
+          "kind": "run_completed",
+          "data": {
+            "text": "[cache-fallback] Redis 不可用时先查 /readyz，再检查商品读取日志中的 BYPASS。PostgreSQL 可用时，商品读取会回源。",
+            "citations": [
+              "cache-fallback"
+            ]
+          }
+        }
+      ]
+    }
+  },
+  "empty": {
+    "exchanges": [
+      {
+        "request": {
+          "question": "如何烤面包？",
+          "results": null
+        },
+        "status": 200,
+        "reply": {
+          "call": {
+            "name": "retrieve_runbook",
+            "query": "如何烤面包？"
+          }
+        }
+      },
+      {
+        "request": {
+          "question": "如何烤面包？",
+          "results": [
+            {
+              "tool": "retrieve_runbook",
+              "evidence": []
+            }
+          ]
+        },
+        "status": 200,
+        "reply": {
+          "answer": {
+            "text": "运行手册里没有匹配的条目。",
+            "citations": []
+          }
+        }
+      }
+    ],
+    "run": {
+      "release": "shop-http-practice",
+      "status": "succeeded",
+      "answer": {
+        "text": "运行手册里没有匹配的条目。",
+        "citations": []
+      },
+      "events": [
+        {
+          "seq": 1,
+          "kind": "tool_requested",
+          "data": {
+            "name": "retrieve_runbook",
+            "query": "如何烤面包？"
+          }
+        },
+        {
+          "seq": 2,
+          "kind": "tool_completed",
+          "data": {
+            "tool": "retrieve_runbook",
+            "evidence": []
+          }
+        },
+        {
+          "seq": 3,
+          "kind": "run_completed",
+          "data": {
+            "text": "运行手册里没有匹配的条目。",
+            "citations": []
+          }
+        }
+      ]
+    }
+  },
+  "missing": {
+    "exchanges": [
+      {
+        "request": {
+          "question": "如何烤面包？",
+          "results": null
+        },
+        "status": 200,
+        "reply": {
+          "call": {
+            "name": "retrieve_runbook",
+            "query": "如何烤面包？"
+          }
+        }
+      },
+      {
+        "request": {
+          "question": "如何烤面包？",
+          "results": null
+        },
+        "status": 200,
+        "reply": {
+          "call": {
+            "name": "retrieve_runbook",
+            "query": "如何烤面包？"
+          }
+        }
+      },
+      {
+        "request": {
+          "question": "如何烤面包？",
+          "results": null
+        },
+        "status": 200,
+        "reply": {
+          "call": {
+            "name": "retrieve_runbook",
+            "query": "如何烤面包？"
+          }
+        }
+      }
+    ],
+    "run": {
+      "release": "shop-http-practice",
+      "status": "failed",
+      "error": "step_budget_exceeded",
+      "events": [
+        {
+          "seq": 1,
+          "kind": "tool_requested",
+          "data": {
+            "name": "retrieve_runbook",
+            "query": "如何烤面包？"
+          }
+        },
+        {
+          "seq": 2,
+          "kind": "tool_completed",
+          "data": {
+            "tool": "retrieve_runbook",
+            "evidence": []
+          }
+        },
+        {
+          "seq": 3,
+          "kind": "tool_requested",
+          "data": {
+            "name": "retrieve_runbook",
+            "query": "如何烤面包？"
+          }
+        },
+        {
+          "seq": 4,
+          "kind": "tool_completed",
+          "data": {
+            "tool": "retrieve_runbook",
+            "evidence": []
+          }
+        },
+        {
+          "seq": 5,
+          "kind": "tool_requested",
+          "data": {
+            "name": "retrieve_runbook",
+            "query": "如何烤面包？"
+          }
+        },
+        {
+          "seq": 6,
+          "kind": "run_failed",
+          "data": {
+            "code": "step_budget_exceeded"
+          }
+        }
+      ]
+    }
+  },
+  "busy": {
+    "exchanges": [
+      {
+        "request": {
+          "question": "Redis 下线后商品查询怎么办？",
+          "results": null
+        },
+        "status": 503
+      }
+    ],
+    "run": {
+      "release": "shop-http-practice",
+      "status": "failed",
+      "error": "model_execution_failed",
+      "events": [
+        {
+          "seq": 1,
+          "kind": "run_failed",
+          "data": {
+            "code": "model_execution_failed"
+          }
+        }
+      ]
+    }
+  },
+  "conflict": {
+    "exchanges": [
+      {
+        "request": {
+          "question": "Redis 下线后商品查询怎么办？",
+          "results": null
+        },
+        "status": 200,
+        "reply": {
+          "call": {
+            "name": "retrieve_runbook",
+            "query": "Redis 下线后商品查询怎么办？"
+          },
+          "answer": {
+            "text": "已查完手册",
+            "citations": null
+          }
+        }
+      }
+    ],
+    "run": {
+      "release": "shop-http-practice",
+      "status": "failed",
+      "error": "invalid_model_decision",
+      "events": [
+        {
+          "seq": 1,
+          "kind": "run_failed",
+          "data": {
+            "code": "invalid_model_decision"
+          }
+        }
+      ]
+    }
+  }
+}

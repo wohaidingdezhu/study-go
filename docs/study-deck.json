@@ -654,6 +654,66 @@
     ]
   },
   {
+    "id": "agent-http-request",
+    "title": "读懂两轮模型请求",
+    "guide": "docs/agent-http-lab.md · 逐步实验 | labs/stack/cmd/agent-adapter-lab/main.go · 模型适配器 | labs/stack/cmd/agent-adapter-lab/main_test.go · 验收测试",
+    "practice": "运行 ok，画出两轮模型请求和一次工具执行的先后顺序。",
+    "evidence": "写下两轮请求各有什么，解释为什么会有三个执行事件。",
+    "cards": [
+      {
+        "id": "agent-http-request-recall",
+        "question": "为什么商店助手有两轮 HTTP 请求，却记录了三个执行事件？",
+        "answer": "第一轮请求模型决定查手册，执行器在本地运行一次工具，第二轮模型读结果并回答。三个事件分别记录提出请求、完成查询和结束任务。",
+        "repair": "对照 exchanges 和 run.events，把本地函数调用圈出来。"
+      }
+    ]
+  },
+  {
+    "id": "agent-http-results",
+    "title": "让模型看到工具结果",
+    "guide": "docs/agent-http-lab.md · 逐步实验 | labs/stack/cmd/agent-adapter-lab/main.go · 模型适配器 | labs/stack/cmd/agent-adapter-lab/main_test.go · 验收测试",
+    "practice": "临时去掉结果回填，观察重复请求，再补回这行 Go 代码。",
+    "evidence": "比较修改前、漏传结果和恢复后三次运行，写下请求轮数和结束原因。",
+    "cards": [
+      {
+        "id": "agent-http-results-recall",
+        "question": "一次手册查询返回零条时，传回模型的 results 应是什么样？",
+        "answer": "保留一次查询记录，其中 evidence 为空。若丢掉整次查询记录，固定规则模型会继续提出查询。",
+        "repair": "对照 empty 第一轮和第二轮请求，分别数工具记录和资料条数。"
+      }
+    ]
+  },
+  {
+    "id": "agent-http-failures",
+    "title": "定位两类接口失败",
+    "guide": "docs/agent-http-lab.md · 逐步实验 | labs/stack/cmd/agent-adapter-lab/main.go · 模型适配器 | labs/stack/cmd/agent-adapter-lab/main_test.go · 验收测试",
+    "practice": "分别运行 busy 和 conflict，用响应码和事件判断错误发生在哪一层。",
+    "evidence": "记录两个 HTTP 状态码、任务错误名和实际完成的工具调用数。",
+    "cards": [
+      {
+        "id": "agent-http-failures-recall",
+        "question": "怎么解释 HTTP 200 与 invalid_model_decision 同时出现？",
+        "answer": "接口成功返回了内容，内容同时要求调用工具和结束任务，违反执行器的二选一规则。",
+        "repair": "对照第一轮 reply 的 call 和 answer，再看 run.events。"
+      }
+    ]
+  },
+  {
+    "id": "agent-http-check",
+    "title": "给商店助手写验收测试",
+    "guide": "docs/agent-http-lab.md · 逐步实验 | labs/stack/cmd/agent-adapter-lab/main.go · 模型适配器 | labs/stack/cmd/agent-adapter-lab/main_test.go · 验收测试",
+    "practice": "给无匹配场景新增断言，故意写错一次，再按实际约定修复。",
+    "evidence": "记录改动、失败的用例、修复后的结果，再写一个未来接入模型时需要覆盖的风险。",
+    "cards": [
+      {
+        "id": "agent-http-check-recall",
+        "question": "为什么故障用例 busy 的任务失败，测试却通过了？",
+        "answer": "测试要求服务不可用时终止任务、报告模型调用错误，并且不产生错误的回答。程序按预期失败就通过了测试。",
+        "repair": "先说出 busy 应有的状态码和事件，再对照测试断言。"
+      }
+    ]
+  },
+  {
     "id": "agent-model-baseline",
     "title": "为接入模型留下对照样例",
     "guide": "docs/agent-app-roadmap.md · 真实模型接入的验收单 | labs/stack/agentruntime/engine.go · 固定规则执行器",
