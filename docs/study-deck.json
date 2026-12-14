@@ -714,6 +714,27 @@
     ]
   },
   {
+    "id": "agent-diagnosis",
+    "title": "独立排查五份助手运行记录",
+    "guide": "docs/agent-diagnosis.md · 排查方法和面试追问",
+    "practice": "打开第 15 天网页练习，按乱序查看五次运行。分别判断工具实际完成次数和最有依据的解释，再对照事件与模型请求核验。",
+    "evidence": "挑一份容易看错的记录，写下最初的判断、改变判断的证据，以及下一步要检查的代码或数据。",
+    "cards": [
+      {
+        "id": "agent-diagnosis-count",
+        "question": "一份记录里有三次 tool_requested 和两次 tool_completed，最后是 run_failed。能确认查手册成功返回了几次？",
+        "answer": "可以确认两次工具完成。第三次请求只表明模型提出了调用，要继续看失败事件和错误码才能判断后续发生了什么。",
+        "repair": "打开第 12 天的漏传样例，按顺序数提出请求和完成查询的事件，再查看结束原因。"
+      },
+      {
+        "id": "agent-diagnosis-evidence",
+        "question": "同样问了烤面包，也都没有可引用的手册，如何区分正常的零条命中和忘记传回查询记录？",
+        "answer": "看第二轮 request.results。正常查询带有一条查找记录，里面的 evidence 为空。漏传时，执行器虽已完成工具调用，下一轮请求仍看不到这条记录。",
+        "repair": "并排读两份轨迹，分别统计工具已完成几次、第二轮传回几次查找记录。"
+      }
+    ]
+  },
+  {
     "id": "agent-model-baseline",
     "title": "为接入模型留下对照样例",
     "guide": "docs/agent-app-roadmap.md · 真实模型接入的验收单 | labs/stack/agentruntime/engine.go · 固定规则执行器",

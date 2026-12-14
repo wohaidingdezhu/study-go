@@ -29,15 +29,28 @@ export function AgentPath({ data, drafts, guideURL, next }) {
     { end: 7, label: '首周', guide: guideURL('docs/agent-first-week.md') },
     { end: 10, label: '第 8～10 天', guide: guideURL('docs/agent-app-roadmap.md', '首周之后的三次练习') },
     { end: 14, label: '第 11～14 天', guide: guideURL('docs/agent-http-lab.md') },
+    { end: 15, label: '第 15 天', guide: guideURL('docs/agent-diagnosis.md') },
   ];
   const stage = stages.find(item => next && dayIndex < item.end) ?? stages.at(-1);
+  const completed = new Set(data.tasks.filter(task => task.note).map(task => task.id));
   return <div className="lesson-column"><div className="page-head"><h1>今天学 AI Agent</h1></div>
     <section className="panel lesson-panel"><h2>{next ? 'Day ' + (dayIndex + 1) + ' · ' + next[1] : '回顾你的 Agent 实验'}</h2>
       <p>{next ? next[2] : '从一条工具请求讲起，沿着结果、评估和运行记录解释整个过程。'}</p>
       <a className="btn primary" href={next ? '#/tasks/' + next[0] : '#/review'}>{next ? '进入这节课' : '打开复习卡片'} →</a>
-      <ol className="starter-route" aria-label="Agent 学习路线">{agentLessons.slice(0, stage.end).map(([id,title], index) =>
-        <li key={id}><a href={'#/tasks/' + id}><span>Day {index + 1} · {title}</span><small>{data.tasks.find(t => t.id === id)?.note ? '已记录' : id === next?.[0] ? '建议现在学' : '待学习'}</small></a></li>)}</ol>
-      <a className="subtle-link" href={stage.guide}>查看{stage.label}练习与验收标准 →</a>
+      <div className="agent-stages">{stages.map((group, index) => {
+        const start = stages[index - 1]?.end ?? 0;
+        const lessons = agentLessons.slice(start, group.end);
+        const count = lessons.filter(([id]) => completed.has(id)).length;
+        return <details className="course-stage" key={group.label} open={group === stage}>
+          <summary>{group.label} · 已记录 {count} / {lessons.length}</summary>
+          <ol className="starter-route" aria-label={group.label + '学习路线'}>{lessons.map(([id, title], offset) =>
+            <li key={id}><a href={'#/tasks/' + id} aria-current={id === next?.[0] ? 'step' : undefined}>
+              <span>Day {start + offset + 1} · {title}</span>
+              <small>{completed.has(id) ? '已记录' : id === next?.[0] ? '建议现在学' : '待学习'}</small>
+            </a></li>)}</ol>
+          <a className="subtle-link" href={group.guide}>查看{group.label}练习与验收标准 →</a>
+        </details>;
+      })}</div>
     </section>
     {unfinished.map(task => <a key={task.id} href={'#/tasks/' + task.id + '?at=note'}>接着写「{task.title}」的记录</a>)}
     <a className="subtle-link" href="#/review">复习卡片（今天到期 {data.due.length} 张） →</a>

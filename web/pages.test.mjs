@@ -81,8 +81,9 @@ test('each day of the Agent guide opens the same task recommended on the homepag
   const guide = await readFile(new URL('../docs/agent-first-week.md', import.meta.url), 'utf8');
   const followUp = await readFile(new URL('../docs/agent-app-roadmap.md', import.meta.url), 'utf8');
   const adapter = await readFile(new URL('../docs/agent-http-lab.md', import.meta.url), 'utf8');
-  const days = [...(guide + followUp + adapter).matchAll(/\[Day (\d+) · [^\]]+\]\(https:\/\/wohaidingdezhu\.github\.io\/study-go\/#\/tasks\/([a-z-]+)\)/g)];
-  assert.equal(days.length, 14);
+  const diagnosis = await readFile(new URL('../docs/agent-diagnosis.md', import.meta.url), 'utf8');
+  const days = [...(guide + followUp + adapter + diagnosis).matchAll(/\[Day (\d+) · [^\]]+\]\(https:\/\/wohaidingdezhu\.github\.io\/study-go\/#\/tasks\/([a-z-]+)\)/g)];
+  assert.equal(days.length, 15);
   assert.deepEqual(days.map(match => match[2]), agentLessons.map(([id]) => id));
   const tasks = deck.map(task => ({ ...task, note: null }));
   for (const [index, match] of days.entries()) {

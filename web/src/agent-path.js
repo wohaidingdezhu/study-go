@@ -14,6 +14,7 @@ export const agentLessons = [
   ['agent-http-results', '让模型看到工具结果', '临时去掉结果回填，观察重复请求，再补回这行 Go 代码。'],
   ['agent-http-failures', '定位两类接口失败', '分别运行 busy 和 conflict，用响应码和事件判断错误发生在哪一层。'],
   ['agent-http-check', '给商店助手写验收测试', '给无匹配场景新增断言，故意写错一次，再按实际约定修复。'],
+  ['agent-diagnosis', '独立排查五份助手运行记录', '先数工具真正完成了几次，再判断问题出在哪里。答完可以只重练错题。'],
 ];
 
 export function nextAgentLesson(tasks) {
