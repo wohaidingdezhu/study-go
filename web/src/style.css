@@ -203,6 +203,8 @@ main { min-width: 0; }
 .product-reply pre { background: transparent; padding: 0; margin-top: 8px; font-size: 14px; }
 .course-start { max-width: 720px; margin-bottom: 18px; border-top: 3px solid #417351; }
 .agent-stages { margin-top: 20px; }
+.lesson-video { padding: 12px 16px; border-radius: 10px; background: var(--accent); font-size: 14px; min-width: 0; }
+.lesson-video summary { line-height: 1.6; }
 .agent-stages details { padding: 14px 0; border-top: 1px solid var(--line); }
 .agent-stages .starter-route { margin-top: 10px; }
 .starter-route a[aria-current="step"] { background: var(--accent); padding-inline: 8px; }

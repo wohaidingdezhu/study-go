@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import test from 'node:test';
 import { build } from 'esbuild';
-import { agentLessons, nextAgentLesson } from './src/agent-path.js';
+import { agentLessons, dailyVideo, nextAgentLesson, videoGuidePath } from './src/agent-path.js';
 import { newShop, submitOrder } from './src/order-retry.js';
 import { changeDraft, draftStorageKey, loadDrafts } from './src/note-drafts.js';
 
@@ -92,6 +92,20 @@ test('each day of the Agent guide opens the same task recommended on the homepag
     tasks.find(task => task.id === match[2]).note = '完成当天练习';
   }
   assert.equal(nextAgentLesson(tasks), undefined);
+});
+
+test('each Agent video excerpt matches one day and links back to the correct exercise', async () => {
+  const guide = await readFile(new URL('../' + videoGuidePath, import.meta.url), 'utf8');
+  const links = [...guide.matchAll(/\(https:\/\/wohaidingdezhu\.github\.io\/study-go\/#\/tasks\/([a-z-]+)\)/g)];
+  assert.deepEqual(links.map(match => match[1]), agentLessons.map(([id]) => id));
+  for (const [index, [id]] of agentLessons.entries()) {
+    const text = dailyVideo(guide, index + 1, id);
+    assert.match(text, /\]\(https:\/\//, id);
+    assert.match(text, /带着问题看/, id);
+    assert.match(text, /合上视频试一试/, id);
+    assert.doesNotMatch(text, /#\/tasks\/|^## /m);
+    assert.equal(dailyVideo(guide, index + 1, 'another-task'), '');
+  }
 });
 
 test('existing week-one notes and early optional work carry forward', () => {

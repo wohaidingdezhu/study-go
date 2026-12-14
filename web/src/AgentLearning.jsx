@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import ConceptQuestion from './ConceptQuestion.jsx';
 
-import { agentLessons } from './agent-path.js';
+import { agentLessons, videoGuidePath } from './agent-path.js';
 import { sections } from './glossary.js';
 
 // 每日课和名词词典显示同一份定义与判断题，方便从任务回到概念复习。
@@ -37,6 +37,7 @@ export function AgentPath({ data, drafts, guideURL, next }) {
     <section className="panel lesson-panel"><h2>{next ? 'Day ' + (dayIndex + 1) + ' · ' + next[1] : '回顾你的 Agent 实验'}</h2>
       <p>{next ? next[2] : '从一条工具请求讲起，沿着结果、评估和运行记录解释整个过程。'}</p>
       <a className="btn primary" href={next ? '#/tasks/' + next[0] : '#/review'}>{next ? '进入这节课' : '打开复习卡片'} →</a>
+      <p><a className="subtle-link" href={guideURL(videoGuidePath)}>选看视频 · 15 天配套清单 →</a></p>
       <div className="agent-stages">{stages.map((group, index) => {
         const start = stages[index - 1]?.end ?? 0;
         const lessons = agentLessons.slice(start, group.end);

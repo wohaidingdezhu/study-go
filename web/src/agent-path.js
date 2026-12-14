@@ -20,3 +20,13 @@ export const agentLessons = [
 export function nextAgentLesson(tasks) {
   return agentLessons.find(([id]) => tasks.some(task => task.id === id && !task.note));
 }
+
+export const videoGuidePath = 'docs/agent-video-guide.md';
+
+// 每节以二级标题开头，以回到练习的链接结尾。用任务编号核对，避免调课后显示别天的视频。
+export function dailyVideo(markdown, day, taskId) {
+  const section = markdown.split(/^## /m).find(part => part.startsWith(`Day ${day} · `));
+  if (!section?.trimEnd().endsWith(`/#/tasks/${taskId})`)) return '';
+  // 课内已在做这道题，只展示视频和问题，省去重复标题与跳回自身的链接。
+  return section.slice(section.indexOf('\n'), section.lastIndexOf('\n[')).trim();
+}

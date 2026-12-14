@@ -17,7 +17,7 @@ import AgentModelBaseline from './AgentModelBaseline.jsx';
 import AgentRetrievalLesson, { ContextBudgetExercise } from './AgentRetrievalLesson.jsx';
 import AgentStockLesson from './AgentStockLesson.jsx';
 import AgentEvidenceLesson from './AgentEvidenceLesson.jsx';
-import { nextAgentLesson } from './agent-path.js';
+import { agentLessons, dailyVideo, nextAgentLesson, videoGuidePath } from './agent-path.js';
 import { AgentConceptLesson, AgentFirstLesson, AgentPath, dailyConcepts } from './AgentLearning.jsx';
 import HttpOrderLesson from './HttpOrderLesson.jsx';
 import CartCheck from './CartCheck.jsx';
@@ -268,6 +268,7 @@ function Task({ task, refresh, nextAgent, draft, setDraft, canRestore, resumeNot
   // 未编辑时跟随最新记录。开始输入后，把草稿和当时的版本一起保留。
   const taskGuideURL = (path, anchor) => guideURL(path, anchor, task.id);
   const dailyConcept = dailyConcepts.find(section => section.drill.task === task.id);
+  const agentDay = agentLessons.findIndex(([id]) => id === task.id) + 1;
   const note = draft?.text ?? task.note ?? '';
   const stale = draft != null && draft.revision !== task.revision;
   const [busy, setBusy] = useState(false);
@@ -298,7 +299,9 @@ function Task({ task, refresh, nextAgent, draft, setDraft, canRestore, resumeNot
         return <li key={entry}><a href={taskGuideURL(path)}>{label || path} <span aria-hidden="true">↗</span></a></li>;
       })}</ul>;
   return <><a className="back" href="#/tasks">← 全部课程</a><div className="page-head"><div><h1>{task.title}</h1></div>{task.note && <span className="tag">已记录</span>}</div>
-    <div className="lesson-column task-steps">{task.id === 'product-table' && <ProductTable />}
+    <div className="lesson-column task-steps">
+      {agentDay > 0 && <LessonVideo key={task.id} day={agentDay} task={task} />}
+      {task.id === 'product-table' && <ProductTable />}
       {task.id === 'order-journey' && <OrderJourney />}
       {task.id === 'database' && <LastItemLab guideURL={taskGuideURL} />}
       {task.id === 'cache' && <CacheReadLab guideURL={taskGuideURL} />}
@@ -715,6 +718,11 @@ function renderGuide(document, sourceTask) {
     // 逐日讲义也在 GitHub 阅读。工作台内打开同一课程时，继续使用当前环境的学习记录。
     const lesson = href?.match(/^https:\/\/wohaidingdezhu\.github\.io\/study-go\/(#\/tasks\/[a-z0-9-]+)$/);
     if (lesson) token.attrSet('href', lesson[1]);
+    else if (document.path === videoGuidePath && href?.startsWith('https://')) {
+      // 看视频时保留当前答题现场，回到原标签页就能接着练。
+      token.attrSet('target', '_blank');
+      token.attrSet('rel', 'noopener noreferrer');
+    }
     else if (href && !/^[a-z][a-z0-9+.-]*:|^\/\//i.test(href)) {
       const url = new URL(href, `http://local/${document.path}`);
       token.attrSet('href', guideURL(decodeURIComponent(url.pathname.slice(1)), decodeURIComponent(url.hash.slice(1)), sourceTask?.id));
@@ -729,7 +737,7 @@ function renderGuide(document, sourceTask) {
   return md.render(document.text);
 }
 
-function Guide({ path, at, sourceTask }) {
+function useGuide(path) {
   const [content, setContent] = useState(null);
   const [error, setError] = useState('');
   useEffect(() => {
@@ -738,6 +746,30 @@ function Guide({ path, at, sourceTask }) {
       .then(setContent).catch((err) => { if (err.name !== 'AbortError') setError(err.message); });
     return () => controller.abort();
   }, [path]);
+  return { content, error };
+}
+
+function LessonVideo({ day, task }) {
+  // 只有展开时才加载选看材料。关闭后可以继续做题，外部网站不会自动加载。
+  const [open, setOpen] = useState(false);
+  return <details className="course-stage lesson-video" onToggle={event => setOpen(event.currentTarget.open)}>
+    <summary>Day {day} 配套视频与自测 · 选看</summary>
+    {open && <VideoExcerpt day={day} task={task} />}
+  </details>;
+}
+
+function VideoExcerpt({ day, task }) {
+  const { content, error } = useGuide(videoGuidePath);
+  const text = content && dailyVideo(content.text, day, task.id);
+  return <div className="prose">
+    {text ? <div dangerouslySetInnerHTML={{ __html: renderGuide({ ...content, text }, task) }} /> :
+      <p role="status">{error || (content ? '本课视频暂未匹配，请查看完整清单。' : '正在读取本课视频…')}</p>}
+    <a className="subtle-link" href={guideURL(videoGuidePath, '', task.id)}>查看完整视频清单 →</a>
+  </div>;
+}
+
+function Guide({ path, at, sourceTask }) {
+  const { content, error } = useGuide(path);
   useEffect(() => { if (content?.type === '.md' && at) document.getElementById(at)?.scrollIntoView(); }, [content, at]);
   return <>{sourceTask ? <a className="back" href={`#/tasks/${sourceTask.id}`}>← 返回练习：{sourceTask.title}</a> : path === roadmapPath ? <a className="back" href="#/tasks/read-product">从第一课开始：查询商品 →</a> : path.startsWith('docs/concepts-') ? <a className="back" href="#/concepts">← 回到概念课</a> : <a className="back" href="#/tasks">← 全部课程</a>}<Notice message={error} />
     {content ? <article className="panel prose">{content.type === '.md' ? <div dangerouslySetInnerHTML={{ __html: renderGuide(content, sourceTask) }} /> : <SourceGuide content={content} at={at} />}</article> : !error && <p role="status">正在读取学习材料…</p>}
