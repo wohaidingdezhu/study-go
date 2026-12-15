@@ -82,8 +82,9 @@ test('each day of the Agent guide opens the same task recommended on the homepag
   const followUp = await readFile(new URL('../docs/agent-app-roadmap.md', import.meta.url), 'utf8');
   const adapter = await readFile(new URL('../docs/agent-http-lab.md', import.meta.url), 'utf8');
   const diagnosis = await readFile(new URL('../docs/agent-diagnosis.md', import.meta.url), 'utf8');
-  const days = [...(guide + followUp + adapter + diagnosis).matchAll(/\[Day (\d+) · [^\]]+\]\(https:\/\/wohaidingdezhu\.github\.io\/study-go\/#\/tasks\/([a-z-]+)\)/g)];
-  assert.equal(days.length, 15);
+  const pairing = await readFile(new URL('../docs/agent-call-id.md', import.meta.url), 'utf8');
+  const days = [...(guide + followUp + adapter + diagnosis + pairing).matchAll(/\[Day (\d+) · [^\]]+\]\(https:\/\/wohaidingdezhu\.github\.io\/study-go\/#\/tasks\/([a-z-]+)\)/g)];
+  assert.equal(days.length, 16);
   assert.deepEqual(days.map(match => match[2]), agentLessons.map(([id]) => id));
   const tasks = deck.map(task => ({ ...task, note: null }));
   for (const [index, match] of days.entries()) {
@@ -168,10 +169,12 @@ test('beginner Agent practice schedules the observed examples and keeps an exist
     ['agent-context-no-match', 'agent-context-retrieval']);
   await savePractice('agent-context-lab');
   await savePractice('agent-tool-policy');
+  await savePractice('agent-call-id');
   assert.deepEqual(storage.read().reviews['agent-context-budget'], savedSchedule);
   for (const [card, taskId] of [
     ['agent-context-memory', 'agent-context-lab'], ['agent-eval-permission', 'agent-tool-policy'],
     ['agent-loop-tool-calls', 'agent-tool-policy'], ['agent-eval-injection', 'agent-tool-policy'],
+    ['agent-call-id-order', 'agent-call-id'], ['agent-call-id-missing', 'agent-call-id'],
   ]) {
     assert.equal(storage.read().reviews[card].streak, 0);
     assert.equal((await pagesRequest('/api/review/' + card)).taskId, taskId);

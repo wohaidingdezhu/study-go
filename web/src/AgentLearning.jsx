@@ -30,6 +30,7 @@ export function AgentPath({ data, drafts, guideURL, next }) {
     { end: 10, label: '第 8～10 天', guide: guideURL('docs/agent-app-roadmap.md', '首周之后的三次练习') },
     { end: 14, label: '第 11～14 天', guide: guideURL('docs/agent-http-lab.md') },
     { end: 15, label: '第 15 天', guide: guideURL('docs/agent-diagnosis.md') },
+    { end: 16, label: '第 16 天', guide: guideURL('docs/agent-call-id.md') },
   ];
   const stage = stages.find(item => next && dayIndex < item.end) ?? stages.at(-1);
   const completed = new Set(data.tasks.filter(task => task.note).map(task => task.id));
@@ -37,7 +38,7 @@ export function AgentPath({ data, drafts, guideURL, next }) {
     <section className="panel lesson-panel"><h2>{next ? 'Day ' + (dayIndex + 1) + ' · ' + next[1] : '回顾你的 Agent 实验'}</h2>
       <p>{next ? next[2] : '从一条工具请求讲起，沿着结果、评估和运行记录解释整个过程。'}</p>
       <a className="btn primary" href={next ? '#/tasks/' + next[0] : '#/review'}>{next ? '进入这节课' : '打开复习卡片'} →</a>
-      <p><a className="subtle-link" href={guideURL(videoGuidePath)}>选看视频 · 15 天配套清单 →</a></p>
+      <p><a className="subtle-link" href={guideURL(videoGuidePath)}>选看视频 · {agentLessons.length} 天配套清单 →</a></p>
       <div className="agent-stages">{stages.map((group, index) => {
         const start = stages[index - 1]?.end ?? 0;
         const lessons = agentLessons.slice(start, group.end);

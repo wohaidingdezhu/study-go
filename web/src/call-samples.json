@@ -1,0 +1,79 @@
+{
+  "calls": [
+    {
+      "call_id": "A",
+      "query": "Redis 不可用怎么办？"
+    },
+    {
+      "call_id": "B",
+      "query": "如何烤面包？"
+    }
+  ],
+  "cases": {
+    "duplicate": {
+      "arrivals": [
+        {
+          "call_id": "B",
+          "evidence": []
+        },
+        {
+          "call_id": "B",
+          "evidence": []
+        }
+      ],
+      "error": "重复结果 B"
+    },
+    "missing": {
+      "arrivals": [
+        {
+          "call_id": "A",
+          "evidence": [
+            "cache-fallback"
+          ]
+        }
+      ],
+      "error": "缺少结果 B"
+    },
+    "reverse": {
+      "arrivals": [
+        {
+          "call_id": "B",
+          "evidence": []
+        },
+        {
+          "call_id": "A",
+          "evidence": [
+            "cache-fallback"
+          ]
+        }
+      ],
+      "ordered": [
+        {
+          "call_id": "A",
+          "evidence": [
+            "cache-fallback"
+          ]
+        },
+        {
+          "call_id": "B",
+          "evidence": []
+        }
+      ]
+    },
+    "unknown": {
+      "arrivals": [
+        {
+          "call_id": "A",
+          "evidence": [
+            "cache-fallback"
+          ]
+        },
+        {
+          "call_id": "C",
+          "evidence": []
+        }
+      ],
+      "error": "未知编号 C"
+    }
+  }
+}

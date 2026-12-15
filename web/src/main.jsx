@@ -11,6 +11,7 @@ import CacheReadLab from './CacheReadLab.jsx';
 import RepairReview from './RepairReview.jsx';
 import { changeDraft, draftStorageKey, loadDrafts } from './note-drafts.js';
 import SourceGuide from './SourceGuide.jsx';
+import AgentCallLesson from './AgentCallLesson.jsx';
 import AgentDiagnosis from './AgentDiagnosis.jsx';
 import AgentAdapterLesson, { adapterLessons } from './AgentAdapterLesson.jsx';
 import AgentModelBaseline from './AgentModelBaseline.jsx';
@@ -41,7 +42,7 @@ const stages = [
   { title: '跨服务与交付', description: '缓存、消息、取消、可观测和综合实战', ids: ['cache', 'messaging', 'async-cancellation', 'reliability', 'project'] },
   { title: 'Agent 应用与上下文', description: '从工具调用开始，接着练检索与评估', ids: ['agent-loop', 'agent-context', 'agent-evaluation', 'agent-stock-tool', 'agent-runbook-edit'] },
   { title: 'Agent 首周后的练习', description: '练习工具权限、输入预算和模型接入准备', ids: ['agent-tool-policy', 'agent-context-lab', 'agent-model-baseline'] },
-  { title: '用 Go 接通模型接口', description: '通过本机模拟服务练习两轮请求、结果回填与验收', ids: [...Object.keys(adapterLessons), 'agent-diagnosis'] },
+  { title: '用 Go 接通模型接口', description: '通过本机模拟服务练习两轮请求、结果回填与验收', ids: [...Object.keys(adapterLessons), 'agent-diagnosis', 'agent-call-id'] },
   { title: 'Agent Infra', description: '任务恢复、评估、发布与回滚', ids: ['agent-runtime', 'agent-release'] },
 ];
 
@@ -312,7 +313,8 @@ function Task({ task, refresh, nextAgent, draft, setDraft, canRestore, resumeNot
       {task.id === 'http' && <HttpOrderLesson guideURL={taskGuideURL} />}
       {task.id === 'cart-check' && <CartCheck />}
       {task.id === 'stock' && <StockLookup guideURL={taskGuideURL} />}
-      {task.id === 'agent-diagnosis' ? <AgentDiagnosis guide={taskGuideURL('docs/agent-diagnosis.md')} onWriteNote={() => noteField.current?.focus()} /> :
+      {task.id === 'agent-call-id' ? <AgentCallLesson guideLinks={guideLinks} onWriteNote={() => noteField.current?.focus()} /> :
+      task.id === 'agent-diagnosis' ? <AgentDiagnosis guide={taskGuideURL('docs/agent-diagnosis.md')} onWriteNote={() => noteField.current?.focus()} /> :
       adapterLessons[task.id] ? <AgentAdapterLesson lesson={adapterLessons[task.id]} guide={taskGuideURL('docs/agent-http-lab.md', guideHeading(adapterLessons[task.id].heading))} /> :
       task.id === 'agent-model-baseline' ? <AgentModelBaseline guideURL={taskGuideURL} /> :
       dailyConcept ? <AgentConceptLesson section={dailyConcept} guideURL={taskGuideURL} guideLinks={guideLinks} /> :
@@ -333,6 +335,7 @@ function Task({ task, refresh, nextAgent, draft, setDraft, canRestore, resumeNot
         onChange={(event) => { const text = event.target.value; setDraft(text === (task.note ?? '') ? null : { text, revision: draft?.revision ?? task.revision }); setStatus(''); }}
         maxLength={2000} required placeholder={task.id === 'product-table' ? '卖出一本前有 __ 本，卖出后有 __ 本。查 2 号时我看到 __，查 999 号时我看到 __。'
           : task.id === 'order-journey' ? '保存订单后库存是 __ 本。这时通知有 __ 条，通知程序处理后有 __ 条。'
+          : task.id === 'agent-call-id' ? '先回来的是 __，它属于 __。如果直接按顺序交回，会 __。我从 __ 区分零条资料和没有结果。'
           : task.id === 'agent-diagnosis' ? '我起初认为 __。看到 __ 发生了 __ 次后，我判断 __。下一步我会检查 __。'
           : task.id === 'agent-http-request' ? '第一次请求模型后 __，执行器做了 __。第二次多了 __，最终引用 __。'
           : task.id === 'agent-http-results' ? '查到零条时有 __ 条查询记录。漏传后请求了 __ 轮，结束原因是 __。补回后 __。'

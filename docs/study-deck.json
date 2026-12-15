@@ -735,6 +735,27 @@
     ]
   },
   {
+    "id": "agent-call-id",
+    "title": "把两次工具查询的结果配对",
+    "guide": "docs/agent-call-id.md · 调用编号与动手改错 | labs/stack/cmd/agent-call-lab/main.go · Go 配对代码 | labs/stack/cmd/agent-call-lab/main_test.go · 配对测试",
+    "practice": "根据调用编号判断四批结果能否回填，再运行 Go 实验，核对到达顺序和回填顺序。",
+    "evidence": "选一批结果，写下哪个问题先收到回复、怎么配对，以及怎样区分零条资料和没有收到回复。",
+    "cards": [
+      {
+        "id": "agent-call-id-order",
+        "question": "两次调用同一个查手册工具，B 比 A 先完成。能按到达顺序把第一份结果交给 A 吗？",
+        "answer": "不能。工具名相同，完成顺序可能变化。按调用编号把结果交给对应的问题，再按本实验的请求顺序回填。",
+        "repair": "重新跑 reverse，把两份结果里的调用编号和证据编号分别圈出来。"
+      },
+      {
+        "id": "agent-call-id-missing",
+        "question": "B 返回空列表、只收到 A、收到两份 B。这三种情况下分别能确认什么？",
+        "answer": "B 返回空列表说明它查完但没有匹配资料。只有 A 表示还不知道 B 的结果。收到两份 B 表示编号重复，依然缺 A，不能只核对总数。",
+        "repair": "对比 reverse、missing、duplicate，分别写下每个编号出现了几次。"
+      }
+    ]
+  },
+  {
     "id": "agent-model-baseline",
     "title": "为接入模型留下对照样例",
     "guide": "docs/agent-app-roadmap.md · 真实模型接入的验收单 | labs/stack/agentruntime/engine.go · 固定规则执行器",

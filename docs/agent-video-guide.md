@@ -1,4 +1,4 @@
-# AI Agent 开发视频与 15 天练习
+# AI Agent 开发视频与 16 天练习
 
 第一天留 25 分钟。先看一段中文讲解，再关掉视频，自己走一遍商店助手查手册的过程。每天只选一段，能回答当天的问题就可以直接做练习。**重复出现的课程只需回看相关片段。**
 
@@ -157,6 +157,16 @@
 **合上视频试一试**　逐份记录写下“工具完成次数、判断依据、下一步”。只重练错题。第二天再找一份记录，尝试用一分钟讲给别人听。
 
 [动手练习 · 独立诊断五个场景](https://wohaidingdezhu.github.io/study-go/#/tasks/agent-diagnosis)
+
+## Day 16 · 同一个工具返回两份结果
+
+[微软 Tool Use](https://learn.microsoft.com/en-us/shows/ai-agents-for-beginners/what-is-the-agent-tool-use-design-pattern) · 英文 · 从 02:22 的代码演示找工具调用的位置。下面的双查询是项目加练。
+
+**带着问题看**　如果同一个工具在一轮里查两次，只有工具名能看出哪份结果属于哪个问题吗？想想取餐时为什么还需要取餐号。
+
+**合上视频试一试**　分别给两个问题标上 A 和 B。先让 B 返回空列表，再把 B 整份拿掉。写下两次能确定的事情有什么区别。
+
+[动手练习 · 用调用编号核对四批结果](https://wohaidingdezhu.github.io/study-go/#/tasks/agent-call-id)
 
 ## 下一步选一条方向
 

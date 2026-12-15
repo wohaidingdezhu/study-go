@@ -15,6 +15,7 @@ export const agentLessons = [
   ['agent-http-failures', '定位两类接口失败', '分别运行 busy 和 conflict，用响应码和事件判断错误发生在哪一层。'],
   ['agent-http-check', '给商店助手写验收测试', '给无匹配场景新增断言，故意写错一次，再按实际约定修复。'],
   ['agent-diagnosis', '独立排查五份助手运行记录', '先数工具真正完成了几次，再判断问题出在哪里。答完可以只重练错题。'],
+  ['agent-call-id', '把两次工具查询的结果配对', '同一个工具返回两份结果，试着按调用编号配对，再找出缺失、陌生和重复的编号。'],
 ];
 
 export function nextAgentLesson(tasks) {
