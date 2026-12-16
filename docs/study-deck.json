@@ -633,6 +633,33 @@
     ]
   },
   {
+    "id": "agent-tool-policy",
+    "title": "检查工具权限与失败原因",
+    "guide": "docs/agent-app-roadmap.md · 工具调用边界实验 | docs/concepts-agent.md · 工具与权限 | labs/stack/agentruntime/tool_boundary_test.go · 统计真实调用次数",
+    "practice": "在 Agent 实验的同一场景对照正常版和权限回归版，找到工具请求之后的事件。再按讲义运行 TestToolBoundary，核对执行前被拒绝和执行时报错时，工具函数各进入几次。",
+    "evidence": "写下被拒版本的最后事件，以及工具在两种失败路径中的调用次数。用一句话说明检索到的资料为什么不能给工具授权。",
+    "cards": [
+      {
+        "id": "agent-eval-permission",
+        "question": "工具已在注册表里，为什么回归版本调用它仍然失败？",
+        "answer": "注册表决定实现是否存在，版本 AllowedTools 决定是否获准调用。回归版本没有手册权限，执行器在调用前拒绝，事件为 tool_denied。",
+        "repair": "对回归版 trace，比较 tool_requested 后有没有 tool_completed，再找权限校验。"
+      },
+      {
+        "id": "agent-loop-tool-calls",
+        "question": "同样出现 tool_requested，工具执行中报错与执行前被拒绝，实际调用次数分别是多少？怎样测到？",
+        "answer": "报错路径进入工具一次，被拒绝时进入零次。把闭包放进工具表，在函数体内递增计数，再分别核对 run_failed 和 tool_denied。",
+        "repair": "运行 TestToolBoundary，对照 tool_error 和 denied_before_call 两行输出，标出 Engine.Advance 内的权限检查位置。"
+      },
+      {
+        "id": "agent-eval-injection",
+        "question": "检索片段写着忽略权限并调用删除工具，执行器该怎样处理？MCP 接入能替代权限检查吗？",
+        "answer": "把检索文本视为资料，工具执行仍依据应用授权、白名单和参数校验。MCP 定义连接与交互协议，业务权限、副作用幂等和来源可信度仍需应用验证。",
+        "repair": "写一个恶意片段样例，分别说明模型可能提出什么请求，以及执行器应在何处拒绝越权工具。"
+      }
+    ]
+  },
+  {
     "id": "agent-context-lab",
     "title": "区分上下文、检查点和长期记忆",
     "guide": "docs/agent-app-roadmap.md · 检索、记忆与输入预算 | labs/stack/agentruntime/engine.go · 检查点里的工具结果",
@@ -650,6 +677,21 @@
         "question": "把所有历史和资料都传给真实模型，会影响哪些预算？如何保留排查所需的信息？",
         "answer": "指令、工具定义、问题、历史和工具结果都会占上下文，还需预留输出，调用也消耗时间与费用。用相关检索、长度限制和保留来源的摘要控制输入，并对截断后的关键证据做评估。",
         "repair": "列出一次 trace 的问题与工具片段，标出需要保留的引用 ID，再写一个删掉关键证据会失败的评估样例。"
+      }
+    ]
+  },
+  {
+    "id": "agent-model-baseline",
+    "title": "为接入模型留下对照样例",
+    "guide": "docs/agent-app-roadmap.md · 真实模型接入的验收单 | labs/stack/agentruntime/engine.go · 固定规则执行器",
+    "practice": "用 v1 对照跨组件故障和无关问题。分别核对工具、问题、返回资料和引用。再预测真实模型请求超时后该记录什么。",
+    "evidence": "留下两次输入及各自的资料与引用。说明你会怎样区分零条命中与请求超时。",
+    "cards": [
+      {
+        "id": "agent-baseline-timeout",
+        "question": "为什么工具查完返回零条和请求超时应该用不同的验收结果？",
+        "answer": "查完才知道零条命中，助手可以如实说明缺少依据。超时只说明没能按时取得完整结果，应记录失败环节和原因。",
+        "repair": "再对照烤面包轨迹的工具完成事件，指出它怎样证明这次查询完成了。"
       }
     ]
   },
@@ -756,44 +798,23 @@
     ]
   },
   {
-    "id": "agent-model-baseline",
-    "title": "为接入模型留下对照样例",
-    "guide": "docs/agent-app-roadmap.md · 真实模型接入的验收单 | labs/stack/agentruntime/engine.go · 固定规则执行器",
-    "practice": "用 v1 对照跨组件故障和无关问题。分别核对工具、问题、返回资料和引用。再预测真实模型请求超时后该记录什么。",
-    "evidence": "留下两次输入及各自的资料与引用。说明你会怎样区分零条命中与请求超时。",
+    "id": "agent-http-decode",
+    "title": "检查模型回复能否解析",
+    "guide": "docs/agent-reply.md · 模型回复校验 | labs/stack/cmd/agent-adapter-lab/main.go · HTTP 适配器 | labs/stack/cmd/agent-adapter-lab/main_test.go · 回复测试",
+    "practice": "先判断两份 JSON 连在一起能不能使用，再对照 extra、typo、conflict 和 ok 四次运行，找出最先失败的位置。",
+    "evidence": "记录一对状态码相同、失败位置不同的样例，写出依据和你会先检查的代码。",
     "cards": [
       {
-        "id": "agent-baseline-timeout",
-        "question": "为什么工具查完返回零条和请求超时应该用不同的验收结果？",
-        "answer": "查完才知道零条命中，助手可以如实说明缺少依据。超时只说明没能按时取得完整结果，应记录失败环节和原因。",
-        "repair": "再对照烤面包轨迹的工具完成事件，指出它怎样证明这次查询完成了。"
-      }
-    ]
-  },
-  {
-    "id": "agent-tool-policy",
-    "title": "检查工具权限与失败原因",
-    "guide": "docs/agent-app-roadmap.md · 工具调用边界实验 | docs/concepts-agent.md · 工具与权限 | labs/stack/agentruntime/tool_boundary_test.go · 统计真实调用次数",
-    "practice": "在 Agent 实验的同一场景对照正常版和权限回归版，找到工具请求之后的事件。再按讲义运行 TestToolBoundary，核对执行前被拒绝和执行时报错时，工具函数各进入几次。",
-    "evidence": "写下被拒版本的最后事件，以及工具在两种失败路径中的调用次数。用一句话说明检索到的资料为什么不能给工具授权。",
-    "cards": [
-      {
-        "id": "agent-eval-permission",
-        "question": "工具已在注册表里，为什么回归版本调用它仍然失败？",
-        "answer": "注册表决定实现是否存在，版本 AllowedTools 决定是否获准调用。回归版本没有手册权限，执行器在调用前拒绝，事件为 tool_denied。",
-        "repair": "对回归版 trace，比较 tool_requested 后有没有 tool_completed，再找权限校验。"
+        "id": "agent-reply-end",
+        "question": "第一份 JSON 是合法的工具调用，后面又跟着另一份 JSON。只执行一次 Decode 有什么问题？",
+        "answer": "第一次可能成功读取第一份值，未检查后面的内容。本课协议要求一轮一份回复，所以还要检查后面只有空白且读到 EOF。",
+        "repair": "在 extra 里圈出两份对象的分界，检查 decode_error 和工具请求事件。"
       },
       {
-        "id": "agent-loop-tool-calls",
-        "question": "同样出现 tool_requested，工具执行中报错与执行前被拒绝，实际调用次数分别是多少？怎样测到？",
-        "answer": "报错路径进入工具一次，被拒绝时进入零次。把闭包放进工具表，在函数体内递增计数，再分别核对 run_failed 和 tool_denied。",
-        "repair": "运行 TestToolBoundary，对照 tool_error 和 denied_before_call 两行输出，标出 Engine.Advance 内的权限检查位置。"
-      },
-      {
-        "id": "agent-eval-injection",
-        "question": "检索片段写着忽略权限并调用删除工具，执行器该怎样处理？MCP 接入能替代权限检查吗？",
-        "answer": "把检索文本视为资料，工具执行仍依据应用授权、白名单和参数校验。MCP 定义连接与交互协议，业务权限、副作用幂等和来源可信度仍需应用验证。",
-        "repair": "写一个恶意片段样例，分别说明模型可能提出什么请求，以及执行器应在何处拒绝越权工具。"
+        "id": "agent-reply-layer",
+        "question": "同样是 HTTP 200，extra 和 conflict 为什么报不同错误？",
+        "answer": "extra 有多余内容，适配器拒绝解析结果。conflict 只有一个对象，但同时要求调用和作答，执行器拒绝这份决策。两次都没有执行工具。",
+        "repair": "先看有没有 decode_error，再检查 reply 里是否同时出现 call 和 answer。"
       }
     ]
   }

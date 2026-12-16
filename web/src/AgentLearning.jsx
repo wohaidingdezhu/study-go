@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import ConceptQuestion from './ConceptQuestion.jsx';
 
-import { agentLessons, videoGuidePath } from './agent-path.js';
+import { agentDay, agentLessons, agentStages, videoGuidePath } from './agent-path.js';
 import { sections } from './glossary.js';
 
 // 每日课和名词词典显示同一份定义与判断题，方便从任务回到概念复习。
@@ -24,33 +24,24 @@ export function AgentConceptLesson({ section, guideURL, guideLinks }) {
 
 export function AgentPath({ data, drafts, guideURL, next }) {
   const unfinished = data.tasks.filter(task => drafts[task.id]);
-  const dayIndex = agentLessons.indexOf(next);
-  const stages = [
-    { end: 7, label: '首周', guide: guideURL('docs/agent-first-week.md') },
-    { end: 10, label: '第 8～10 天', guide: guideURL('docs/agent-app-roadmap.md', '首周之后的三次练习') },
-    { end: 14, label: '第 11～14 天', guide: guideURL('docs/agent-http-lab.md') },
-    { end: 15, label: '第 15 天', guide: guideURL('docs/agent-diagnosis.md') },
-    { end: 16, label: '第 16 天', guide: guideURL('docs/agent-call-id.md') },
-  ];
-  const stage = stages.find(item => next && dayIndex < item.end) ?? stages.at(-1);
+  const stage = agentStages.find(group => group.lessons.includes(next)) ?? agentStages.at(-1);
   const completed = new Set(data.tasks.filter(task => task.note).map(task => task.id));
   return <div className="lesson-column"><div className="page-head"><h1>今天学 AI Agent</h1></div>
-    <section className="panel lesson-panel"><h2>{next ? 'Day ' + (dayIndex + 1) + ' · ' + next[1] : '回顾你的 Agent 实验'}</h2>
+    <section className="panel lesson-panel"><h2>{next ? 'Day ' + agentDay(next[0]) + ' · ' + next[1] : '回顾你的 Agent 实验'}</h2>
       <p>{next ? next[2] : '从一条工具请求讲起，沿着结果、评估和运行记录解释整个过程。'}</p>
       <a className="btn primary" href={next ? '#/tasks/' + next[0] : '#/review'}>{next ? '进入这节课' : '打开复习卡片'} →</a>
       <p><a className="subtle-link" href={guideURL(videoGuidePath)}>选看视频 · {agentLessons.length} 天配套清单 →</a></p>
-      <div className="agent-stages">{stages.map((group, index) => {
-        const start = stages[index - 1]?.end ?? 0;
-        const lessons = agentLessons.slice(start, group.end);
+      <div className="agent-stages">{agentStages.map(group => {
+        const { lessons } = group;
         const count = lessons.filter(([id]) => completed.has(id)).length;
         return <details className="course-stage" key={group.label} open={group === stage}>
           <summary>{group.label} · 已记录 {count} / {lessons.length}</summary>
-          <ol className="starter-route" aria-label={group.label + '学习路线'}>{lessons.map(([id, title], offset) =>
+          <ol className="starter-route" aria-label={group.label + '学习路线'}>{lessons.map(([id, title]) =>
             <li key={id}><a href={'#/tasks/' + id} aria-current={id === next?.[0] ? 'step' : undefined}>
-              <span>Day {start + offset + 1} · {title}</span>
+              <span>Day {agentDay(id)} · {title}</span>
               <small>{completed.has(id) ? '已记录' : id === next?.[0] ? '建议现在学' : '待学习'}</small>
             </a></li>)}</ol>
-          <a className="subtle-link" href={group.guide}>查看{group.label}练习与验收标准 →</a>
+          <a className="subtle-link" href={guideURL(group.guide, group.anchor)}>查看{group.label}练习与验收标准 →</a>
         </details>;
       })}</div>
     </section>

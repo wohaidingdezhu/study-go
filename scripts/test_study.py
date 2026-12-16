@@ -73,6 +73,25 @@ class ReviewSyncTests(unittest.TestCase):
         self.assertEqual(self.db.execute("SELECT evidence FROM practice WHERE task_id='cache'").fetchone(),
                          ("第二次验证结果",))
 
+    def test_agent_today_skips_early_work_and_stops_after_last_lesson(self):
+        tasks, _ = load_deck()
+        lessons = [task for key, task in tasks.items() if key.startswith("agent-")]
+
+        def today():
+            return subprocess.run([sys.executable, str(ROOT / "scripts/study.py"), "--db",
+                                   str(self.path), "today", "--agent"],
+                                  capture_output=True, text=True, check=True).stdout
+
+        self.assertIn("agent-loop ·", today())
+        for task in lessons[:7] + [lessons[8]]:
+            record_practice(self.db, task, "提前学过")
+        self.assertIn("agent-tool-policy ·", today())
+        record_practice(self.db, lessons[7], "补上第八天")
+        self.assertIn("Agent Day 10 /", today())
+        for task in lessons[9:]:
+            record_practice(self.db, task, "已练习")
+        self.assertIn("Agent 课程已记录完毕", today())
+
     def test_cli_today_syncs_existing_progress(self):
         tasks, _ = load_deck()
         task = tasks["cache"]

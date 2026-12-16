@@ -11,15 +11,9 @@ import CacheReadLab from './CacheReadLab.jsx';
 import RepairReview from './RepairReview.jsx';
 import { changeDraft, draftStorageKey, loadDrafts } from './note-drafts.js';
 import SourceGuide from './SourceGuide.jsx';
-import AgentCallLesson from './AgentCallLesson.jsx';
-import AgentDiagnosis from './AgentDiagnosis.jsx';
-import AgentAdapterLesson, { adapterLessons } from './AgentAdapterLesson.jsx';
-import AgentModelBaseline from './AgentModelBaseline.jsx';
-import AgentRetrievalLesson, { ContextBudgetExercise } from './AgentRetrievalLesson.jsx';
-import AgentStockLesson from './AgentStockLesson.jsx';
-import AgentEvidenceLesson from './AgentEvidenceLesson.jsx';
-import { agentLessons, dailyVideo, nextAgentLesson, videoGuidePath } from './agent-path.js';
-import { AgentConceptLesson, AgentFirstLesson, AgentPath, dailyConcepts } from './AgentLearning.jsx';
+import AgentTask, { agentNoteHints } from './AgentTask.jsx';
+import { agentDay, agentStages, dailyVideo, nextAgentLesson, videoGuidePath } from './agent-path.js';
+import { AgentPath } from './AgentLearning.jsx';
 import HttpOrderLesson from './HttpOrderLesson.jsx';
 import CartCheck from './CartCheck.jsx';
 import StockLookup from './StockLookup.jsx';
@@ -40,10 +34,9 @@ const stages = [
   { title: '开始写 Go 和 Java', description: '把刚才查库存的步骤写成函数，再让它接收网页请求。', ids: ['stock', 'cart-check', 'http', 'code-foundations', 'idempotency', 'electron-ipc'] },
   { title: '订单正确性', description: '并发、事务和查询', ids: ['concurrency', 'database', 'pagination', 'spring-mysql'] },
   { title: '跨服务与交付', description: '缓存、消息、取消、可观测和综合实战', ids: ['cache', 'messaging', 'async-cancellation', 'reliability', 'project'] },
-  { title: 'Agent 应用与上下文', description: '从工具调用开始，接着练检索与评估', ids: ['agent-loop', 'agent-context', 'agent-evaluation', 'agent-stock-tool', 'agent-runbook-edit'] },
-  { title: 'Agent 首周后的练习', description: '练习工具权限、输入预算和模型接入准备', ids: ['agent-tool-policy', 'agent-context-lab', 'agent-model-baseline'] },
-  { title: '用 Go 接通模型接口', description: '通过本机模拟服务练习两轮请求、结果回填与验收', ids: [...Object.keys(adapterLessons), 'agent-diagnosis', 'agent-call-id'] },
-  { title: 'Agent Infra', description: '任务恢复、评估、发布与回滚', ids: ['agent-runtime', 'agent-release'] },
+  ...agentStages.map(group => ({
+    title: 'Agent · ' + group.label, description: group.title, ids: group.lessons.map(([id]) => id),
+  })),
 ];
 
 // 总览和周目录共用一份 Markdown，让网页和仓库中的学习路线始终一致。
@@ -256,20 +249,19 @@ function StageProgress({ tasks }) {
 }
 
 function RouteList({ tasks }) {
-  return <><div className="page-head"><div><h1>全部课程</h1><p>第一次学，从查商品开始。后面的课程会用到前面练过的内容。</p></div></div>
+  return <><div className="page-head"><div><h1>全部课程</h1><p>从查商品开始练后端，也可以去<a className="subtle-link" href="#/today">今日学习</a>按天练 Agent。</p></div></div>
     <BeginnerPath tasks={tasks} />
     <div className="lesson-column task-steps">{stages.slice(1).map(stage => <details className="panel course-stage" key={stage.title}><summary>{stage.title}</summary>
       <p className="muted">{stage.description}</p><ul className="task-list">{stage.ids.map((id) => {
         const task = tasks.find((item) => item.id === id);
-        return task && <li key={id}><a href={`#/tasks/${id}`}><span><span className={`task-check ${task.note ? 'is-done' : ''}`} aria-hidden="true">{task.note ? '✓' : '○'}</span>{task.title}</span><span aria-hidden="true">→</span></a></li>;
+        return task && <li key={id}><a href={`#/tasks/${id}`}><span><span className={`task-check ${task.note ? 'is-done' : ''}`} aria-hidden="true">{task.note ? '✓' : '○'}</span>{agentDay(id) > 0 && 'Day ' + agentDay(id) + ' · '}{task.title}</span><span aria-hidden="true">→</span></a></li>;
       })}</ul></details>)}</div></>;
 }
 
 function Task({ task, refresh, nextAgent, draft, setDraft, canRestore, resumeNote }) {
   // 未编辑时跟随最新记录。开始输入后，把草稿和当时的版本一起保留。
   const taskGuideURL = (path, anchor) => guideURL(path, anchor, task.id);
-  const dailyConcept = dailyConcepts.find(section => section.drill.task === task.id);
-  const agentDay = agentLessons.findIndex(([id]) => id === task.id) + 1;
+  const day = agentDay(task.id);
   const note = draft?.text ?? task.note ?? '';
   const stale = draft != null && draft.revision !== task.revision;
   const [busy, setBusy] = useState(false);
@@ -301,54 +293,27 @@ function Task({ task, refresh, nextAgent, draft, setDraft, canRestore, resumeNot
       })}</ul>;
   return <><a className="back" href="#/tasks">← 全部课程</a><div className="page-head"><div><h1>{task.title}</h1></div>{task.note && <span className="tag">已记录</span>}</div>
     <div className="lesson-column task-steps">
-      {agentDay > 0 && <LessonVideo key={task.id} day={agentDay} task={task} />}
+      {day > 0 && <LessonVideo key={task.id} day={day} task={task} />}
       {task.id === 'product-table' && <ProductTable />}
       {task.id === 'order-journey' && <OrderJourney />}
       {task.id === 'database' && <LastItemLab guideURL={taskGuideURL} />}
       {task.id === 'cache' && <CacheReadLab guideURL={taskGuideURL} />}
-      {task.id === 'agent-loop' && <AgentFirstLesson onWriteNote={() => noteField.current?.focus()} />}
-      {task.id === 'agent-context' && <AgentRetrievalLesson />}
-      {task.id === 'agent-context-lab' && <ContextBudgetExercise />}
-      {task.id === 'agent-evaluation' && <AgentEvidenceLesson guideURL={taskGuideURL} />}
       {task.id === 'http' && <HttpOrderLesson guideURL={taskGuideURL} />}
       {task.id === 'cart-check' && <CartCheck />}
       {task.id === 'stock' && <StockLookup guideURL={taskGuideURL} />}
-      {task.id === 'agent-call-id' ? <AgentCallLesson guideLinks={guideLinks} onWriteNote={() => noteField.current?.focus()} /> :
-      task.id === 'agent-diagnosis' ? <AgentDiagnosis guide={taskGuideURL('docs/agent-diagnosis.md')} onWriteNote={() => noteField.current?.focus()} /> :
-      adapterLessons[task.id] ? <AgentAdapterLesson lesson={adapterLessons[task.id]} guide={taskGuideURL('docs/agent-http-lab.md', guideHeading(adapterLessons[task.id].heading))} /> :
-      task.id === 'agent-model-baseline' ? <AgentModelBaseline guideURL={taskGuideURL} /> :
-      dailyConcept ? <AgentConceptLesson section={dailyConcept} guideURL={taskGuideURL} guideLinks={guideLinks} /> :
-      task.id === 'agent-stock-tool' ? <AgentStockLesson guideLinks={guideLinks} /> :
-      task.id === 'agent-loop' ? <details className="panel course-stage"><summary>选学：用 Go 复现工具调用</summary><p>{task.practice}</p>{guideLinks}</details> :
-      ['agent-context', 'agent-evaluation'].includes(task.id) ? <details className="panel course-stage"><summary>选学：{task.id === 'agent-context' ? '进一步看上下文和记忆' : '进一步看工具权限'}</summary>
-        <p>{task.practice}</p>{guideLinks}<div className="actions"><a className="btn" href={task.id === 'agent-context' ? '#/tasks/agent-context-lab' : '#/tasks/agent-tool-policy'}>打开选学练习 →</a>
-        <a className="subtle-link" href="#/agent" target="_blank" rel="noopener">{__PAGES__ ? '打开固定样本回放' : '打开本机 Agent 实验'}（新标签页）</a></div></details> :
+      {day > 0 ? <AgentTask task={task} guideURL={taskGuideURL} guideLinks={guideLinks}
+        guideHeading={guideHeading} onWriteNote={() => noteField.current?.focus()} /> :
       task.id === 'stock' ? <details className="panel course-stage"><summary>对照两门语言的参考解</summary>{guideLinks}</details> :
       task.id === 'order-journey' ? <details className="panel course-stage"><summary>接下来，怎样自己做出这个后端？</summary>{guideLinks}</details> :
       task.id === 'product-table' ? <details className="panel course-stage"><summary>想自己写数据库指令？展开 SQL 讲义</summary>
         <p>先做上面的网页练习。想用代码做同样的事时，再读这里。</p>{guideLinks}</details> :
       <section className="panel"><h2>{{ http: '在真实的 Go 和 Java 服务上试一次', database: '在真实数据库里验证', cache: '在真实服务里核对缓存日志', 'cart-check': '把购物车预检写成函数' }[task.id] || '先打开这份讲解'}</h2><p>{task.id === 'cart-check' ? '打开题目，用 Go 或 Java 实现刚才的判断。测试还会检查空购物车、缺少商品和预检后原库存是否改变。' : task.practice}</p>
-      {task.id === 'agent-tool-policy' && <><h3>用本机 Go 数一数调用次数</h3><p>在项目根目录运行。先预测“没有权限”和“工具已经运行但报错”各调用了几次，再看每行输出的 calls。计数器就在下面链接的测试函数中。</p>
-        <pre><code>{"(cd labs/stack && go test -count=1 -v ./agentruntime -run '^TestToolBoundary$')"}</code></pre></>}
-      {guideLinks}{task.id === 'agent-tool-policy' && <a className="btn" href="#/agent" target="_blank" rel="noopener">{__PAGES__ ? '打开固定样本回放，对照两个版本' : '打开本机 Agent 实验'}（新标签页）</a>}{task.id === 'idempotency' && <p className="actions"><a className="btn" href="#/order-retry">打开下单重试实验</a></p>}</section>}
+      {guideLinks}{task.id === 'idempotency' && <p className="actions"><a className="btn" href="#/order-retry">打开下单重试实验</a></p>}</section>}
       <form className="panel" onSubmit={save}><h2>做完后，记下你看到的结果</h2><p>{task.evidence}</p><label htmlFor="note">我的记录</label><textarea id="note" ref={noteField} rows="7" value={note} disabled={busy}
         onChange={(event) => { const text = event.target.value; setDraft(text === (task.note ?? '') ? null : { text, revision: draft?.revision ?? task.revision }); setStatus(''); }}
         maxLength={2000} required placeholder={task.id === 'product-table' ? '卖出一本前有 __ 本，卖出后有 __ 本。查 2 号时我看到 __，查 999 号时我看到 __。'
           : task.id === 'order-journey' ? '保存订单后库存是 __ 本。这时通知有 __ 条，通知程序处理后有 __ 条。'
-          : task.id === 'agent-call-id' ? '先回来的是 __，它属于 __。如果直接按顺序交回，会 __。我从 __ 区分零条资料和没有结果。'
-          : task.id === 'agent-diagnosis' ? '我起初认为 __。看到 __ 发生了 __ 次后，我判断 __。下一步我会检查 __。'
-          : task.id === 'agent-http-request' ? '第一次请求模型后 __，执行器做了 __。第二次多了 __，最终引用 __。'
-          : task.id === 'agent-http-results' ? '查到零条时有 __ 条查询记录。漏传后请求了 __ 轮，结束原因是 __。补回后 __。'
-          : task.id === 'agent-http-failures' ? 'busy 的 HTTP 状态和错误是 __。conflict 的是 __。我从 __ 判断工具有没有运行。'
-          : task.id === 'agent-http-check' ? '我增加的断言检查 __，第一次失败的是 __，修复后 __。还需要覆盖 __。'
-          : task.id === 'agent-model-baseline' ? '工具 __ 收到 __。故障问题返回 __，引用 __。无关问题返回 __。超时时我会记录 __。'
-          : task.id === 'agent-stock-tool' ? '我改了 __。库存 2 的依据是 __，库存 999 返回 __。我又测了 __，结果是 __。'
-          : task.id === 'agent-runbook-edit' ? '同一句问题，修改前查到 __ 条，修改后引用 __。无关问题返回 __。原文能支持 __。'
-          : task.id === 'agent-runtime' ? '任务 __ 中断后，代次从 __ 到 __。取消实验的最后事件序号是 __，旧提交被拒的原因是 __。'
-          : task.id === 'agent-release' ? '候选在样本 __ 失败。默认版本从 __ 切到 __ 再回滚。回滚后任务甲用 __，任务乙用 __，我从 __ 看出来。'
-          : task.id === 'agent-context' ? '同一个故障问题，v2 多返回了 __。v1 在 __ 时已经少了它。换成烤面包，两次结果都是 __，因为 __。'
-          : task.id === 'agent-evaluation' ? '我会这样答店员：__。手册支持 __。关于 __，还缺 __。'
-          : task.id === 'agent-loop' ? '模型请求了 __。工具返回 __，助手据此 __。手册没有资料时，我会 __。'
+          : day > 0 ? agentNoteHints[task.id]
           : task.id === 'stock' ? '我用 __ 跑测试，看到了 __。查 2 号得到 __，查 999 号得到 __，区别是 __。' : '我试了……，看到……，因为……'} />
         {draft && <p className="muted">{canRestore ? '草稿已暂存在此标签页，查讲义或刷新后可以接着写。' : '草稿暂存在当前页面，刷新前请保存练习记录。'}</p>}
         {stale && <div className="answer"><h3>其他窗口已保存的内容</h3><p>{task.note}</p>

@@ -6,6 +6,7 @@ import (
 	"context"
 	"encoding/json"
 	"fmt"
+	"io"
 	"net/http"
 	"net/http/httptest"
 	"os"
@@ -44,6 +45,24 @@ type exchange struct {
 	Request modelInput  `json:"request"`
 	Status  int         `json:"status"`
 	Reply   *modelReply `json:"reply,omitempty"`
+	// 保留失败发生在哪一层，不把无法解析的原始内容写进运行记录。
+	DecodeError string `json:"decode_error,omitempty"`
+}
+
+// Day 17：教学协议规定一轮只接受一份回复。Decode 一次只会读取第一个值。
+// 模型能否同时要求调用工具和给出答案，由执行器在解析成功后另行判断。
+func decodeReply(body io.Reader) (*modelReply, string) {
+	decoder := json.NewDecoder(body)
+	decoder.DisallowUnknownFields()
+	var reply *modelReply
+	if err := decoder.Decode(&reply); err != nil || reply == nil {
+		return nil, "invalid_reply"
+	}
+	// 允许结尾换行和空格。只有读到 EOF（输入结束）才说明后面没有多余内容。
+	if err := decoder.Decode(new(json.RawMessage)); err != io.EOF {
+		return nil, "extra_content"
+	}
+	return reply, ""
 }
 
 func (m *httpModel) Next(ctx context.Context, question string, state agentruntime.Checkpoint) (agentruntime.Decision, error) {
@@ -70,12 +89,14 @@ func (m *httpModel) Next(ctx context.Context, question string, state agentruntim
 		m.exchanges = append(m.exchanges, record)
 		return agentruntime.Decision{}, fmt.Errorf("模型接口返回 %s", resp.Status)
 	}
-	var reply modelReply
-	if err := json.NewDecoder(resp.Body).Decode(&reply); err != nil {
-		return agentruntime.Decision{}, err
-	}
-	record.Reply = &reply
+	reply, reason := decodeReply(resp.Body)
+	record.Reply = reply
+	record.DecodeError = reason
+	// 即使解析失败，也保留这轮的状态码和失败原因，方便和 503 及决策冲突对照。
 	m.exchanges = append(m.exchanges, record)
+	if reason != "" {
+		return agentruntime.Decision{}, fmt.Errorf("模型回复解析失败 %s", reason)
+	}
 	return agentruntime.Decision{Call: reply.Call, Answer: reply.Answer}, nil
 }
 
@@ -87,7 +108,16 @@ func modelServer(scenario string) http.HandlerFunc {
 			http.Error(w, "请求格式错误", http.StatusBadRequest)
 			return
 		}
-		if scenario == "busy" {
+		switch scenario {
+		case "extra":
+			// 第一份是可执行的工具请求。即使它单独看起来正确，也要核对整条回复。
+			fmt.Fprint(w, `{"call":{"name":"retrieve_runbook","query":"Redis"}} {"answer":{"text":"已完成"}}`)
+			return
+		case "typo":
+			// 把 query 故意拼成 qurey。默认解码器会忽略陌生字段。
+			fmt.Fprint(w, `{"call":{"name":"retrieve_runbook","qurey":"Redis"}}`)
+			return
+		case "busy":
 			http.Error(w, "服务暂不可用", http.StatusServiceUnavailable)
 			return
 		}
@@ -131,12 +161,12 @@ func runLab(scenario string) report {
 
 func main() {
 	if len(os.Args) != 2 {
-		fmt.Fprintln(os.Stderr, "用法：go run ./cmd/agent-adapter-lab ok|empty|busy|conflict")
+		fmt.Fprintln(os.Stderr, "用法：go run ./cmd/agent-adapter-lab ok|empty|busy|conflict|extra|typo")
 		os.Exit(2)
 	}
 	scenario := os.Args[1]
 	switch scenario {
-	case "ok", "empty", "busy", "conflict":
+	case "ok", "empty", "busy", "conflict", "extra", "typo":
 		result := runLab(scenario)
 		encoder := json.NewEncoder(os.Stdout)
 		encoder.SetIndent("", "  ")
@@ -145,7 +175,7 @@ func main() {
 			os.Exit(1)
 		}
 	default:
-		fmt.Fprintln(os.Stderr, "请选择 ok、empty、busy 或 conflict")
+		fmt.Fprintln(os.Stderr, "请选择 ok、empty、busy、conflict、extra 或 typo")
 		os.Exit(2)
 	}
 }

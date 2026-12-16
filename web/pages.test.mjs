@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import test from 'node:test';
 import { build } from 'esbuild';
-import { agentLessons, dailyVideo, nextAgentLesson, videoGuidePath } from './src/agent-path.js';
+import { agentDay, agentLessons, agentStages, dailyVideo, nextAgentLesson, videoGuidePath } from './src/agent-path.js';
 import { newShop, submitOrder } from './src/order-retry.js';
 import { changeDraft, draftStorageKey, loadDrafts } from './src/note-drafts.js';
 
@@ -78,17 +78,21 @@ const bundle = await build({
 const { pagesRequest } = await import(`data:text/javascript;base64,${Buffer.from(bundle.outputFiles[0].text).toString('base64')}`);
 const deck = JSON.parse(await readFile(new URL('../docs/study-deck.json', import.meta.url), 'utf8'));
 test('each day of the Agent guide opens the same task recommended on the homepage', async () => {
-  const guide = await readFile(new URL('../docs/agent-first-week.md', import.meta.url), 'utf8');
-  const followUp = await readFile(new URL('../docs/agent-app-roadmap.md', import.meta.url), 'utf8');
-  const adapter = await readFile(new URL('../docs/agent-http-lab.md', import.meta.url), 'utf8');
-  const diagnosis = await readFile(new URL('../docs/agent-diagnosis.md', import.meta.url), 'utf8');
-  const pairing = await readFile(new URL('../docs/agent-call-id.md', import.meta.url), 'utf8');
-  const days = [...(guide + followUp + adapter + diagnosis + pairing).matchAll(/\[Day (\d+) · [^\]]+\]\(https:\/\/wohaidingdezhu\.github\.io\/study-go\/#\/tasks\/([a-z-]+)\)/g)];
-  assert.equal(days.length, 16);
+  const days = [];
+  for (const stage of agentStages) {
+    const text = await readFile(new URL('../' + stage.guide, import.meta.url), 'utf8');
+    const links = [...text.matchAll(/\[Day (\d+) · [^\]]+\]\(https:\/\/wohaidingdezhu\.github\.io\/study-go\/#\/tasks\/([a-z-]+)\)/g)];
+    assert.deepEqual(links.map(match => match[2]), stage.lessons.map(([id]) => id), stage.guide);
+    days.push(...links);
+  }
+  assert.equal(days.length, 17);
+  // 命令行按题库顺序推荐。防止课程页、题库和讲义各自维护出不同的 Day。
+  assert.deepEqual(deck.filter(task => task.id.startsWith('agent-')).map(task => task.id), agentLessons.map(([id]) => id));
   assert.deepEqual(days.map(match => match[2]), agentLessons.map(([id]) => id));
   const tasks = deck.map(task => ({ ...task, note: null }));
   for (const [index, match] of days.entries()) {
     assert.equal(Number(match[1]), index + 1);
+    assert.equal(agentDay(match[2]), index + 1);
     assert.equal(nextAgentLesson(tasks)[0], match[2]);
     tasks.find(task => task.id === match[2]).note = '完成当天练习';
   }

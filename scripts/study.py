@@ -81,12 +81,22 @@ def print_task(task):
     print(f"  入口  {task['guide']}")
 
 
-def show_today(db, tasks, cards):
+def show_today(db, tasks, cards, agent_only=False):
     completed = {row[0] for row in db.execute("SELECT task_id FROM practice")}
     due = len(due_cards(db, cards))
     print(f"已交练习证据 {len(completed & tasks.keys())}/{len(tasks)}，到期复习 {due} 张")
     if due:
         print("先闭卷复习：python3 scripts/study.py review")
+    # 与网页按同一组任务编号匹配进度。跳过提前做过的课，先补最早的空缺。
+    if agent_only:
+        lessons = [task for key, task in tasks.items() if key.startswith("agent-")]
+        for day, task in enumerate(lessons, 1):
+            if task["id"] not in completed:
+                print(f"\nAgent Day {day} / {len(lessons)}")
+                print_task(task)
+                return
+        print("Agent 课程已记录完毕，可以回到复习卡片。")
+        return
     next_task = next((task for task_id, task in tasks.items() if task_id not in completed), None)
     if next_task:
         print("\n下一项练习")
@@ -162,7 +172,8 @@ def main():
     parser = argparse.ArgumentParser(description="Go / Java 订单系统学习工具")
     parser.add_argument("--db", type=Path, default=DEFAULT_DB, help="另选本地进度数据库")
     commands = parser.add_subparsers(dest="command", required=True)
-    commands.add_parser("today", help="查看到期复习和下一项练习")
+    today = commands.add_parser("today", help="查看到期复习和下一项练习")
+    today.add_argument("--agent", action="store_true", help="保留全局复习提醒，只推荐 Agent 下一课")
     commands.add_parser("progress", help="查看已记录的练习证据")
     practice = commands.add_parser("practice", help="查看所有练习，或指定一项")
     practice.add_argument("task", nargs="?", choices=tuple(tasks))
@@ -185,7 +196,7 @@ def main():
         with db:
             sync_review_cards(db, tasks)
         if args.command == "today":
-            show_today(db, tasks, cards)
+            show_today(db, tasks, cards, args.agent)
         elif args.command == "progress":
             evidence = dict(db.execute("SELECT task_id, evidence FROM practice"))
             if not evidence.keys() & tasks.keys():

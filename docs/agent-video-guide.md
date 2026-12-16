@@ -1,4 +1,4 @@
-# AI Agent 开发视频与 16 天练习
+# AI Agent 开发视频与 17 天练习
 
 第一天留 25 分钟。先看一段中文讲解，再关掉视频，自己走一遍商店助手查手册的过程。每天只选一段，能回答当天的问题就可以直接做练习。**重复出现的课程只需回看相关片段。**
 
@@ -167,6 +167,16 @@
 **合上视频试一试**　分别给两个问题标上 A 和 B。先让 B 返回空列表，再把 B 整份拿掉。写下两次能确定的事情有什么区别。
 
 [动手练习 · 用调用编号核对四批结果](https://wohaidingdezhu.github.io/study-go/#/tasks/agent-call-id)
+
+## Day 17 · 在执行工具前读懂模型回复
+
+[回看微软 Tool Use](https://learn.microsoft.com/en-us/shows/ai-agents-for-beginners/what-is-the-agent-tool-use-design-pattern) · 英文 · 从 02:22 的代码示例找出工具调用前后的分界。下面的回复校验是本项目加练。
+
+**带着问题看**　模型接口已经返回 200，程序还要检查什么才能放心执行工具？
+
+**合上视频试一试**　比较两份对象连在一起和一份对象同时带两个指令。分别找出适配器和执行器留下的记录。再把字段名拼错，观察失败的位置。
+
+[动手练习 · 检查模型回复](https://wohaidingdezhu.github.io/study-go/#/tasks/agent-http-decode)
 
 ## 下一步选一条方向
 

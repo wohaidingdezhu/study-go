@@ -2,8 +2,27 @@ import { useState } from 'react';
 import ConceptQuestion from './ConceptQuestion.jsx';
 import samples from './adapter-samples.json';
 
-// 同一个本机程序贯穿四天，切换任务时只改变要观察的字段和问题。
+// 同一个本机适配器贯穿多节课。这里配置每节课观察的字段和问题。
 export const adapterLessons = {
+  'agent-http-decode': {
+    guide: 'docs/agent-reply.md',
+    heading: '收到回复后，先检查哪一层？',
+    intro: 'JSON 是程序交换数据的文本格式。适配器把它读成 Go 里的数据，这一步叫解码。执行器再判断应该查手册还是直接回答。本课约定每轮只发一份 JSON 对象。',
+    examples: { extra: '两份对象连在一起', typo: '字段拼错', conflict: '一份对象有两个指令', ok: '正常查询' },
+    command: ['extra', 'typo', 'conflict', 'ok'].map(id => 'go run ./cmd/agent-adapter-lab ' + id).join('\n'),
+    question: '第一份对象要求查手册，后面紧跟着第二份对象。读完第一份就可以查吗？',
+    choices: ['先查，后面的内容可以忽略', '先检查整份回复，再决定能否执行'],
+    correct: '先检查整份回复，再决定能否执行',
+    hint: '读到第一个完整对象，只能说明开头能读懂。回想一轮允许几份对象。',
+    answer: '两份对象违反了本课协议。适配器拒绝整份回复，执行器不会收到第一份工具请求。',
+    // 课堂示意只展示形状。真实运行记录只保存错误类别，不保存解析失败的原文。
+    fragments: {
+      extra: '{"call":{"name":"retrieve_runbook","query":"Redis"}}\n{"answer":{"text":"已完成"}}',
+      typo: '{"call":{"name":"retrieve_runbook","qurey":"Redis"}}',
+      conflict: '{"call":{"name":"retrieve_runbook","query":"Redis"},\n "answer":{"text":"已查完手册"}}',
+      ok: '{"call":{"name":"retrieve_runbook","query":"Redis"}}',
+    },
+  },
   'agent-http-request': {
     examples: { ok: '正常查询', empty: '无匹配' },
     heading: '模型请求经过了哪些步骤？',
@@ -75,10 +94,13 @@ function Report({ report }) {
   return <div className="product-reply" aria-live="polite">
     <strong>共 {exchanges.length} 轮模型请求</strong>
     <p>{exchanges[0].request.question}</p>
-    <ol>{exchanges.map(({ request, status, reply }, index) => <li key={index}>
+    <ol>{exchanges.map(({ request, status, reply, decode_error: error }, index) => <li key={index}>
       HTTP {status} · {request.results?.length ? request.results.map(result =>
         '收到一次工具结果，含 ' + result.evidence.length + ' 条证据').join('。') : '还没收到工具结果'}
-      <br />{status !== 200 ? '接口返回错误' : reply?.call && reply?.answer ? '同时要求查工具和作答' :
+      <br />{status !== 200 ? '接口返回错误' :
+        error === 'extra_content' ? '适配器拒绝了多余内容（extra_content）。第一份对象后面还有内容。' :
+        error === 'invalid_reply' ? '适配器读不懂回复（invalid_reply）。检查 JSON 格式、字段拼写和类型。' :
+        reply?.call && reply?.answer ? '同时要求查工具和作答，执行器拒绝了这份决策' :
         reply?.call ? '提出工具请求' : reply?.answer ? '给出回答' : '没有可用决策'}
     </li>)}</ol>
     {run.error === 'step_budget_exceeded' && <p>检查每轮的 results。若每次都为空，先确认 buildInput 有没有传入 state.Observations。</p>}
@@ -97,6 +119,8 @@ export default function AgentAdapterLesson({ lesson, guide }) {
     <div className="concept-options">{Object.entries(lesson.examples).map(([key, label]) =>
       <button key={key} className="btn" aria-pressed={example === key} onClick={() => setExample(key)}>{label}</button>)}</div>
     {example && <>
+      {lesson.fragments && <><h3>第一轮回复示意</h3><pre><code>{lesson.fragments[example]}</code></pre>
+        {example === 'typo' && <p>查手册的参数名是 <code>query</code>。对照上面这行，找出写反的两个字母。</p>}</>}
       <Report report={samples[example]} />
       <details className="course-stage"><summary>对照原始 JSON</summary><pre><code>{JSON.stringify(samples[example], null, 2)}</code></pre></details>
     </>}
