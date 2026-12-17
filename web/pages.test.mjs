@@ -4,6 +4,33 @@ import test from 'node:test';
 import { build } from 'esbuild';
 import { agentDay, agentLessons, agentStages, dailyVideo, nextAgentLesson, videoGuidePath } from './src/agent-path.js';
 import { describeRound, validReport } from './src/model-report.js';
+import { dailyPractice, firstAgentReview } from './src/agent-daily.js';
+
+test('each Agent lesson has a distinct browser warmup, feedback and setup guidance', () => {
+  const ids = agentLessons.map(([id]) => id);
+  assert.deepEqual(Object.keys(dailyPractice).sort(), [...ids].sort());
+  const questions = new Set();
+  for (const id of ids) {
+    const { setup, question, choices, correct, hint, answer } = dailyPractice[id];
+    for (const text of [setup, question, ...choices, hint, answer]) assert.ok(text.trim(), id);
+    assert.equal(new Set(choices).size, 2, id);
+    assert.equal(choices.filter(choice => choice === correct).length, 1, id);
+    questions.add(question);
+  }
+  assert.equal(questions.size, ids.length);
+});
+
+test('today selects the oldest Agent review, breaks ties by day and counts only that lesson', () => {
+  const backend = { taskId: 'read-product', date: '2026-01-01' };
+  const later = { taskId: 'agent-loop', date: '2026-02-03' };
+  const oldest = { taskId: 'agent-context', date: '2026-02-01' };
+  const tied = { taskId: 'agent-release', date: oldest.date };
+  assert.equal(firstAgentReview([]), undefined);
+  assert.equal(firstAgentReview([backend]), undefined);
+  assert.deepEqual(firstAgentReview([backend, tied, later, oldest, { ...oldest, date: later.date }]),
+    { ...oldest, day: 2, count: 2 });
+  assert.deepEqual(firstAgentReview([later, oldest, tied]), { ...oldest, day: 2, count: 1 });
+});
 
 test('adapter reports distinguish timeout stages from bad JSON and HTTP errors', async () => {
   const examples = JSON.parse(await readFile(new URL('./src/adapter-samples.json', import.meta.url), 'utf8'));

@@ -2,6 +2,7 @@ import { useState } from 'react';
 import ConceptQuestion from './ConceptQuestion.jsx';
 
 import { agentDay, agentLessons, agentStages, videoGuidePath } from './agent-path.js';
+import { dailyPractice, firstAgentReview } from './agent-daily.js';
 import { sections } from './glossary.js';
 
 // 每日课和名词词典显示同一份定义与判断题，方便从任务回到概念复习。
@@ -22,15 +23,49 @@ export function AgentConceptLesson({ section, guideURL, guideLinks }) {
   </section>;
 }
 
-export function AgentPath({ data, drafts, guideURL, next }) {
+export function AgentWarmup({ taskId, retry = false }) {
+  return <details className="course-stage daily-practice">
+    <summary>{retry ? '再做一次本课热身题' : '只有 5 分钟？用浏览器做一道热身题'}</summary>
+    <ConceptQuestion title="先想一想，再选答案" lesson={dailyPractice[taskId]} />
+    <p>{retry ? '重做热身题不会改变复习日期。' : '热身不计进度。进入这节课，完成实验并保存练习记录后再学下一课。'}</p>
+  </details>;
+}
+
+export function AgentPath({ data, drafts, guideURL, reviewURL, next }) {
+  const review = firstAgentReview(data.due);
   const unfinished = data.tasks.filter(task => drafts[task.id]);
   const stage = agentStages.find(group => group.lessons.includes(next)) ?? agentStages.at(-1);
   const completed = new Set(data.tasks.filter(task => task.note).map(task => task.id));
-  return <div className="lesson-column"><div className="page-head"><h1>今天学 AI Agent</h1></div>
-    <section className="panel lesson-panel"><h2>{next ? 'Day ' + agentDay(next[0]) + ' · ' + next[1] : '回顾你的 Agent 实验'}</h2>
-      <p>{next ? next[2] : '从一条工具请求讲起，沿着结果、评估和运行记录解释整个过程。'}</p>
-      <a className="btn primary" href={next ? '#/tasks/' + next[0] : '#/review'}>{next ? '进入这节课' : '打开复习卡片'} →</a>
-      <p><a className="subtle-link" href={guideURL(videoGuidePath)}>选看视频 · {agentLessons.length} 天配套清单 →</a></p>
+  const recorded = agentLessons.filter(([id]) => completed.has(id)).length;
+  return <div className="lesson-column">
+    <div className="page-head"><h1>今天学 AI Agent</h1><span className="tag">已记录 {recorded} / {agentLessons.length} 课</span></div>
+    {review && <aside className="daily-review">
+      <a href={reviewURL(null, review.taskId)}>先复习 Day {review.day} · {review.count} 张到期卡片 →</a>
+      <span>{agentLessons[review.day - 1][1]}</span>
+    </aside>}
+    <section className="panel lesson-panel">
+      {next ? <>
+        <h2>Day {agentDay(next[0])} · {next[1]}</h2>
+        <p>{next[2]}</p>
+        <div className="daily-start">
+          <a className="btn primary" href={'#/tasks/' + next[0]}>进入这节课 →</a>
+          <span>{dailyPractice[next[0]].setup}</span>
+        </div>
+        <AgentWarmup key={next[0]} taskId={next[0]} />
+      </> : <>
+        <h2>回顾你的 Agent 实验</h2>
+        <p>已记录全部 {agentLessons.length} 课。合上讲义，用五份运行记录再练一次，看看能否独立找到出错的步骤。</p>
+        <a className="btn primary" href="#/tasks/agent-diagnosis">再练一次独立排查 →</a>
+      </>}
+      {unfinished.map(task => <p key={task.id}><a className="subtle-link" href={'#/tasks/' + task.id + '?at=note'}>接着写「{task.title}」的记录 →</a></p>)}
+    </section>
+    <nav className="daily-links" aria-label="更多学习入口">
+      <a className="subtle-link" href="#/review">全部复习卡片（到期 {data.due.length} 张） →</a>
+      <a className="subtle-link" href="#/today/backend">进入 Go × Java 后端学习路线 →</a>
+    </nav>
+    <section className="panel lesson-panel">
+      <h2>Agent 学习路线</h2>
+      <a className="subtle-link" href={guideURL(videoGuidePath)}>选看视频 · {agentLessons.length} 天配套清单 →</a>
       <div className="agent-stages">{agentStages.map(group => {
         const { lessons } = group;
         const count = lessons.filter(([id]) => completed.has(id)).length;
@@ -45,9 +80,7 @@ export function AgentPath({ data, drafts, guideURL, next }) {
         </details>;
       })}</div>
     </section>
-    {unfinished.map(task => <a key={task.id} href={'#/tasks/' + task.id + '?at=note'}>接着写「{task.title}」的记录</a>)}
-    <a className="subtle-link" href="#/review">复习卡片（今天到期 {data.due.length} 张） →</a>
-    <a className="subtle-link" href="#/today/backend">进入 Go × Java 后端学习路线 →</a></div>;
+  </div>;
 }
 
 const cases = [

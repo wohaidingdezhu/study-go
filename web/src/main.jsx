@@ -13,7 +13,7 @@ import { changeDraft, draftStorageKey, loadDrafts } from './note-drafts.js';
 import SourceGuide from './SourceGuide.jsx';
 import AgentTask, { agentNoteHints } from './AgentTask.jsx';
 import { agentDay, agentStages, dailyVideo, nextAgentLesson, videoGuidePath } from './agent-path.js';
-import { AgentPath } from './AgentLearning.jsx';
+import { AgentPath, AgentWarmup } from './AgentLearning.jsx';
 import HttpOrderLesson from './HttpOrderLesson.jsx';
 import CartCheck from './CartCheck.jsx';
 import StockLookup from './StockLookup.jsx';
@@ -164,7 +164,7 @@ function App() {
   else if (route.page === 'review' && route.detail) content = <RepairReview key={route.detail} id={route.detail} request={request} firstResponse={repairAttempt?.response} returnURL={reviewURL(null, sourceTask?.id)} />;
   else if (route.page === 'review') content = <Review key={sourceTask?.id ?? 'all'} due={data.due} upcoming={data.upcoming} refresh={refresh} openRepair={openRepair} scope={sourceTask} nextAgent={nextAgent} />;
   else if (route.page === 'today' && route.detail === 'backend') content = <><a className="back" href="#/today">← AI Agent 学习路线</a><Today data={data} drafts={drafts} /></>;
-  else content = <AgentPath next={nextAgent} data={data} drafts={drafts} guideURL={guideURL} />;
+  else content = <AgentPath reviewURL={reviewURL} next={nextAgent} data={data} drafts={drafts} guideURL={guideURL} />;
 
   return <div className="shell">
     <aside className="sidebar">
@@ -322,7 +322,10 @@ function Task({ task, refresh, nextAgent, draft, setDraft, canRestore, resumeNot
         <Notice message={error} /><div className="actions"><button className="btn primary" disabled={busy || stale || !note.trim()}>{busy ? '保存中…' : '保存练习记录'}</button>{task.note && <a className="subtle-link" href={reviewURL(null, task.id)}>复习本课 →</a>}</div><p className="feedback" role="status">{status}</p>
       </form>
       {task.id === 'product-table' && task.note && !draft && <a className="btn primary" href="#/tasks/order-journey">下一课：买一本，跟着订单去看通知 →</a>}
-      {task.note && !draft && task.id.startsWith('agent-') && <AgentContinue next={nextAgent} />}
+      {task.note && !draft && day > 0 && <>
+        <AgentContinue next={nextAgent} />
+        <AgentWarmup key={task.id} taskId={task.id} retry />
+      </>}
       {task.id === 'cart-check' && task.note && !draft && <a className="btn primary" href="#/tasks/http">下一课：用 HTTP 发出购买请求 →</a>}
       {task.id === 'stock' && task.note && !draft && <a className="btn primary" href="#/tasks/cart-check">下一课：用查到的库存判断购物车够不够 →</a>}
       {task.id === 'order-journey' && task.note && !draft && <section className="panel"><h2>接下来，把查库存写成代码</h2><p>还用刚才的商品表。先选 Go 或 Java 写一个函数，验证它能区分「卖光了」和「没找到商品」，再对照另一种语言。</p><a className="btn primary" href="#/tasks/stock">打开第一道代码练习 →</a></section>}
