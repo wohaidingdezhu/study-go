@@ -323,3 +323,12 @@ main { min-width: 0; }
 }
 
 .trace-source { background: #ffebad; color: #30250b; }
+
+/* 时间轴全长 800 毫秒。两个刻度按响应头与正文到达时间定位。 */
+.timeout-axis { position: relative; height: 42px; margin: 20px 0; font-size: 13px; color: var(--muted); border-bottom: 6px solid var(--line); }
+.timeout-axis span { position: absolute; white-space: nowrap; }
+.timeout-axis span:nth-child(2) { left: 25%; transform: translateX(-50%); }
+.timeout-axis span:nth-child(3) { left: 75%; transform: translateX(-50%); }
+.timeout-axis span::after { content: ""; display: block; margin: 5px auto 0; width: 1px; height: 12px; background: currentColor; }
+.timeout-axis span:first-child::after { margin-left: 0; }
+.timeout-axis div { position: absolute; bottom: -6px; height: 6px; background: var(--green); }

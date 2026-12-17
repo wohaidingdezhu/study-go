@@ -817,5 +817,26 @@
         "repair": "先看有没有 decode_error，再检查 reply 里是否同时出现 call 和 answer。"
       }
     ]
+  },
+  {
+    "id": "agent-http-timeout",
+    "title": "模型请求在哪一步超时了",
+    "guide": "docs/agent-timeout.md · 超时实验 | labs/stack/cmd/agent-adapter-lab/main.go · HTTP 适配器 | labs/stack/cmd/agent-adapter-lab/main_test.go · 超时测试",
+    "practice": "调三次等待上限，再比较 late、stalled、busy 和 ok。找出客户端在停止前收到了什么。",
+    "evidence": "写下两种超时各自的状态码、传输错误，以及它们与服务返回 503 的区别。",
+    "cards": [
+      {
+        "id": "agent-timeout-stage",
+        "question": "HTTP 200 和 timeout 同时出现，说明模型回复里的 JSON 格式错了吗？",
+        "answer": "只能确认响应头已到、读正文时超时。正文没有读完，无法判断完整回复能否解析。",
+        "repair": "对照 stalled 和 typo，找出 transport_error 和 decode_error 分别在哪一步出现。"
+      },
+      {
+        "id": "agent-timeout-retry",
+        "question": "下单请求没有收到状态码，能确认服务端没创建订单吗？",
+        "answer": "不能。服务端可能已经提交订单，只是回复没有及时送达。先查原订单，再按接口约定复用同一幂等键与参数重试。",
+        "repair": "回到下单重试练习，比较同一个业务键和换新键对库存的影响。"
+      }
+    ]
   }
 ]

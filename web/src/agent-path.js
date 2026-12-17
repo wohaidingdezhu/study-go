@@ -48,6 +48,12 @@ export const agentStages = [
       ['agent-http-decode', '检查模型回复能否解析', '同样是 HTTP 200，分清回复格式错误、指令冲突和正常查询。'],
     ],
   },
+  {
+    label: '第 18 天', title: '定位模型请求超时', guide: 'docs/agent-timeout.md',
+    lessons: [
+      ['agent-http-timeout', '模型请求在哪一步超时了', '调整等待上限，对比没收到状态码、正文没读完和服务返回 503。'],
+    ],
+  },
 ];
 
 export const agentLessons = agentStages.flatMap(stage => stage.lessons);

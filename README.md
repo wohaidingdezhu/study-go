@@ -4,9 +4,9 @@
 
 ## 今天练什么
 
-想配合视频学习，可以打开 [AI Agent 开发视频与 17 天练习](docs/agent-video-guide.md)。先看 Day 1 的中文讲解，再到练习页分清谁提出查询、谁执行工具。每日课内可展开当天的选看片段和自测题。
+想配合视频学习，可以打开 [AI Agent 开发视频与 18 天练习](docs/agent-video-guide.md)。先看 Day 1 的中文讲解，再到练习页分清谁提出查询、谁执行工具。每日课内可展开当天的选看片段和自测题。
 
-工作台默认从 AI Agent 开始。每天的入口、所需环境和验收标准见 [AI Agent 首周逐日计划](docs/agent-first-week.md)、[第 8～10 天](docs/agent-app-roadmap.md#首周之后的三次练习)、[第 11～14 天 Go 接口实验](docs/agent-http-lab.md)、[第 15 天独立排查](docs/agent-diagnosis.md)、[第 16 天工具结果配对](docs/agent-call-id.md)和[第 17 天模型回复检查](docs/agent-reply.md)。第一课用商店手册练工具调用，保存记录后再练检索与评估。也可以从首页切换到 Go × Java 后端路线，从查商品开始。想知道先学什么、每周要能做什么，打开 [12 周学习路线与概念讲义](docs/twelve-week-roadmap.md)。需要某个仓库实验的逐步命令时，可以查 [56 日练习手册](docs/day-by-day-study-plan.md#每天怎么执行)。
+工作台默认从 AI Agent 开始。每天的入口、所需环境和验收标准见 [AI Agent 首周逐日计划](docs/agent-first-week.md)、[第 8～10 天](docs/agent-app-roadmap.md#首周之后的三次练习)、[第 11～14 天 Go 接口实验](docs/agent-http-lab.md)、[第 15 天独立排查](docs/agent-diagnosis.md)、[第 16 天工具结果配对](docs/agent-call-id.md)、[第 17 天模型回复检查](docs/agent-reply.md)和[第 18 天模型超时实验](docs/agent-timeout.md)。第一课用商店手册练工具调用，保存记录后再练检索与评估。也可以从首页切换到 Go × Java 后端路线，从查商品开始。想知道先学什么、每周要能做什么，打开 [12 周学习路线与概念讲义](docs/twelve-week-roadmap.md)。需要某个仓库实验的逐步命令时，可以查 [56 日练习手册](docs/day-by-day-study-plan.md#每天怎么执行)。
 
 想知道学到什么程度，可以从四次独立验收看起。第一关用同款分两行的购物车检验你能否自己写库存规则，后面再用接口变更、跨服务排错和 Agent 任务恢复检验工程能力。[学完能独立做什么](docs/day-by-day-study-plan.md#学完能独立做什么)
 

@@ -25,6 +25,7 @@ export const agentNoteHints = {
   'agent-http-check': '我增加的断言检查 __，第一次失败的是 __，修复后 __。还需要覆盖 __。',
   'agent-diagnosis': '我起初认为 __。看到 __ 发生了 __ 次后，我判断 __。下一步我会检查 __。',
   'agent-call-id': '先回来的是 __，它属于 __。如果直接按顺序交回，会 __。我从 __ 区分零条资料和没有结果。',
+  'agent-http-timeout': 'late 收到了 __，stalled 收到了 __。busy 的状态码是 __。我从 __ 确认工具有没有执行。',
   'agent-http-decode': '两次都收到 HTTP __。第一次在 __ 失败，证据是 __。第二次在 __ 失败，我会检查 __。',
 };
 

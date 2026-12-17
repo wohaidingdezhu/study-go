@@ -1,7 +1,12 @@
 package main
 
 import (
+	"context"
 	"encoding/json"
+	"errors"
+	"io"
+	"net/http"
+	"net/http/httptest"
 	"os"
 	"reflect"
 	"slices"
@@ -107,7 +112,7 @@ func TestAdapterWebSamples(t *testing.T) {
 		t.Fatal(err)
 	}
 	// missing 需要按第 12 天讲义临时改动源码，正常版本不会生成该样例。
-	for _, name := range []string{"ok", "empty", "busy", "conflict", "extra", "typo"} {
+	for _, name := range []string{"ok", "empty", "busy", "conflict", "extra", "typo", "late", "stalled"} {
 		t.Run(name, func(t *testing.T) {
 			raw, err := json.Marshal(runLab(name))
 			if err != nil {
@@ -121,5 +126,61 @@ func TestAdapterWebSamples(t *testing.T) {
 				t.Fatalf("网页样例与 Go 实验不一致，核对 go run ./cmd/agent-adapter-lab %s 的输出", name)
 			}
 		})
+	}
+}
+
+// 不比较精确耗时。只检查超时时实际收到的字段，避免受机器快慢影响。
+func TestTimeoutStage(t *testing.T) {
+	for name, wantStatus := range map[string]int{"late": 0, "stalled": 200} {
+		t.Run(name, func(t *testing.T) {
+			result := runLab(name)
+			if len(result.Exchanges) != 1 {
+				t.Fatalf("预期保留一次请求，实际为 %d 次", len(result.Exchanges))
+			}
+			round := result.Exchanges[0]
+			if round.Status != wantStatus {
+				t.Fatalf("预期状态码 %d，实际 %d（0 表示未收到响应头）。检查模拟服务是否及时 Flush", wantStatus, round.Status)
+			}
+			if round.TransportError != "timeout" ||
+				round.DecodeError != "" || round.Reply != nil {
+				t.Fatalf("预期在读完整份回复前超时，实际为 %+v", round)
+			}
+			run := result.Run
+			if run.Error != "model_execution_failed" || len(run.Events) != 1 || run.Events[0].Kind != "run_failed" {
+				t.Fatalf("超时后不能推进到工具调用，实际事件为 %+v", run.Events)
+			}
+		})
+	}
+}
+
+func TestCanceledRequest(t *testing.T) {
+	server := httptest.NewServer(modelServer("ok"))
+	defer server.Close()
+	model := httpModel{url: server.URL, client: server.Client()}
+	ctx, cancel := context.WithCancel(context.Background())
+	cancel() // 在发起请求前主动取消，与等待截止时间到达分开验证。
+	_, err := model.Next(ctx, "Redis", agentruntime.Checkpoint{})
+	if !errors.Is(err, context.Canceled) || len(model.exchanges) != 1 ||
+		model.exchanges[0].TransportError != "canceled" || model.exchanges[0].Status != 0 {
+		t.Fatalf("预期收到取消信号且没有状态码，实际为 %v %+v", err, model.exchanges)
+	}
+}
+
+func TestReplySize(t *testing.T) {
+	// 用合法空白补齐正文。恰好达到限制时仍能解码，多一个字节就要拒绝整份回复。
+	const reply = `{"answer":{"text":"ok"}}`
+	for _, size := range []int{maxReply, maxReply + 1} {
+		server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+			io.WriteString(w, reply+strings.Repeat(" ", size-len(reply)))
+		}))
+		defer server.Close()
+		model := httpModel{url: server.URL, client: server.Client()}
+		decision, err := model.Next(context.Background(), "Redis", agentruntime.Checkpoint{})
+		if size == maxReply && (err != nil || decision.Answer == nil) {
+			t.Fatalf("恰好 %d 字节应成功，实际为 %v", size, err)
+		}
+		if size > maxReply && (err == nil || decision.Answer != nil || model.exchanges[0].DecodeError != "reply_too_large") {
+			t.Fatalf("超出上限不能返回截断的答复，实际为 %+v", model.exchanges)
+		}
 	}
 }

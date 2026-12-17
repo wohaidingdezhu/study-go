@@ -3,6 +3,22 @@ import { readFile } from 'node:fs/promises';
 import test from 'node:test';
 import { build } from 'esbuild';
 import { agentDay, agentLessons, agentStages, dailyVideo, nextAgentLesson, videoGuidePath } from './src/agent-path.js';
+import { describeRound, validReport } from './src/model-report.js';
+
+test('adapter reports distinguish timeout stages from bad JSON and HTTP errors', async () => {
+  const examples = JSON.parse(await readFile(new URL('./src/adapter-samples.json', import.meta.url), 'utf8'));
+  for (const [name, example] of Object.entries(examples)) assert.ok(validReport(example), name);
+  const first = name => examples[name].exchanges[0];
+  assert.match(describeRound(first('late')), /等待响应头时超时/);
+  assert.match(describeRound(first('stalled')), /读取正文时超时/);
+  assert.match(describeRound(first('busy')), /接口返回错误/);
+  assert.match(describeRound(first('typo')), /invalid_reply/);
+  for (const patch of [{ transport_error: undefined }, { status: 0 }, { status: 503 },
+    { reply: {} }, { decode_error: 'invalid_reply' }, { transport_error: 'other' }]) {
+    assert.equal(validReport({ ...examples.late, exchanges: [{ ...first('late'), ...patch }] }), false);
+  }
+  assert.equal(validReport({ ...examples.ok, exchanges: examples.stalled.exchanges }), false);
+});
 import { newShop, submitOrder } from './src/order-retry.js';
 import { changeDraft, draftStorageKey, loadDrafts } from './src/note-drafts.js';
 
@@ -85,7 +101,7 @@ test('each day of the Agent guide opens the same task recommended on the homepag
     assert.deepEqual(links.map(match => match[2]), stage.lessons.map(([id]) => id), stage.guide);
     days.push(...links);
   }
-  assert.equal(days.length, 17);
+  assert.equal(days.length, 18);
   // 命令行按题库顺序推荐。防止课程页、题库和讲义各自维护出不同的 Day。
   assert.deepEqual(deck.filter(task => task.id.startsWith('agent-')).map(task => task.id), agentLessons.map(([id]) => id));
   assert.deepEqual(days.map(match => match[2]), agentLessons.map(([id]) => id));

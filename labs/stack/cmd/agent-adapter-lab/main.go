@@ -5,6 +5,7 @@ import (
 	"bytes"
 	"context"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"io"
 	"net/http"
@@ -41,10 +42,15 @@ type httpModel struct {
 	exchanges []exchange
 }
 
+// 教学回复只允许一份小 JSON。限制的是正文的字节数。
+const maxReply = 64 * 1024
+
 type exchange struct {
-	Request modelInput  `json:"request"`
-	Status  int         `json:"status"`
-	Reply   *modelReply `json:"reply,omitempty"`
+	Request modelInput `json:"request"`
+	// 没收到响应头就没有 HTTP 状态码。省略字段，避免把零值 0 误认成状态码。
+	Status         int         `json:"status,omitempty"`
+	TransportError string      `json:"transport_error,omitempty"`
+	Reply          *modelReply `json:"reply,omitempty"`
 	// 保留失败发生在哪一层，不把无法解析的原始内容写进运行记录。
 	DecodeError string `json:"decode_error,omitempty"`
 }
@@ -65,6 +71,19 @@ func decodeReply(body io.Reader) (*modelReply, string) {
 	return reply, ""
 }
 
+// Day 18：按实际读到的阶段记录失败。错误可能被 HTTP 客户端包装，用 errors.Is 检查原因。
+func transportError(err error) string {
+	var timedOut interface{ Timeout() bool }
+	switch {
+	case errors.Is(err, context.Canceled):
+		return "canceled"
+	case errors.Is(err, context.DeadlineExceeded), errors.As(err, &timedOut) && timedOut.Timeout():
+		return "timeout"
+	default:
+		return "io_error"
+	}
+}
+
 func (m *httpModel) Next(ctx context.Context, question string, state agentruntime.Checkpoint) (agentruntime.Decision, error) {
 	input := buildInput(question, state)
 	body, err := json.Marshal(input)
@@ -77,23 +96,35 @@ func (m *httpModel) Next(ctx context.Context, question string, state agentruntim
 		return agentruntime.Decision{}, err
 	}
 	req.Header.Set("Content-Type", "application/json")
+	// 一次 Next 对应一次请求尝试。defer 等到退出函数时再读取 record 的最终值。
+	record := exchange{Request: input}
+	defer func() { m.exchanges = append(m.exchanges, record) }()
 	resp, err := m.client.Do(req)
 	if err != nil {
+		record.TransportError = transportError(err)
 		return agentruntime.Decision{}, err
 	}
 	defer resp.Body.Close()
 
 	// Day 13：收到 HTTP 响应后还要检查状态码。503 时不能把错误页当作决策解析。
-	record := exchange{Request: input, Status: resp.StatusCode}
+	record.Status = resp.StatusCode
 	if resp.StatusCode != http.StatusOK {
-		m.exchanges = append(m.exchanges, record)
 		return agentruntime.Decision{}, fmt.Errorf("模型接口返回 %s", resp.Status)
 	}
-	reply, reason := decodeReply(resp.Body)
+	// 本实验传输单份小 JSON。先确认正文传完，避免把读取超时误报为 JSON 拼错。
+	data, err := io.ReadAll(io.LimitReader(resp.Body, maxReply+1))
+	if err != nil {
+		record.TransportError = transportError(err)
+		return agentruntime.Decision{}, err
+	}
+	// 多读一个字节才能区分恰好达到上限和超出上限，不能把截断的前缀当成完整回复。
+	if len(data) > maxReply {
+		record.DecodeError = "reply_too_large"
+		return agentruntime.Decision{}, fmt.Errorf("模型回复超过 %d 字节", maxReply)
+	}
+	reply, reason := decodeReply(bytes.NewReader(data))
 	record.Reply = reply
 	record.DecodeError = reason
-	// 即使解析失败，也保留这轮的状态码和失败原因，方便和 503 及决策冲突对照。
-	m.exchanges = append(m.exchanges, record)
 	if reason != "" {
 		return agentruntime.Decision{}, fmt.Errorf("模型回复解析失败 %s", reason)
 	}
@@ -109,6 +140,20 @@ func modelServer(scenario string) http.HandlerFunc {
 			return
 		}
 		switch scenario {
+		case "late", "stalled":
+			if scenario == "stalled" {
+				// 将 200 和半截正文立即发出去，客户端会在读取剩余正文时超时。
+				w.Header().Set("Content-Type", "application/json")
+				fmt.Fprint(w, `{"call":`)
+				w.(http.Flusher).Flush()
+			}
+			// late 不写任何内容。两种场景都等到客户端断开，再结束处理。
+			select {
+			case <-r.Context().Done():
+			case <-time.After(5 * time.Second):
+				// 练习时即使误删客户端超时，临时服务也会退出。
+			}
+			return
 		case "extra":
 			// 第一份是可执行的工具请求。即使它单独看起来正确，也要核对整条回复。
 			fmt.Fprint(w, `{"call":{"name":"retrieve_runbook","query":"Redis"}} {"answer":{"text":"已完成"}}`)
@@ -146,6 +191,10 @@ func runLab(scenario string) report {
 	defer server.Close()
 	client := server.Client()
 	client.Timeout = 3 * time.Second
+	if scenario == "late" || scenario == "stalled" {
+		// 每轮请求的时间上限包含等待响应头和读取正文。仅故障样例缩短等待。
+		client.Timeout = 500 * time.Millisecond
+	}
 	adapter := &httpModel{url: server.URL, client: client}
 	engine := agentruntime.DefaultEngine()
 	engine.Model = adapter
@@ -161,12 +210,12 @@ func runLab(scenario string) report {
 
 func main() {
 	if len(os.Args) != 2 {
-		fmt.Fprintln(os.Stderr, "用法：go run ./cmd/agent-adapter-lab ok|empty|busy|conflict|extra|typo")
+		fmt.Fprintln(os.Stderr, "用法：go run ./cmd/agent-adapter-lab ok|empty|busy|conflict|extra|typo|late|stalled")
 		os.Exit(2)
 	}
 	scenario := os.Args[1]
 	switch scenario {
-	case "ok", "empty", "busy", "conflict", "extra", "typo":
+	case "ok", "empty", "busy", "conflict", "extra", "typo", "late", "stalled":
 		result := runLab(scenario)
 		encoder := json.NewEncoder(os.Stdout)
 		encoder.SetIndent("", "  ")
@@ -175,7 +224,7 @@ func main() {
 			os.Exit(1)
 		}
 	default:
-		fmt.Fprintln(os.Stderr, "请选择 ok、empty、busy、conflict、extra 或 typo")
+		fmt.Fprintln(os.Stderr, "请选择 ok、empty、busy、conflict、extra、typo、late 或 stalled")
 		os.Exit(2)
 	}
 }

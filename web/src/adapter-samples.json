@@ -361,5 +361,56 @@
         }
       ]
     }
+  },
+  "late": {
+    "exchanges": [
+      {
+        "request": {
+          "question": "Redis 下线后商品查询怎么办？",
+          "results": null
+        },
+        "transport_error": "timeout"
+      }
+    ],
+    "run": {
+      "release": "shop-http-practice",
+      "status": "failed",
+      "error": "model_execution_failed",
+      "events": [
+        {
+          "seq": 1,
+          "kind": "run_failed",
+          "data": {
+            "code": "model_execution_failed"
+          }
+        }
+      ]
+    }
+  },
+  "stalled": {
+    "exchanges": [
+      {
+        "request": {
+          "question": "Redis 下线后商品查询怎么办？",
+          "results": null
+        },
+        "status": 200,
+        "transport_error": "timeout"
+      }
+    ],
+    "run": {
+      "release": "shop-http-practice",
+      "status": "failed",
+      "error": "model_execution_failed",
+      "events": [
+        {
+          "seq": 1,
+          "kind": "run_failed",
+          "data": {
+            "code": "model_execution_failed"
+          }
+        }
+      ]
+    }
   }
 }

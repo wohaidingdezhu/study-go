@@ -1,9 +1,19 @@
 import { useState } from 'react';
 import ConceptQuestion from './ConceptQuestion.jsx';
+import TimeoutExercise from './TimeoutExercise.jsx';
+import { validReport, describeRound } from './model-report.js';
 import samples from './adapter-samples.json';
 
 // 同一个本机适配器贯穿多节课。这里配置每节课观察的字段和问题。
 export const adapterLessons = {
+  'agent-http-timeout': {
+    guide: 'docs/agent-timeout.md',
+    heading: '为什么收到 200 仍会超时？',
+    intro: '模型回复分两部分到达。先到的响应头告诉你状态码，后面的正文才带着模型的指令。超时是程序等到了上限，主动停止等待。',
+    examples: { late: '没等到状态码', stalled: '正文没读完', busy: '服务返回 503', ok: '正常查询' },
+    command: ['late', 'stalled', 'busy', 'ok'].map(id => 'go run ./cmd/agent-adapter-lab ' + id).join('\n'),
+    Exercise: TimeoutExercise,
+  },
   'agent-http-decode': {
     guide: 'docs/agent-reply.md',
     heading: '收到回复后，先检查哪一层？',
@@ -84,24 +94,14 @@ function pastedReport(raw) {
 
 function Report({ report }) {
   const { exchanges, run } = report ?? {};
-  const valid = Array.isArray(exchanges) && exchanges.length > 0 &&
-    exchanges.every(round => Number.isInteger(round?.status) && typeof round.request?.question === 'string' &&
-      (round.request.results === null || (Array.isArray(round.request.results) &&
-        round.request.results.every(result => Array.isArray(result?.evidence))))) &&
-    ['succeeded', 'failed'].includes(run?.status) &&
-    (run.status === 'failed' ? typeof run.error === 'string' : Array.isArray(run.answer?.citations) && run.answer.citations.every(id => typeof id === 'string'));
-  if (!valid) return <p role="status">没有读到本课的请求记录。请粘贴 agent-adapter-lab 的完整输出。</p>;
+  if (!validReport(report)) return <p role="status">没有读到本课的请求记录。请粘贴 agent-adapter-lab 的完整输出。</p>;
   return <div className="product-reply" aria-live="polite">
     <strong>共 {exchanges.length} 轮模型请求</strong>
     <p>{exchanges[0].request.question}</p>
-    <ol>{exchanges.map(({ request, status, reply, decode_error: error }, index) => <li key={index}>
-      HTTP {status} · {request.results?.length ? request.results.map(result =>
+    <ol>{exchanges.map((round, index) => <li key={index}>
+      {round.status === undefined ? '未收到状态码' : 'HTTP ' + round.status} · {round.request.results?.length ? round.request.results.map(result =>
         '收到一次工具结果，含 ' + result.evidence.length + ' 条证据').join('。') : '还没收到工具结果'}
-      <br />{status !== 200 ? '接口返回错误' :
-        error === 'extra_content' ? '适配器拒绝了多余内容（extra_content）。第一份对象后面还有内容。' :
-        error === 'invalid_reply' ? '适配器读不懂回复（invalid_reply）。检查 JSON 格式、字段拼写和类型。' :
-        reply?.call && reply?.answer ? '同时要求查工具和作答，执行器拒绝了这份决策' :
-        reply?.call ? '提出工具请求' : reply?.answer ? '给出回答' : '没有可用决策'}
+      <br />{describeRound(round)}
     </li>)}</ol>
     {run.error === 'step_budget_exceeded' && <p>检查每轮的 results。若每次都为空，先确认 buildInput 有没有传入 state.Observations。</p>}
     <p>{run.status === 'failed' ? '任务失败，原因是 ' + run.error : '任务完成，引用 ' + (run.answer.citations.join('、') || '0 条')}</p>
@@ -113,7 +113,7 @@ export default function AgentAdapterLesson({ lesson, guide }) {
   const [example, setExample] = useState('');
   return <section className="panel lesson-panel">
     <h2>{lesson.heading}</h2><p>{lesson.intro}</p>
-    <ConceptQuestion lesson={lesson} title="先猜，再验证" />
+    {lesson.Exercise ? <lesson.Exercise /> : <ConceptQuestion lesson={lesson} title="先猜，再验证" />}
     <h3>先在浏览器对照实验结果</h3>
     <p>选择一次已录制的本机运行，看看模型每一轮收到了什么。</p>
     <div className="concept-options">{Object.entries(lesson.examples).map(([key, label]) =>
