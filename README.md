@@ -1,56 +1,97 @@
-# Java × Go 后端学习项目
+# AI Agent 与 Go × Java 后端学习项目
 
-从计算订单金额开始，逐步做出订单 API，再让 Go 订单服务和 Java 通知服务通过 RabbitMQ 协作。每章都有可以运行的例子、预期结果和动手练习。
+围绕一家文具店做两个项目。先让商店助手查手册、核对资料、处理工具故障，再用 Go 和 Java 实现查库存、下单和发送通知。零基础可以直接用浏览器开始。
+
+**[开始 Agent 第 1 天](https://wohaidingdezhu.github.io/study-go/#/tasks/agent-loop)** · [继续上次的课](https://wohaidingdezhu.github.io/study-go/#/today) · [查名词解释](https://wohaidingdezhu.github.io/study-go/#/concepts/glossary) · [复习卡片](https://wohaidingdezhu.github.io/study-go/#/review)
 
 ## 今天练什么
 
-想配合视频学习，可以打开 [AI Agent 开发视频与 18 天练习](docs/agent-video-guide.md)。先看 Day 1 的中文讲解，再到练习页分清谁提出查询、谁执行工具。每日课内可展开当天的选看片段和自测题。
+第一次留 15 分钟，只做第 1 天。无需安装软件、注册模型账户或填写密钥。
 
-工作台默认从 AI Agent 开始。每天的入口、所需环境和验收标准见 [AI Agent 首周逐日计划](docs/agent-first-week.md)、[第 8～10 天](docs/agent-app-roadmap.md#首周之后的三次练习)、[第 11～14 天 Go 接口实验](docs/agent-http-lab.md)、[第 15 天独立排查](docs/agent-diagnosis.md)、[第 16 天工具结果配对](docs/agent-call-id.md)、[第 17 天模型回复检查](docs/agent-reply.md)和[第 18 天模型超时实验](docs/agent-timeout.md)。第一课用商店手册练工具调用，保存记录后再练检索与评估。也可以从首页切换到 Go × Java 后端路线，从查商品开始。想知道先学什么、每周要能做什么，打开 [12 周学习路线与概念讲义](docs/twelve-week-roadmap.md)。需要某个仓库实验的逐步命令时，可以查 [56 日练习手册](docs/day-by-day-study-plan.md#每天怎么执行)。
+1. 打开第一课，先猜“缓存掉线了，商品还能查吗？”点「看模型提出的请求」，找出工具名和要查的问题。
+2. 点「让执行器检查权限并查手册」。执行器是实际运行工具的程序。找到手册编号 `cache-fallback`，读出还能查询商品的条件。
+3. 选出有依据的回答，点「查看本次答复」。换成“如何烤面包？”，再查一次。工具完成了查询，这次找到了零条资料。
+4. 写下两次结果的区别，点「保存练习记录」。返回「今日学习」，首页会推荐最早还没保存记录的课。明天先闭卷回答，谁提出查询、谁执行工具、谁读取结果？
 
-想知道学到什么程度，可以从四次独立验收看起。第一关用同款分两行的购物车检验你能否自己写库存规则，后面再用接口变更、跨服务排错和 Agent 任务恢复检验工程能力。[学完能独立做什么](docs/day-by-day-study-plan.md#学完能独立做什么)
+**学习进度**　公网版把笔记和复习日期保存在当前浏览器。换设备或清除网站数据可能看不到原记录。本机工作台和命令行共用本机数据库，两边进度独立。只观看视频或打开讲义不会完成当天练习。
 
-学到下单重试、缓存、消息或 Agent 时，用当天实验的结果回答对应的项目追问。[项目模拟面试](docs/interview-practice.md)
+## Agent 18 天路线
 
-在线打开 [学习工作台](https://wohaidingdezhu.github.io/study-go/)，可以阅读材料、记录练习、做间隔复习。在线进度保存在当前浏览器。
+[配套视频与自测](docs/agent-video-guide.md)按天选看。第 1 天有中文讲解，后续包含中英文视频。课内可展开「配套视频与自测」。下表的天数仅适用于 Agent 路线。
 
-可以在 React 工作台查看任务、记录结果、做闭卷复习，并观察 Agent 的执行事件。从项目根目录运行以下命令，再打开 [本机工作台](http://127.0.0.1:4173)。网页与命令行共享本机进度。 [网页启动与排错](docs/study-system.md#react-工作台)
+| 学习日 | 从这里开始 | 动手需要什么 | 做完能解释什么 |
+| --- | --- | --- | --- |
+| 1～3 | [工具调用、检索与证据](docs/agent-first-week.md) | 浏览器 | 为什么查到了资料，回答仍可能有错 |
+| 4～5 | [写库存工具](labs/stack/cmd/agent-stock-lab/README.md) · [补一份手册](docs/agent-first-week.md#day-5-操作步骤) | Go 1.26+ | 库存为零和商品不存在怎样区分，新增资料是否真的生效 |
+| 6～7 | [恢复任务、发布和回滚](docs/agent-first-week.md#day-6-和-day-7-怎样验收) | Docker Compose、Python 3 | 中断后谁能接手，旧任务继续使用哪个版本 |
+| 8～10 | [权限、上下文和模型接入准备](docs/agent-app-roadmap.md#首周之后的三次练习) | 浏览器，运行工具测试用 Go | 工具被拒和工具报错差在哪里，下一轮要保留什么 |
+| 11～14 | [用 Go 接通模拟模型接口](docs/agent-http-lab.md) | 浏览器看回放，改代码用 Go | 一次查询为什么会发出两轮模型请求，怎样写测试 |
+| 15～16 | [独立排错](docs/agent-diagnosis.md) · [给工具结果配对](docs/agent-call-id.md) | 浏览器，Go 实验选做 | 同一个工具被调用两次，结果乱序回来怎么办 |
+| 17～18 | [检查回复格式](docs/agent-reply.md) · [定位超时](docs/agent-timeout.md) | 浏览器，Go 实验选做 | 收到 HTTP 200 后，为什么仍可能读不完正文或无法执行 |
+
+**实验范围**　网页用固定样例练判断。Go 实验会真实调用本机函数或临时 HTTP 服务，模型决策由固定规则生成。Docker 实验会把任务和执行记录写入 PostgreSQL。课程尚未接入外部大模型。想接入时先看[真实模型验收单](docs/agent-app-roadmap.md#真实模型接入的验收单)。
+
+## 在本机练习
+
+只用网页可以跳过这节。首次获取代码需要 Git，已有仓库直接进入项目根目录即可。下文命令适用于 macOS、Linux 或 WSL，除特别注明，均从能看到 `docs`、`web`、`labs` 的目录运行。
 
 ```bash
+git clone https://github.com/wohaidingdezhu/study-go.git
+cd study-go
+```
+
+### 用 Go 跑第一次工具调用
+
+安装 Go 1.26+ 后运行。第一次可能需要联网下载模块，无需先启动工作台和 Docker。
+
+```bash
+(cd labs/stack && go run ./cmd/agent-runtime trace ops-runbook-v1 'Redis 下线后商品查询怎么办？')
+```
+
+找到 `tool_requested → tool_completed → run_completed` 三个事件，再找回答引用的 `cache-fallback`。把问题换成“如何烤面包？”重跑，检查引用有什么变化。[Go 实验目录与命令](labs/stack/README.md)
+
+### 启动本机学习工作台
+
+需要 Node.js 18+、npm 和 Python 3.9+。只需首次安装或依赖变化时执行 `npm ci`。修改 React 源码后重新构建。
+
+```bash
+bash scripts/study-doctor.sh --profile web
 npm --prefix web ci
 npm --prefix web run build
 npm --prefix web start
 ```
 
-在终端运行 `python3 scripts/study.py today --agent`，按网页顺序看下一节 Agent 练习，复习提醒涵盖全部课程。本机网页和终端共用进度，公网网页的浏览器记录独立保存。
+看到启动地址后，保持终端运行，打开 [本机工作台](http://127.0.0.1:4173/)。按 Ctrl+C 停止。端口占用和进度说明见[工作台手册](docs/study-system.md#启动本机工作台)。要修改界面或检查上线结果，可看[前端目录说明](https://github.com/wohaidingdezhu/study-go/blob/main/web/README.md)和[发布流程](docs/study-system.md#提交后发布)。只有需要在本机「Agent 实验」提交持久化任务时才需要另启 [Agent Runtime](labs/agent-runtime/README.md#运行和查看)。
 
-也可以在终端查看下一项任务。初次可以在网页点「查询 1 号商品」，再用 Go 和 Java 查同一份库存。[后端基础讲义](docs/backend-first-lesson.md) [学习系统使用说明](docs/study-system.md)
+### 从终端接着学
 
-```bash
-python3 scripts/study.py today
-```
+用命令行记录进度只需要 Python 3.9+。另开终端进入仓库根目录，每次按需执行一条。
+
+| 我想做什么 | 命令 |
+| --- | --- |
+| 查看下一节 Agent 课 | `python3 scripts/study.py today --agent` |
+| 从后端基础开始查看全部任务中的下一项 | `python3 scripts/study.py today` |
+| 看第一课的练习与验收目标 | `python3 scripts/study.py practice agent-loop` |
+| 做完第一课后输入自己的观察 | `python3 scripts/study.py done agent-loop` |
+| 闭卷复习到期卡片 | `python3 scripts/study.py review` |
+
+本机练习记录保存在 `.study/progress.sqlite3`。使用 `--agent` 只改变推荐的练习，复习提醒仍包含所有课程。
 
 ## 项目与课程
 
-想先看懂整个后端怎么配合，可以跟着文具店买一本笔记本，从浏览器一直走到通知记录。讲义也列出了自己搭建时应先做哪一步、怎样判断做对了。[从零走通后端链路](docs/backend-zero-to-one.md)
+| 你现在需要什么 | 建议入口 |
+| --- | --- |
+| 从零理解后端 | [浏览器里查一件商品](https://wohaidingdezhu.github.io/study-go/#/tasks/read-product) · [一笔订单的完整链路](docs/backend-zero-to-one.md) · [后端基础讲义](docs/backend-first-lesson.md) |
+| 按时间规划 | [12 周总路线与概念讲义](docs/twelve-week-roadmap.md)看阶段目标，[56 日后端练习手册](docs/day-by-day-study-plan.md#每天怎么执行)查每日命令。两份计划各自编号，按主题选用 |
+| 写 Go 和 Java | [Go 入门](go/README.md) · [Java 入门](java/README.md) · [代码知识对照](docs/code-foundations.md) · [双语言练习](exercises/README.md) |
+| 做实战 | [双语言 HTTP 契约测试](docs/08-tests.md#自动验证-http-契约) · [等待与取消](docs/concurrency-and-cancellation.md) · [Electron 商品查询](labs/electron-orders/README.md) |
+| 扩展 Agent | [与后端合并学习](docs/agent-app-roadmap.md) · [任务恢复与发布](labs/agent-runtime/README.md) · [Agent Infra](docs/agent-infra-roadmap.md) |
+| 验证掌握程度 | [后端练习与自测](docs/study-workbook.md) · [四次独立验收](docs/day-by-day-study-plan.md#学完能独立做什么) · [项目模拟面试](docs/interview-practice.md) |
+| 对照岗位和开源项目 | [后端能力地图](docs/backend-job-roadmap.md) · [Go 路线](docs/go-roadmap.md) · [GitHub 项目参考](docs/github-study-references.md) |
 
-[Go × Java 后端招聘能力地图](docs/backend-job-roadmap.md)将公开岗位样本映射到可验证的练习。Java 可用 [Spring Boot + MySQL](labs/spring-orders/README.md) 实现与 Go 相同的订单契约。
+### 后端 18 章
 
-AI Agent 可以沿同一个订单项目一起学习。优先学 Agent 时，先走 [Go × Java × AI Agent 合并路线](docs/agent-app-roadmap.md)，用自选问题观察工具调用、检索、结果回填和评估。继续用 [Go Agent Runtime](labs/agent-runtime/README.md) 练任务恢复、发布门禁、版本回滚和事件审计，岗位进阶见 [AI Agent Infra](docs/agent-infra-roadmap.md)。
-
-第一次学后端，可以先完成第 01、02 章。先对照两边的代码，再发一次 HTTP 请求，顺着代码找到处理它的地方。到第 03 章再用 Docker，跟着一笔订单理解每个组件的作用。已经看到了浏览器里的商品 JSON，可以直接做[第 02 章的读取练习](docs/02-http.md#先读懂浏览器里的-json)。
-
-跑通两套商品接口后，接着做 [Electron × Go × Java 商品查询](labs/electron-orders/README.md)。从同一次点击追踪桌面 IPC 和两次后端 HTTP 请求，按请求 ID 对照两边日志。
-
-准备开始时，打开 [18 次学习任务和自测](docs/study-workbook.md)。要了解每一阶段对应哪些岗位能力，可以看 [Go 后端学习路线](docs/go-roadmap.md)。路线把公开岗位要求映射到五个学习阶段，每个阶段都有能亲手验证的目标。刚完成第 02 章，可以先跑第 08、09 章，再深入数据和分布式实验。
-
-想直接动手时，打开 [Java / Go 对照练习](exercises/README.md)，先运行测试，再补函数。可以在 [GitHub 项目对照](docs/github-study-references.md) 查看练习设计参考。
-
-读代码时遇到值、引用、集合复制、错误原因或资源释放，可以打开 [Go / Java 代码知识加练](docs/code-foundations.md)，用相同输出对照两种语言的实现。
-
-学习 goroutine、Future、超时或任务取消时，可以继续做 [并发、等待与取消实验](docs/concurrency-and-cancellation.md)，对照任务交付结果和执行收尾的时间线。
-
-跑通下单后，按 [双语言 HTTP 契约测试](docs/08-tests.md#自动验证-http-契约) 自动检查 JSON、请求头、拒绝后的库存和幂等重放。测试各自准备独立的内存数据，可以反复运行。
+这里的序号是后端章节号。初学先读第 01、02 章，跑通商品接口后可先做第 08、09 章。到第 03 章再准备 Docker。已经见过商品 JSON，可以直接做[读取练习](docs/02-http.md#先读懂浏览器里的-json)。
 
 | 顺序 | 学习内容 | 可以做什么 |
 | --- | --- | --- |
@@ -86,7 +127,7 @@ AI Agent 可以沿同一个订单项目一起学习。优先学 Agent 时，先�
 | 订单容器实验 | `bash scripts/study-doctor.sh --docker` |
 | Agent 容器实验与本机调试 | `bash scripts/study-doctor.sh --profile agent --docker` |
 
-工作台检查 Node.js 18+ 和 Python 3.9+，Electron 检查 Node.js 22.12+，Agent 检查 Go 1.26+。`--docker` 增加 Compose 和引擎连接检查，也可以与其他阶段组合。运行 `--help` 可查看参数。
+工作台检查 Node.js 18+、npm 和 Python 3.9+。Electron 还会检查后端基础环境、Node.js 22.12+ 和 npm。Agent 检查 Go 1.26+、Python 3.9+ 和 curl。`--docker` 增加 Compose 和引擎连接检查，也可以与其他阶段组合。运行 `--help` 可查看参数。
 
 构建带 Agent 回放的静态工作台时，分别运行 `--profile web` 和 `--profile agent`，确认网页工具与回放生成工具都已准备好。
 
@@ -124,7 +165,7 @@ java java/src/main/java/study/Basics.java
 
 ## 对比两个 HTTP 服务
 
-分别在两个终端启动。看到终端打印地址，就可以用另一个终端访问。服务会一直等新请求，按 Ctrl+C 可以结束它。
+分别在两个终端启动。两套服务各自保存内存库存，在 Go 里下单不会扣掉 Java 的库存。看到终端打印地址，就可以用另一个终端访问。服务会一直等新请求，按 Ctrl+C 可以结束它。
 
 ```bash
 (cd go && go run ./cmd/orders)
@@ -139,6 +180,11 @@ mvn -q -f java/pom.xml compile exec:java -Dexec.mainClass=study.OrderServer
 ```bash
 curl http://127.0.0.1:8080/products/1
 curl http://127.0.0.1:8081/products/1
+```
+
+下面的并发测试会创建订单。只查商品时可以停在上一步。
+
+```bash
 python3 scripts/check-orders.py http://127.0.0.1:8080
 python3 scripts/check-orders.py http://127.0.0.1:8081
 ```
@@ -176,7 +222,9 @@ docker compose -f labs/stack/compose.yaml logs --tail=30 api relay notifications
 docker compose -f labs/stack/compose.yaml down
 ```
 
-停止后保留 PostgreSQL 和 RabbitMQ 的实验数据。需要重做整套实验时，在结束当前练习后执行 `docker compose -f labs/stack/compose.yaml down -v`，清空这两个实验卷并重新启动。
+停止后保留 PostgreSQL 和 RabbitMQ 的实验数据。**仅当确定可以删除这套实验的数据时**，执行 `docker compose -f labs/stack/compose.yaml down -v` 删除两个数据卷。要重新初始化，再运行上面的 `up` 命令。
+
+## 后端代码入口
 
 | 代码入口 | 对照重点 |
 | --- | --- |

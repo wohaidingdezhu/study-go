@@ -2,7 +2,9 @@
 
 在同一套订单系统里练接口实现、业务规则验证和故障定位。每次先预测结果，再执行一个小改动，用测试或观测反馈纠正。做完以后关掉源码，用自己的话说清原因，并在几天后从记忆重做。
 
-每天的具体安排见 [Day 1–Day 56 学习计划](day-by-day-study-plan.md)。计划按学习日拆解操作，工作台按任务保存验收证据，达到验收时可根据计划末尾的任务对照表记录完成。
+工作台默认打开 [Agent 今日学习](https://wohaidingdezhu.github.io/study-go/#/today)。从[首周计划](agent-first-week.md)开始，或打开[逐日视频与练习](agent-video-guide.md)。本机用 `python3 scripts/study.py today --agent` 查看下一节 Agent 课，提醒的复习卡仍覆盖全部课程。
+
+后端路线另有 [Day 1–Day 56 学习计划](day-by-day-study-plan.md)。两个计划各自编号。工作台按任务保存验收证据，可根据计划末尾的任务对照表记录完成。
 
 ## React 工作台
 
@@ -106,7 +108,7 @@ python3 scripts/study.py today
 
 完成 HTTP 的第一轮对照后，可以做 [Electron × Go × Java 商品查询](../labs/electron-orders/README.md)。继续使用刚启动的两个服务，按请求 ID 追踪桌面 IPC 和后端 HTTP。用 `python3 scripts/study.py practice electron-ipc` 查看验收条件。
 
-同一阶段也可以进入 [AI Agent 合并路线](agent-app-roadmap.md)，先用 `practice agent-loop` 看工具循环，再用 `agent-context` 比较检索与上下文，用 `agent-evaluation` 检查证据和权限。前三项使用确定性模型适配器，可以在 Go 依赖准备好后离线练习。
+同一阶段也可以进入 [AI Agent 合并路线](agent-app-roadmap.md)，先用 `practice agent-loop` 看工具循环，再用 `agent-context` 比较检索与上下文，用 `agent-evaluation` 核对回答依据。前三课用浏览器就能完成。第 8 天的 `agent-tool-policy` 另有工具权限实验。
 
 ## 主线和实战验收
 

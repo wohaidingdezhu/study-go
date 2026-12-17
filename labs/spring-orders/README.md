@@ -22,9 +22,10 @@ curl -i http://127.0.0.1:18085/orders \
   -d '{"productId":1,"quantity":2}'
 ```
 
-在新库首次执行时预期得到 `201` 和 `Location`，原样重试返回 `200` 和相同订单。复用键改参数返回 `409 idempotency_conflict`。库存只扣一次。可用以下命令核对访问日志。
+在新库首次执行时预期得到 `201` 和 `Location`，原样重试返回 `200` 和相同订单。复用键改参数返回 `409 idempotency_conflict`。库存只扣一次。用下面的第一条命令复查库存，刚初始化的商品应从 5 变成 3。再对照访问日志和订单列表，确认只新增了一笔订单。
 
 ```bash
+curl -fsS http://127.0.0.1:18085/products/1
 docker compose -f labs/spring-orders/compose.yaml logs --tail 40 api
 curl -fsS 'http://127.0.0.1:18085/orders?limit=2'
 ```

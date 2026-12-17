@@ -39,7 +39,28 @@ docker compose -f labs/agent-runtime/compose.yaml up --build --wait
 curl -fsS http://127.0.0.1:18084/releases
 ```
 
-从 [React 学习工作台](../../docs/study-system.md#react-工作台) 的「Agent 实验」也能提交问题、按版本试跑、按任务 ID 回看结果，展开每一步的事件数据。
+打开[本机 React 工作台](../../docs/study-system.md#react-工作台) 的「Agent 实验」，也能提交问题、按版本试跑、按任务 ID 回看结果，展开每一步的事件数据。
+
+## 先提交并查看一条任务
+
+提交一次 RabbitMQ 排查任务。响应中的 `id` 用于查询任务，`Location` 响应头也会给出对应的路径。
+
+```bash
+curl -i http://127.0.0.1:18084/runs \
+  -H 'Content-Type: application/json' \
+  -H 'Idempotency-Key: demo-rabbitmq-1' \
+  -d '{"input":"RabbitMQ 通知积压，怎样看 outbox？"}'
+```
+
+另开终端或继续在当前终端操作。下面三个命令中的 `1` 都要替换为刚才返回的 `id`。轮询到 `succeeded` 后，查看 `state.answer.citations`，应包含 `outbox-backlog`。事件列表中 `tool_completed` 还会给出工具读到的手册片段。
+
+```bash
+curl -fsS http://127.0.0.1:18084/runs/1
+curl -fsS http://127.0.0.1:18084/runs/1/events
+curl -fsS 'http://127.0.0.1:18084/runs/1/events?after=2'
+```
+
+省略 `release` 时，新任务采用当时的默认版本。同一 `Idempotency-Key` 搭配相同的问题，省略版本重试会返回原任务，即使默认版本已经切换。复用这个键提交不同的问题或指定不同版本会得到 `409`。想提交一条独立任务时，换一个键即可。
 
 ## 逐步查看构建回放
 
@@ -57,6 +78,8 @@ python3 -m http.server 4176 --bind 127.0.0.1 --directory web/dist-pages
 ```
 
 ## 取消运行中的任务
+
+上一步的任务如果已经完成，请换一个幂等键再提交一条。任务可能很快结束，若想稳定复现取消过程，可直接用文末的隔离验收脚本。
 
 在本机学习工作台提交问题后，任务状态是「排队中」或「执行中」时可以点「取消任务」。也可以在终端对同一个任务发出空 POST，把示例中的 `1` 换成仍在执行的任务 ID。
 
@@ -80,25 +103,6 @@ curl -i -X POST http://127.0.0.1:18084/runs/2/retry
 首次请求返回 `202` 和新任务的 `Location`，重复请求返回 `200` 和同一地址。正在排队、执行中或已成功的任务返回 `409 run_not_retryable`，不存在的任务返回 `404`。原版本已经退役时，可读取已创建的重试。再创建新尝试会返回 `409 retry_release_unavailable`。如果新任务也失败，可以继续重试新任务。
 
 新任务从空检查点开始，并使用原问题和原发布版本。数据库对 `retry_of` 建立唯一约束，并在同一事务中写入新任务及首条事件。这样并发请求只会产生一个直接重试，原任务和事件仍可追溯。故障恢复则沿用同一任务的检查点。 [重试实现](../stack/agentruntime/store.go)
-
-提交一次 RabbitMQ 排查任务。响应中的 `id` 用于查询任务，`Location` 响应头也会给出对应的路径。
-
-```bash
-curl -i http://127.0.0.1:18084/runs \
-  -H 'Content-Type: application/json' \
-  -H 'Idempotency-Key: demo-rabbitmq-1' \
-  -d '{"input":"RabbitMQ 通知积压，怎样看 outbox？"}'
-```
-
-把 `1` 替换为刚才返回的 `id`。轮询到 `succeeded` 后，查看 `state.answer.citations`，应包含 `outbox-backlog`。事件列表中 `tool_completed` 还会给出工具读到的手册片段。
-
-```bash
-curl -fsS http://127.0.0.1:18084/runs/1
-curl -fsS http://127.0.0.1:18084/runs/1/events
-curl -fsS 'http://127.0.0.1:18084/runs/1/events?after=2'
-```
-
-省略 `release` 时，新任务采用当时的默认版本。同一 `Idempotency-Key` 搭配相同的问题，省略版本重试会返回原任务，即使默认版本已经切换。复用这个键提交不同的问题或指定不同版本会得到 `409`。想提交一条独立任务时，换一个键即可。
 
 ## 翻看任务历史
 
