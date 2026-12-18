@@ -147,6 +147,30 @@ class ReviewSyncTests(unittest.TestCase):
         self.assertEqual(handler.study_data("/api/study", {})["upcoming"],
                          {"date": "2099-01-03", "count": len(task["cards"])})
 
+    def test_agent_checks_and_next_review_are_scoped_to_one_lesson(self):
+        tasks, cards = load_deck()
+        handler = object.__new__(StudyHandler)
+        handler.server = SimpleNamespace(db_path=self.path, deck=(tasks, cards))
+        handler.command = "GET"
+        for task_id in ("agent-loop", "agent-context", "read-product"):
+            record_practice(self.db, tasks[task_id], "练习证据")
+        snapshot = handler.study_data("/api/study", {})
+        for row in snapshot["due"]:
+            self.assertNotIn("checks", row)
+            self.assertNotIn("answer", row)
+            if row["taskId"].startswith("agent-"):
+                solution = handler.study_data("/api/review/" + row["id"], {})
+                self.assertEqual(solution["checks"], cards[row["id"]][1]["checks"])
+        with self.db:
+            self.db.execute("UPDATE review SET due='2099-03-04'")
+            self.db.execute("UPDATE review SET due='2099-03-06' WHERE card_id='agent-loop-status'")
+        snapshot = handler.study_data("/api/study", {})
+        plans = {row["id"]: row["upcoming"] for row in snapshot["tasks"]}
+        self.assertEqual(plans["agent-loop"], {"date": "2099-03-04", "count": 1})
+        self.assertEqual(plans["agent-context"], {"date": "2099-03-04", "count": 2})
+        self.assertIsNone(plans["agent-evaluation"])
+        self.assertEqual(snapshot["upcoming"], {"date": "2099-03-04", "count": 4})
+
     def test_old_progress_and_two_editors(self):
         # 从升级前真实的表结构开始，分别用网页和 CLI 共用的写入函数保存。
         old = Path(self.directory.name) / "old.sqlite3"

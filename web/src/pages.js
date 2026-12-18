@@ -13,7 +13,10 @@ function dateAfter(days = 0) {
 
 function readProgress() {
   try {
-    return JSON.parse(localStorage.getItem(storageKey)) ?? { notes: {}, reviews: {} };
+    // 早期版本可能只保存了笔记。先补空表，再由学习快照为已有笔记补卡。
+    const progress = JSON.parse(localStorage.getItem(storageKey)) ?? { notes: {} };
+    progress.reviews ??= {};
+    return progress;
   } catch {
     throw new Error('无法读取此浏览器的学习进度，请检查浏览器存储设置。');
   }
@@ -88,12 +91,24 @@ export async function pagesRequest(path, options) {
     const { notes, reviews } = latest;
     const scheduled = Object.entries(reviews).filter(([id]) => cards.has(id))
       .sort(([idA, a], [idB, b]) => a.date.localeCompare(b.date) || idA.localeCompare(idB));
-    const upcoming = scheduled.find(([, review]) => review.date > today)?.[1].date;
+    // 卡片已按日期升序排列。每课只统计最近那一天，不混入其他课或更晚的卡片。
+    const byTask = new Map();
+    let upcoming = null;
+    for (const [id, { date }] of scheduled) {
+      if (date <= today) continue;
+      const taskId = cards.get(id).taskId;
+      upcoming ??= { date, count: 0 };
+      if (date === upcoming.date) upcoming.count++;
+      if (!byTask.has(taskId)) byTask.set(taskId, { date, count: 0 });
+      const next = byTask.get(taskId);
+      if (date === next.date) next.count++;
+    }
     return {
       tasks: deck.map(({ cards: _cards, ...task }) => ({
         ...task, note: notes[task.id] ?? null, revision: noteRevision(latest, task.id),
+        upcoming: byTask.get(task.id) ?? null,
       })),
-      upcoming: upcoming ? { date: upcoming, count: scheduled.filter(([, review]) => review.date === upcoming).length } : null,
+      upcoming,
       due: scheduled.filter(([, review]) => review.date <= today)
         .map(([id, review]) => ({ id, question: cards.get(id).question, task: cards.get(id).task, taskId: cards.get(id).taskId, ...review })),
     };
@@ -120,9 +135,9 @@ export async function pagesRequest(path, options) {
     });
   }
   if (action === 'review' && cards.has(id)) {
-    const { answer, repair, question, task, taskId } = cards.get(id);
+    const { answer, repair, checks, question, task, taskId } = cards.get(id);
     // 当场重答只读取这张卡。刷新纠错页也不会再次评分或移动日期。
-    if (options?.method !== 'POST') return { answer, repair, question, task, taskId, nextDue: readProgress().reviews[id]?.date ?? null };
+    if (options?.method !== 'POST') return { answer, repair, checks, question, task, taskId, nextDue: readProgress().reviews[id]?.date ?? null };
     const { date, streak, correct } = JSON.parse(options.body);
     return writeProgress(({ reviews }) => {
       const previous = reviews[id];

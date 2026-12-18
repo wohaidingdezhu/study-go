@@ -9,6 +9,7 @@ import OrderJourney from './OrderJourney.jsx';
 import LastItemLab from './LastItemLab.jsx';
 import CacheReadLab from './CacheReadLab.jsx';
 import RepairReview from './RepairReview.jsx';
+import ReviewAnswer from './ReviewAnswer.jsx';
 import { changeDraft, draftStorageKey, loadDrafts } from './note-drafts.js';
 import SourceGuide from './SourceGuide.jsx';
 import AgentTask, { agentNoteHints } from './AgentTask.jsx';
@@ -136,11 +137,20 @@ function App() {
       setRoute(currentRoute());
       window.scrollTo(0, 0);
     };
-    const refreshOnFocus = () => void refresh();
+    // 跨过午夜时重新读取到期卡片。按本地日历计算下一天，避免夏令时切换带来的偏差。
+    let rollover;
+    const refreshOnFocus = () => {
+      window.clearTimeout(rollover);
+      const midnight = new Date();
+      midnight.setHours(24, 0, 0, 0);
+      rollover = window.setTimeout(refreshOnFocus, Math.max(1000, midnight.getTime() - Date.now()));
+      void refresh();
+    };
     window.addEventListener('hashchange', routeChanged);
     window.addEventListener('focus', refreshOnFocus);
-    void refresh();
+    refreshOnFocus();
     return () => {
+      window.clearTimeout(rollover);
       window.removeEventListener('hashchange', routeChanged);
       window.removeEventListener('focus', refreshOnFocus);
     };
@@ -345,6 +355,8 @@ function Review({ due, upcoming, refresh, scope, nextAgent, openRepair }) {
     {card && <ReviewCard key={`${card.id}-${card.date}`} card={card} refresh={refresh} scopeId={scope?.id} openRepair={openRepair} onGraded={setFeedback} />}
     {scope && <a className="subtle-link" href="#/review">查看全部到期卡片（{due.length} 张） →</a>}
     {!card && scope && <section className="panel empty"><h2>本课今天没有待复习的卡片</h2>
+      {scope.upcoming && <p>本课下次复习在 <time dateTime={scope.upcoming.date}>{scope.upcoming.date}</time>，有 {scope.upcoming.count} 张卡片到期。</p>}
+      {!scope.note && !scope.upcoming && <p>回到本课完成练习并保存记录，就可以开始复习。</p>}
       <div className="actions"><a className="btn" href={'#/tasks/' + scope.id}>返回本课</a>{scope.id.startsWith('agent-') && <AgentContinue next={nextAgent} />}</div></section>}
     {!card && !scope && (upcoming
       ? <section className="panel empty"><h2>今天的复习已完成</h2><p>下一次是 <time dateTime={upcoming.date}>{upcoming.date}</time>，有 {upcoming.count} 张卡片到期。</p><a className="btn" href="#/today">回到今日学习</a></section>
@@ -385,7 +397,7 @@ function ReviewCard({ card, refresh, onGraded, scopeId, openRepair }) {
         placeholder="先合上资料，用自己的话写一句，也可以直接口述。" onChange={event => setResponse(event.target.value)} />
       <div className="actions"><button className="btn primary" onClick={reveal} disabled={busy}>揭晓要点</button></div></> : <>
       {response.trim() && <div className="answer"><h3>我的回答</h3><p>{response}</p></div>}
-      <div className="answer"><h3>参考要点</h3><p>{solution.answer}</p></div>
+      <ReviewAnswer solution={solution} />
       <div className="actions"><button className="btn" disabled={busy} onClick={() => grade(false)}>需要再练</button><button className="btn primary" disabled={busy} onClick={() => grade(true)}>独立答全</button></div>
     </>}
   </section>;

@@ -117,3 +117,14 @@ export function firstAgentReview(due) {
   }
   if (first) return { ...first, count: due.filter(card => card.taskId === first.taskId).length };
 }
+
+// 首页只提醒 Agent 课。不同课可能在同一天到期，合计这一天需要复习的张数。
+export function nextAgentReview(tasks) {
+  let next = null;
+  for (const { id, upcoming } of tasks) {
+    if (!upcoming || !agentDay(id)) continue;
+    if (!next || upcoming.date < next.date) next = { ...upcoming };
+    else if (upcoming.date === next.date) next.count += upcoming.count;
+  }
+  return next;
+}

@@ -2,7 +2,7 @@ import { useState } from 'react';
 import ConceptQuestion from './ConceptQuestion.jsx';
 
 import { agentDay, agentLessons, agentStages, videoGuidePath } from './agent-path.js';
-import { dailyPractice, firstAgentReview } from './agent-daily.js';
+import { dailyPractice, firstAgentReview, nextAgentReview } from './agent-daily.js';
 import { sections } from './glossary.js';
 
 // 每日课和名词词典显示同一份定义与判断题，方便从任务回到概念复习。
@@ -33,6 +33,7 @@ export function AgentWarmup({ taskId, retry = false }) {
 
 export function AgentPath({ data, drafts, guideURL, reviewURL, next }) {
   const review = firstAgentReview(data.due);
+  const upcoming = !review && nextAgentReview(data.tasks);
   const unfinished = data.tasks.filter(task => drafts[task.id]);
   const stage = agentStages.find(group => group.lessons.includes(next)) ?? agentStages.at(-1);
   const completed = new Set(data.tasks.filter(task => task.note).map(task => task.id));
@@ -43,6 +44,7 @@ export function AgentPath({ data, drafts, guideURL, reviewURL, next }) {
       <a href={reviewURL(null, review.taskId)}>先复习 Day {review.day} · {review.count} 张到期卡片 →</a>
       <span>{agentLessons[review.day - 1][1]}</span>
     </aside>}
+    {upcoming && <p className="daily-upcoming">今天的 Agent 复习已完成。下次复习在 <time dateTime={upcoming.date}>{upcoming.date}</time>，共 {upcoming.count} 张卡片。</p>}
     <section className="panel lesson-panel">
       {next ? <>
         <h2>Day {agentDay(next[0])} · {next[1]}</h2>

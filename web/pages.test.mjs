@@ -4,7 +4,7 @@ import test from 'node:test';
 import { build } from 'esbuild';
 import { agentDay, agentLessons, agentStages, dailyVideo, nextAgentLesson, videoGuidePath } from './src/agent-path.js';
 import { describeRound, validReport } from './src/model-report.js';
-import { dailyPractice, firstAgentReview } from './src/agent-daily.js';
+import { dailyPractice, firstAgentReview, nextAgentReview } from './src/agent-daily.js';
 
 test('each Agent lesson has a distinct browser warmup, feedback and setup guidance', () => {
   const ids = agentLessons.map(([id]) => id);
@@ -181,6 +181,49 @@ function browserProgress(progress, locks = { request: (_key, commit) => commit()
   };
   return { read: () => JSON.parse(value), writeCount: () => writes };
 }
+
+test('legacy notes without a review table are retained when adding the first cards', async () => {
+  const notes = { 'agent-loop': '查过手册，工具查完但没有匹配' };
+  const storage = browserProgress({ notes });
+  const snapshot = await pagesRequest('/api/study');
+  assert.equal(snapshot.due.length, 2);
+  assert.deepEqual(storage.read().notes, notes);
+  assert.equal(Object.keys(storage.read().reviews).length, 2);
+  await pagesRequest('/api/study');
+  assert.equal(storage.writeCount(), 1);
+});
+
+test('all Agent review points are available only after reveal and never change scores', async () => {
+  const storage = browserProgress({ notes: Object.fromEntries(agentLessons.map(([id]) => [id, '学习记录'])), reviews: {} });
+  const { due } = await pagesRequest('/api/study');
+  const writes = storage.writeCount();
+  const cards = deck.filter(task => agentDay(task.id)).flatMap(task => task.cards);
+  assert.equal(due.length, cards.length);
+  for (const card of due) {
+    assert.ok(!('checks' in card) && !('answer' in card));
+    const solution = await pagesRequest('/api/review/' + card.id);
+    assert.deepEqual(solution.checks, cards.find(entry => entry.id === card.id).checks);
+    assert.ok(solution.checks.length >= 2 && solution.checks.every(point => point.trim()), card.id);
+    assert.equal(new Set(solution.checks).size, solution.checks.length);
+  }
+  assert.equal(storage.writeCount(), writes);
+});
+
+test('next Agent review combines the earliest day only and keeps per-course counts separate', async () => {
+  const reviews = {
+    'agent-loop-feedback': { date: '2099-03-04', streak: 1 },
+    'agent-loop-status': { date: '2099-03-06', streak: 2 },
+    'agent-context-no-match': { date: '2099-03-04', streak: 1 },
+    'agent-context-retrieval': { date: '2099-03-04', streak: 1 },
+    [existing.id]: savedSchedule,
+  };
+  browserProgress({ notes: {}, reviews });
+  const { tasks, upcoming } = await pagesRequest('/api/study');
+  assert.deepEqual(upcoming, { date: savedSchedule.date, count: 1 });
+  assert.deepEqual(nextAgentReview(tasks), { date: '2099-03-04', count: 3 });
+  assert.deepEqual(tasks.find(t => t.id === 'agent-loop').upcoming, { date: '2099-03-04', count: 1 });
+  assert.equal(nextAgentReview(tasks.filter(t => !agentDay(t.id))), null);
+});
 
 test('completed task gains new cards while evidence and existing schedules stay saved', async () => {
   const storage = browserProgress({

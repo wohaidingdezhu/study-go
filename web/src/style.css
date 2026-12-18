@@ -126,6 +126,12 @@ input, select { min-height: 41px; }
 .question-card h2 { font-size: clamp(17px, 2.4vw, 25px); margin: 17px 0; line-height: 1.5; }
 .answer { padding: 15px; background: #f0f5ed; border: 1px solid #e5eee3; border-radius: 9px; margin: 14px 0; }
 .answer h3 { font-size: 14px; margin-bottom: 7px; }
+.review-checks fieldset { min-width: 0; padding: 0; border: 0; margin: 0; }
+.review-checks legend { font-weight: 700; padding: 0; margin-bottom: 8px; }
+.review-checks input { accent-color: var(--green); }
+.review-checks span { overflow-wrap: anywhere; }
+.review-checks fieldset p, .review-checks > p, .daily-upcoming { color: var(--muted); font-size: 14px; line-height: 1.7; }
+.review-checks details { margin-top: 12px; font-size: 14px; line-height: 1.7; }
 .answer p { margin-bottom: 0; color: #345241; white-space: pre-wrap; overflow-wrap: anywhere; }
 .answer .tag { margin: 9px 7px 0 0; background: #dfece0; }
 .agent-offline { margin-bottom: 15px; }

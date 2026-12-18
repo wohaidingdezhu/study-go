@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import ReviewAnswer from './ReviewAnswer.jsx';
 
 export default function RepairReview({ id, request, returnURL, firstResponse }) {
   const [card, setCard] = useState(null);
@@ -31,7 +32,7 @@ export default function RepairReview({ id, request, returnURL, firstResponse }) 
           {step === 'compare' && <>
             {firstResponse?.trim() && <div className="answer"><h3>第一次回答</h3><p>{firstResponse}</p></div>}
             {response.trim() && <div className="answer"><h3>这次回答</h3><p>{response}</p></div>}
-            <div className="answer"><h3>参考要点</h3><p>{card.answer}</p></div></>}
+            <ReviewAnswer solution={card} retry /></>}
           <div className="actions">
             {step === 'recall' ? <button className="btn primary" onClick={() => setStep('compare')}>对照参考要点</button> :
               <a className="btn primary" href={returnURL}>回到复习队列 →</a>}

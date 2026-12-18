@@ -2,7 +2,7 @@
 """从本机提供 React、学习进度和可选的 Agent 实验接口。"""
 
 import argparse
-from collections import Counter
+from collections import Counter, defaultdict
 from contextlib import closing
 from datetime import date
 import http.client
@@ -27,6 +27,12 @@ AGENT_PATHS = {
 }
 GUIDE_DIRS = {"docs", "exercises", "go", "java", "labs", "scripts"}
 GUIDE_TYPES = {".md", ".go", ".java", ".py", ".sh", ".sql", ".lua", ".yaml", ".xml", ".cjs", ".js"}
+
+
+def next_review(counts):
+    """只返回最近一次的日期和当天张数，后续日期不计入本次。"""
+    first = min(counts, default=None)
+    return {"date": first, "count": counts[first]} if first else None
 
 
 class RequestError(Exception):
@@ -103,18 +109,23 @@ class StudyHandler(BaseHTTPRequestHandler):
                                 db.execute("SELECT task_id, evidence, revision FROM practice")}
                     queue = due_cards(db, cards)
                     # 只统计现有课程里的卡片。已下架的题仍可保留历史进度。
-                    counts = Counter(due for card_id, due in db.execute(
+                    counts = Counter()
+                    by_task = defaultdict(Counter)
+                    for card_id, due in db.execute(
                         "SELECT card_id, due FROM review WHERE due > ?", (date.today().isoformat(),)
-                    ) if card_id in cards)
-                    upcoming = min(counts, default=None)
+                    ):
+                        if card_id in cards:
+                            counts[due] += 1
+                            by_task[cards[card_id][0]["id"]][due] += 1
                 return {
                     "tasks": [{**{key: task[key] for key in ("id", "title", "guide", "practice", "evidence")},
                                "note": evidence.get(task["id"], (None, 0))[0],
+                               "upcoming": next_review(by_task[task["id"]]),
                                "revision": evidence.get(task["id"], (None, 0))[1]} for task in tasks.values()],
                     "due": [{"id": card_id, "taskId": cards[card_id][0]["id"], "task": cards[card_id][0]["title"],
                              "question": cards[card_id][1]["question"], "date": due, "streak": streak}
                             for card_id, streak, due in queue],
-                    "upcoming": {"date": upcoming, "count": counts[upcoming]} if upcoming else None,
+                    "upcoming": next_review(counts),
                 }
             if path.startswith("/api/practice/") and self.command == "POST":
                 task_id = path.removeprefix("/api/practice/")
@@ -140,6 +151,7 @@ class StudyHandler(BaseHTTPRequestHandler):
                     # 重新作答只读取已安排的日期，正式评分仍走下面的版本检查。
                     schedule = db.execute("SELECT due FROM review WHERE card_id = ?", (card_id,)).fetchone()
                     return {"answer": card["answer"], "repair": card["repair"], "question": card["question"],
+                            **({"checks": card["checks"]} if "checks" in card else {}),
                             "task": task["title"], "taskId": task["id"], "nextDue": schedule[0] if schedule else None}
                 payload = self.read_json()
                 streak, due, correct = payload.get("streak"), payload.get("date"), payload.get("correct")

@@ -148,6 +148,9 @@ def review(db, cards, limit):
         if input("闭卷说出答案或写下结果。回车看要点，输入 q 退出：").strip().lower() == "q":
             return
         print(card["answer"])
+        # 先独立回忆，再逐条核对。查看要点本身不会给卡片评分。
+        for point in card.get("checks", []):
+            print(f"  □ {point}")
         while True:
             grade = input("1 = 独立答全，0 = 卡住或漏掉关键点，q = 退出：").strip().lower()
             if grade in {"0", "1", "q"}:
