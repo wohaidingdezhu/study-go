@@ -215,6 +215,7 @@ var runbooks = []struct {
 	{[]string{"postgres", "数据库", "503", "readiness", "readyz"}, Evidence{"database-readiness", "先比较 /livez 和 /readyz。若进程能响应而就绪返回 503，检查 PostgreSQL 连接。恢复后确认就绪返回 200，再查订单。"}},
 	{[]string{"rabbitmq", "outbox", "通知", "积压", "队列"}, Evidence{"outbox-backlog", "用订单 ID 对照 outbox 的 published_at。未发布时检查 relay 与 RabbitMQ；已发布时检查队列积压、消费者和通知表。"}},
 	{[]string{"重复", "幂等", "重放", "超时重试"}, Evidence{"order-idempotency", "使用相同 Idempotency-Key 和原参数重试下单。核对两个响应中的订单 ID，并检查库存只扣一次。"}},
+	// Day 5：在这里追加一条打印机手册。同一台设备的几个叫法放在同一个关键词列表里。
 }
 
 func retrieveRunbook(ctx context.Context, query string) ([]Evidence, error) {

@@ -8,6 +8,33 @@ import { dailyPractice, firstAgentReview, nextAgentReview } from './src/agent-da
 
 import { checkStock, readStockRun, stockCases, stockRules } from './src/stock-lab.js';
 
+import { evaluatePrinter, printerEntry, printerKeywords } from './src/printer-lab.js';
+
+const printer = JSON.parse(await readFile(new URL('../labs/stack/agentruntime/testdata/printer.json', import.meta.url), 'utf8'));
+
+test('printer retrieval distinguishes missed aliases, unrelated devices and overlapping terms', () => {
+  const check = input => evaluatePrinter(printer, printerKeywords(input).keywords);
+  const narrow = check('蓝色标签打印机');
+  assert.deepEqual(narrow.rows.map(row => row.verdict), ['通过', '漏检', '通过', '通过']);
+  assert.deepEqual([narrow.correctHits, narrow.totalHits, narrow.relevant], [1, 1, 2]);
+  const broad = check('打印机');
+  assert.deepEqual(broad.rows.map(row => row.verdict), ['通过', '漏检', '误检', '通过']);
+  assert.deepEqual([broad.correctHits, broad.totalHits, broad.relevant], [1, 2, 2]);
+  assert.equal(check('不相关').totalHits, 0);
+  const both = check('蓝色标签打印机，蓝标机、标签打印机');
+  assert.equal(both.passed, 4);
+  assert.equal(both.rows[0].hits.length, 2);
+  assert.equal(both.totalHits, 2);
+});
+
+test('printer exercise generates the Go snippet from the guide and filters empty terms', async () => {
+  const guide = await readFile(new URL('../docs/agent-first-week.md', import.meta.url), 'utf8');
+  const { keywords } = printerKeywords(' 蓝色标签打印机，,蓝标机、蓝标机, ');
+  assert.deepEqual(keywords, ['蓝色标签打印机', '蓝标机']);
+  assert.ok(guide.includes(printerEntry(printer, keywords)));
+  for (const text of [' ', '，、,', '"引号"', '}{']) assert.ok(printerKeywords(text).error);
+});
+
 const stockSamples = JSON.parse(await readFile(new URL('./src/stock-samples.json', import.meta.url), 'utf8'));
 
 test('stock replays expose exactly which queries each Go condition breaks', () => {

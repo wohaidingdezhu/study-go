@@ -8,25 +8,55 @@
 | [Day 2 · 检索与上下文](https://wohaidingdezhu.github.io/study-go/#/tasks/agent-context) | 浏览器 | 同一个故障问题分别取两条、三条手册，再换无关问题。 | 找出新增的通知队列手册，指出它在 v1 的哪一步已经缺失。 |
 | [Day 3 · 核对回答依据](https://wohaidingdezhu.github.io/study-go/#/tasks/agent-evaluation) | 浏览器 | 用同一条手册判断三句答复。 | 能解释“一定失败”为什么与原文矛盾，以及“100 毫秒内完成”还缺什么证据。 |
 | [Day 4 · 写库存工具](https://wohaidingdezhu.github.io/study-go/#/tasks/agent-stock-tool) | 浏览器回放，本机 Go 1.26+ | 在网页切换 if 条件，对比 2 号和 999 号，再独立补全 lookupStock。 | 四个用例通过，能解释卖光的商品为什么仍有引用。 |
-| [Day 5 · 扩充助手手册](https://wohaidingdezhu.github.io/study-go/#/tasks/agent-runbook-edit) | 本机 Go 1.26+ | 按下方步骤新增一条打印机手册，比对修改前后的工具输出。 | 同一句问题从零条变成一条，无关问题仍返回零条。 |
+| [Day 5 · 扩充助手手册](https://wohaidingdezhu.github.io/study-go/#/tasks/agent-runbook-edit) | 网页模拟，本机 Go 1.26+ | 改关键词，对比查询结果，再在 Go 里加一条打印机手册。 | 全名和简称能命中，其他设备和无关问题不命中。 |
 | [Day 6 · 恢复中断的任务](https://wohaidingdezhu.github.io/study-go/#/tasks/agent-runtime) | 本机 Docker Compose、Python 3 | 运行恢复实验，观察原来的 worker 停下后谁接手。worker 是后台执行任务的程序。 | 记下同一任务编号和恢复前后的租约代次，解释旧 worker 为什么不能再写结果。 |
 | [Day 7 · 发布、回滚与复盘](https://wohaidingdezhu.github.io/study-go/#/tasks/agent-release) | 本机 Docker Compose、Python 3 | 对照候选版本的评估、发布与回滚。合上讲义演示一个成功样本和一个失败样本。 | 能说明切换后新任务用哪个版本、旧任务为什么继续用原版本，并留下可复跑的证据。 |
 
 ## Day 5 操作步骤
 
-在仓库根目录运行这条命令，先确认工具找不到相关资料，最终 citations 为空。首次运行可能需要下载 Go 模块。
+### 先在网页调关键词
+
+打开[第 5 天练习](https://wohaidingdezhu.github.io/study-go/#/tasks/agent-runbook-edit)。店里的“蓝色标签打印机”和“蓝标机”指同一台设备。手册只有一句话，卡纸时联系值班店员。蓝色收银打印机不适用这条手册。
+
+先点“加入手册，查 4 个问题”，再试宽泛的词“打印机”。每轮先预测哪些题会命中，再对照下表。浏览器只模拟这一条手册的关键词匹配，完整工具调用在本机 Go 实验里验证。
+
+| 关键词 | 全名 | 简称 | 其他设备 | 烤面包 | 结论 |
+| --- | --- | --- | --- | --- | --- |
+| 蓝色标签打印机 | 命中 | 漏检 | 没命中 | 没命中 | 能找到全名，漏掉了简称 |
+| 打印机 | 命中 | 漏检 | 误检 | 没命中 | 只看全名和烤面包会误以为改对了 |
+| 全名和简称分别作为两个词 | 命中 | 命中 | 没命中 | 没命中 | 四题通过 |
+
+“打印机”这轮有两个问题命中，只有全名确实需要这份手册，**精确率**是 1/2。两个应该命中的问题里只找回一个，**召回率**也是 1/2。换回全名后，想想哪个比例会变。再写出自己的两个词，点问题查看工具返回和引用。
+
+### 在本机跑同一组测试
+
+打开项目顶层的终端，进入 Go 模块。首次运行可能要等待依赖下载。如已在 labs/stack，跳过第一行。
 
 ```bash
-(cd labs/stack && go run ./cmd/agent-runtime trace ops-runbook-v1 '蓝色标签打印机卡纸怎么办？')
+cd labs/stack
+go test -tags practice -count=1 -v -run TestPrinterManual ./agentruntime
+go run ./cmd/agent-runtime trace ops-runbook-v1 '蓝色标签打印机卡纸怎么办？'
 ```
 
-在 [engine.go](../labs/stack/agentruntime/engine.go) 找到 runbooks，仿照已有条目在列表里追加下面一行。keywords 决定哪些输入能命中，Evidence 保存回答可以引用的编号和手册原文。
+起步代码里没有这台设备，前两题 FAIL，后两题 PASS。命令里的 `-tags practice` 启用练习，`-count=1` 重新执行，`-v` 打印每题结果。读单次查询输出时，先看 `tool_completed` 里的 `evidence`（实际查到的资料），再看 `answer.citations`（答复引用的编号）。起步时两处都为空。
+
+打开 [engine.go](../labs/stack/agentruntime/engine.go)，搜索 `Day 5`，在注释下面、列表末尾的右花括号前追加一行。
 
 ```go
 {[]string{"蓝色标签打印机"}, Evidence{"label-printer", "蓝色标签打印机卡纸时，联系值班店员。"}},
 ```
 
-再运行刚才的命令。先看 tool_completed 的 evidence，再看最终回答的 citations，两处都应该出现 label-printer。把问题改成“如何烤面包？”再跑一次，两处都应该是零条。在 Day 5 课程里记录三次输出。
+保存后重跑上面两条 Go 命令。现在只有“店内简称”失败。单次查询的两处结果都应该有 `label-printer`。工具按完整字符串查找，简称不会自动展开。把第二种叫法加到同一个 `[]string` 列表里，再次运行，目标是四项 PASS。
+
+### 卡住时对照
+
+```go
+{[]string{"蓝色标签打印机", "蓝标机"}, Evidence{"label-printer", "蓝色标签打印机卡纸时，联系值班店员。"}},
+```
+
+用这一行替换刚才的条目。末尾要有逗号。看到“误检”，检查是否还留着太宽的词。看到“应只命中一条手册”，检查是否重复追加、改动了编号或原文。测试同时核对原文和引用，手册里没有承诺十分钟修好。
+
+**再试一个新问题。** 把命令里的问题改为“蓝标机怎么换纸？”。设备名能命中，原文却只解释卡纸。四道测试都通过也不能保证所有回答有依据。把这次观察和前面的测试结果一起记下来。
 
 ## Day 6 和 Day 7 怎样验收
 

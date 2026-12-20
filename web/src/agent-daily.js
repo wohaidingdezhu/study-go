@@ -2,7 +2,6 @@ import { agentDay } from './agent-path.js';
 
 // 环境提示对应完整实验。首页的小题只练判断，不提交笔记，也不更改复习日期。
 const browser = '用浏览器就能完成';
-const go = '动手写代码需要本机 Go 1.26+';
 const runtime = '运行实验需要本机 Docker Compose 和 Python 3';
 const replay = '浏览器可看回放，运行代码用 Go 1.26+';
 const optionalGo = '用浏览器就能完成，可选做 Go 实验';
@@ -33,7 +32,7 @@ export const dailyPractice = {
     ['不能，还要检查商品编号是否存在', '能，0 一律表示卖光'], 0,
     '查不到编号时，Go 的整数映射也会返回默认值 0。',
     '用 stock, ok := stocks[id] 同时读取数量和存在标记。ok 为真且数量为 0 才是卖光，ok 为假表示没查到。'),
-  'agent-runbook-edit': practice(go,
+  'agent-runbook-edit': practice('浏览器可练关键词，本机验证用 Go 1.26+',
     '新增一份打印机故障手册后，问打印机已经能查到它。再问“如何烤面包”有什么用？',
     ['验证新增手册能回答所有问题', '检查无关问题会不会也被匹配'], 1,
     '如果每次都把新手册放进答案，第一问也能通过。',

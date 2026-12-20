@@ -1,0 +1,10 @@
+{
+  "id": "label-printer",
+  "text": "蓝色标签打印机卡纸时，联系值班店员。",
+  "cases": [
+    { "label": "设备全名", "question": "蓝色标签打印机卡纸怎么办？", "relevant": true },
+    { "label": "店内简称", "question": "蓝标机卡纸了，找谁处理？", "relevant": true },
+    { "label": "其他设备", "question": "蓝色收银打印机卡纸怎么办？", "relevant": false },
+    { "label": "无关问题", "question": "如何烤面包？", "relevant": false }
+  ]
+}

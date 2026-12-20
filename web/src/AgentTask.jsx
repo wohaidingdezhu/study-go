@@ -3,6 +3,7 @@ import AgentDiagnosis from './AgentDiagnosis.jsx';
 import AgentAdapterLesson, { adapterLessons } from './AgentAdapterLesson.jsx';
 import AgentModelBaseline from './AgentModelBaseline.jsx';
 import AgentRetrievalLesson, { ContextBudgetExercise } from './AgentRetrievalLesson.jsx';
+import PrinterLab from './PrinterLab.jsx';
 import AgentStockLesson from './AgentStockLesson.jsx';
 import AgentEvidenceLesson from './AgentEvidenceLesson.jsx';
 import { AgentConceptLesson, AgentFirstLesson, dailyConcepts } from './AgentLearning.jsx';
@@ -13,7 +14,7 @@ export const agentNoteHints = {
   'agent-context': '同一个故障问题，v2 多返回了 __。v1 在 __ 时已经少了它。换成烤面包，两次结果都是 __，因为 __。',
   'agent-evaluation': '我会这样答店员：__。手册支持 __。关于 __，还缺 __。',
   'agent-stock-tool': '我改了 __。库存 2 的依据是 __，库存 999 返回 __。我又测了 __，结果是 __。',
-  'agent-runbook-edit': '同一句问题，修改前查到 __ 条，修改后引用 __。无关问题返回 __。原文能支持 __。',
+  'agent-runbook-edit': '我的关键词是 __。添加前查全名得到 __ 条，添加后引用 __。简称 __，收银打印机和烤面包 __。验证方式（网页或本机）是 __。',
   'agent-runtime': '任务 __ 中断后，代次从 __ 到 __。取消实验的最后事件序号是 __，旧提交被拒的原因是 __。',
   'agent-release': '候选在样本 __ 失败。默认版本从 __ 切到 __ 再回滚。回滚后任务甲用 __，任务乙用 __，我从 __ 看出来。',
   'agent-tool-policy': '被拒时调用 __ 次，工具报错时调用 __ 次。我从 __ 确认。',
@@ -37,7 +38,9 @@ export default function AgentTask({ task, guideURL, guideLinks, guideHeading, on
     return <AgentAdapterLesson lesson={adapter} guide={guideURL(adapter.guide ?? 'docs/agent-http-lab.md', guideHeading(adapter.heading))} />;
   }
   const concept = dailyConcepts.find(section => section.drill.task === id);
-  if (concept) return <AgentConceptLesson section={concept} guideURL={guideURL} guideLinks={guideLinks} />;
+  if (concept) return <AgentConceptLesson section={concept} guideURL={guideURL} guideLinks={guideLinks}>
+    {id === 'agent-runbook-edit' && <PrinterLab onWriteNote={onWriteNote} />}
+  </AgentConceptLesson>;
 
   switch (id) {
     case 'agent-loop':

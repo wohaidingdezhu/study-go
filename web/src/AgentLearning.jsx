@@ -8,7 +8,7 @@ import { sections } from './glossary.js';
 // 每日课和名词词典显示同一份定义与判断题，方便从任务回到概念复习。
 export const dailyConcepts = sections.filter(section => section.daily);
 
-export function AgentConceptLesson({ section, guideURL, guideLinks }) {
+export function AgentConceptLesson({ section, guideURL, guideLinks, children }) {
   return <section className="panel lesson-panel"><h2>{section.daily.title}</h2>
     <ConceptQuestion key={section.drill.task} title="先试着判断" lesson={section.drill} />
     <details className="course-stage"><summary>用项目里的例子理解这几个词</summary>
@@ -17,6 +17,7 @@ export function AgentConceptLesson({ section, guideURL, guideLinks }) {
         <dd>{meaning} {example}</dd>
       </div>)}</dl>
     </details>
+    {children}
     <h3>去本机验证</h3><p>{section.daily.step}</p>
     <a href={guideURL('docs/agent-first-week.md', section.daily.anchor)}>查看本日命令和结果读法 →</a>
     <details className="course-stage"><summary>继续看实验说明和源码</summary>{guideLinks}</details>

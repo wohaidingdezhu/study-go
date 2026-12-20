@@ -558,8 +558,8 @@
     "id": "agent-runbook-edit",
     "title": "给助手补一条手册",
     "guide": "docs/agent-first-week.md · Day 5 操作步骤 | labs/stack/agentruntime/engine.go · 编辑 runbooks",
-    "practice": "用 Go 命令查蓝色标签打印机，记下返回条数。然后在 runbooks 中加入这件设备的关键词、编号和处理说明，重跑同一句话。",
-    "evidence": "记录同一问题修改前后的引用，再记录一个无关问题的输出。指出自己改了哪条资料。",
+    "practice": "先在网页调整关键词，再在 runbooks 里补一条手册。运行 go test -tags practice -v -run TestPrinterManual ./agentruntime（在 labs/stack 目录下），核对设备全名、店内简称、其他设备和无关问题。",
+    "evidence": "注明是网页模拟还是本机验证。写下你用的关键词、全名查询前后的引用，以及简称、其他设备和烤面包的结果。",
     "cards": [
       {
         "id": "agent-runbook-new-evidence",
@@ -567,6 +567,13 @@
         "answer": "比较相同问题改动前后的工具结果和最终引用，再用无关问题核对引用仍为空。",
         "checks": ["同一问题改动前后都查，比较工具结果和最终引用", "再问无关问题，确认引用仍为空"],
         "repair": "重跑打印机和烤面包两个问题，先看 tool_completed 的 evidence，再看最终回答的 citations。"
+      },
+      {
+        "id": "agent-runbook-keywords",
+        "question": "只保留“打印机”一个关键词。全名和简称都应该命中，实际查到全名和收银打印机。哪里漏检、哪里误检？精确率和召回率各是多少？",
+        "answer": "漏掉了简称“蓝标机”，误把收银打印机当成了标签打印机。查到两题，只有全名正确，精确率为 1/2。应命中两题，只命中全名，召回率也是 1/2。",
+        "checks": ["指出简称漏检、收银打印机误检", "精确率的分母是实际查到的两题", "召回率的分母是应该查到的两题，两项分子都是答对的全名题"],
+        "repair": "回到本课点宽泛的词“打印机”，再只用全名试一次。对比为什么第二次精确率提高，召回率却没有变。"
       },
       {
         "id": "agent-runbook-citation-support",
