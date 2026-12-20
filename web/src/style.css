@@ -201,6 +201,12 @@ main { min-width: 0; }
 .stock-instructions ol { padding-inline-start: 1.5em; line-height: 1.75; }
 .stock-instructions li + li { margin-block-start: 1em; }
 .stock-instructions li code { overflow-wrap: anywhere; }
+.stock-replay .actions { margin-bottom: 12px; }
+.stock-replay details, .stock-check { margin-block: 16px; }
+.stock-result { overflow-wrap: anywhere; line-height: 1.65; font-size: 14px; }
+.stock-result dl { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 6px 12px; }
+.stock-result dt { color: var(--muted); }
+.stock-result dd { margin: 0; }
 .stock-instructions summary { cursor: pointer; color: var(--green); padding-block: .5em; }
 .lesson-foot { margin-top: 20px; font-size: 14px; }
 .product-reply { background: #edf4ec; padding: 16px; border-radius: 9px; margin: 18px 0 24px; }

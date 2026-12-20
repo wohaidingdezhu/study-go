@@ -6,6 +6,50 @@ import { agentDay, agentLessons, agentStages, dailyVideo, nextAgentLesson, video
 import { describeRound, validReport } from './src/model-report.js';
 import { dailyPractice, firstAgentReview, nextAgentReview } from './src/agent-daily.js';
 
+import { checkStock, readStockRun, stockCases, stockRules } from './src/stock-lab.js';
+
+const stockSamples = JSON.parse(await readFile(new URL('./src/stock-samples.json', import.meta.url), 'utf8'));
+
+test('stock replays expose exactly which queries each Go condition breaks', () => {
+  assert.deepEqual(Object.keys(stockSamples), Object.keys(stockRules));
+  const failures = { starter: ['1', '2'], zero: ['2'], missing: [], reversed: ['1', '2', '999'] };
+  for (const [rule, rows] of Object.entries(stockSamples)) {
+    assert.deepEqual(rows.map(row => row.id), stockCases.map(item => item.id));
+    assert.deepEqual(rows.filter(checkStock).map(row => row.id), failures[rule]);
+  }
+});
+
+test('stock output checker separates a bad lookup from an unsupported citation', () => {
+  const soldOut = stockSamples.missing[1];
+  const answer = { text: soldOut.text, citations: soldOut.citations };
+  const run = {
+    release: 'shop-stock-practice', status: 'succeeded', answer,
+    events: [
+      { kind: 'tool_requested', data: { name: 'lookup_stock', query: '2' } },
+      { kind: 'tool_completed', data: { tool: 'lookup_stock', evidence: soldOut.evidence } },
+      { kind: 'run_completed', data: answer },
+    ],
+  };
+  assert.deepEqual(readStockRun(run), soldOut);
+  assert.match(checkStock({ ...soldOut, citations: [] }), /引用/);
+  assert.match(checkStock({ ...soldOut, evidence: [] }), /卖光/);
+  assert.match(checkStock({ ...soldOut, evidence: [{ id: 'stock-1', text: '库存 5 本' }] }), /stock-2/);
+  for (const invalid of [null, {}, { ...run, status: 'failed' }, { ...run, answer: null },
+    { ...run, events: [null, null, null] }, { ...run, answer: { ...answer, citations: [] } }]) {
+    assert.equal(readStockRun(invalid), null);
+  }
+  const [request, result] = run.events;
+  request.data.query = '3';
+  assert.equal(readStockRun(run), null);
+  request.data.query = '999';
+  result.data.evidence = [null];
+  assert.equal(readStockRun(run), null);
+  result.data.evidence = null;
+  answer.text = '未找到该商品。';
+  answer.citations = [];
+  assert.equal(checkStock(readStockRun(run)), '');
+});
+
 test('each Agent lesson has a distinct browser warmup, feedback and setup guidance', () => {
   const ids = agentLessons.map(([id]) => id);
   assert.deepEqual(Object.keys(dailyPractice).sort(), [...ids].sort());

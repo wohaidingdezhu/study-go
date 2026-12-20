@@ -1,0 +1,110 @@
+{
+  "starter": [
+    {
+      "id": "1",
+      "evidence": [],
+      "text": "未找到该商品。",
+      "citations": []
+    },
+    {
+      "id": "2",
+      "evidence": [],
+      "text": "未找到该商品。",
+      "citations": []
+    },
+    {
+      "id": "999",
+      "evidence": [],
+      "text": "未找到该商品。",
+      "citations": []
+    }
+  ],
+  "zero": [
+    {
+      "id": "1",
+      "evidence": [
+        {
+          "id": "stock-1",
+          "text": "库存 5 本"
+        }
+      ],
+      "text": "[stock-1] 库存 5 本",
+      "citations": [
+        "stock-1"
+      ]
+    },
+    {
+      "id": "2",
+      "evidence": [],
+      "text": "未找到该商品。",
+      "citations": []
+    },
+    {
+      "id": "999",
+      "evidence": [],
+      "text": "未找到该商品。",
+      "citations": []
+    }
+  ],
+  "missing": [
+    {
+      "id": "1",
+      "evidence": [
+        {
+          "id": "stock-1",
+          "text": "库存 5 本"
+        }
+      ],
+      "text": "[stock-1] 库存 5 本",
+      "citations": [
+        "stock-1"
+      ]
+    },
+    {
+      "id": "2",
+      "evidence": [
+        {
+          "id": "stock-2",
+          "text": "库存 0 本"
+        }
+      ],
+      "text": "[stock-2] 库存 0 本",
+      "citations": [
+        "stock-2"
+      ]
+    },
+    {
+      "id": "999",
+      "evidence": [],
+      "text": "未找到该商品。",
+      "citations": []
+    }
+  ],
+  "reversed": [
+    {
+      "id": "1",
+      "evidence": [],
+      "text": "未找到该商品。",
+      "citations": []
+    },
+    {
+      "id": "2",
+      "evidence": [],
+      "text": "未找到该商品。",
+      "citations": []
+    },
+    {
+      "id": "999",
+      "evidence": [
+        {
+          "id": "stock-999",
+          "text": "库存 0 本"
+        }
+      ],
+      "text": "[stock-999] 库存 0 本",
+      "citations": [
+        "stock-999"
+      ]
+    }
+  ]
+}

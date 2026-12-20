@@ -26,7 +26,7 @@
 | 学习日 | 从这里开始 | 动手需要什么 | 做完能解释什么 |
 | --- | --- | --- | --- |
 | 1～3 | [工具调用、检索与证据](docs/agent-first-week.md) | 浏览器 | 为什么查到了资料，回答仍可能有错 |
-| 4～5 | [写库存工具](labs/stack/cmd/agent-stock-lab/README.md) · [补一份手册](docs/agent-first-week.md#day-5-操作步骤) | Go 1.26+ | 库存为零和商品不存在怎样区分，新增资料是否真的生效 |
+| 4～5 | [写库存工具](labs/stack/cmd/agent-stock-lab/README.md) · [补一份手册](docs/agent-first-week.md#day-5-操作步骤) | [第 4 天可先看网页回放](https://wohaidingdezhu.github.io/study-go/#/tasks/agent-stock-tool)，写代码用 Go 1.26+ | 库存为零和商品不存在怎样区分，新增资料是否真的生效 |
 | 6～7 | [恢复任务、发布和回滚](docs/agent-first-week.md#day-6-和-day-7-怎样验收) | Docker Compose、Python 3 | 中断后谁能接手，旧任务继续使用哪个版本 |
 | 8～10 | [权限、上下文和模型接入准备](docs/agent-app-roadmap.md#首周之后的三次练习) | 浏览器，运行工具测试用 Go | 工具被拒和工具报错差在哪里，下一轮要保留什么 |
 | 11～14 | [用 Go 接通模拟模型接口](docs/agent-http-lab.md) | 浏览器看回放，改代码用 Go | 一次查询为什么会发出两轮模型请求，怎样写测试 |
