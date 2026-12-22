@@ -2,7 +2,7 @@ import { agentDay } from './agent-path.js';
 
 // 环境提示对应完整实验。首页的小题只练判断，不提交笔记，也不更改复习日期。
 const browser = '用浏览器就能完成';
-const runtime = '运行实验需要本机 Docker Compose 和 Python 3';
+const runtime = '网页可模拟，本机验证用 Docker Compose 和 Python 3';
 const replay = '浏览器可看回放，运行代码用 Go 1.26+';
 const optionalGo = '用浏览器就能完成，可选做 Go 实验';
 
@@ -43,7 +43,7 @@ export const dailyPractice = {
     '任务编号没变，但谁还持有本次执行的有效资格？',
     '租约是一段有时限的执行资格。提交时要核对当前租约和代次，防止旧执行者覆盖接手者的工作。'),
   'agent-release': practice(runtime,
-    '任务 A 启动时绑定了第二版助手。后来系统回滚到第一版，新建任务 B。两项任务各用哪版？',
+    '任务 A 创建时绑定了第二版助手。后来系统回滚到第一版，新建任务 B。两项任务各用哪版？',
     ['A 用第二版，B 用第一版', '都用第一版'], 0,
     '回滚改的是新任务的默认版本。看看 A 创建时已经记下了什么。',
     '这个项目在创建任务时固定版本。旧任务恢复时沿用原来的规则，新任务才读取回滚后的默认版本。'),

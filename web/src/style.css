@@ -201,7 +201,14 @@ main { min-width: 0; }
 .stock-instructions ol { padding-inline-start: 1.5em; line-height: 1.75; }
 .stock-instructions li + li { margin-block-start: 1em; }
 .stock-instructions li code { overflow-wrap: anywhere; }
-.printer-lab { margin-block: 20px; padding-block: 18px; border-block: 1px solid var(--line); }
+.runtime-practice, .printer-lab { margin-block: 20px; padding-block: 18px; border-block: 1px solid var(--line); }
+.runtime-practice { line-height: 1.7; overflow-wrap: anywhere; }
+.runtime-practice .subtle-link { padding: 10px; border: none; background: transparent; text-decoration: underline; }
+.runtime-practice details, .runtime-practice .feedback { margin-top: 16px; }
+.runtime-practice ul, .runtime-practice ol { padding-left: 23px; margin-block: 10px; }
+.practice-readout { background: var(--accent); padding: 16px; border-radius: 10px; margin-block: 16px; }
+.practice-readout code { font-size: 13px; }
+.practice-readout p, .practice-readout ol { margin-bottom: 0; }
 .printer-lab blockquote { margin: 12px 0; padding: 12px 16px; border-left: 3px solid var(--green); background: var(--accent); line-height: 1.8; }
 .printer-lab input { font-size: 16px; }
 .printer-lab form + h3 { margin-top: 22px; }

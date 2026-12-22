@@ -10,6 +10,64 @@ import { checkStock, readStockRun, stockCases, stockRules } from './src/stock-la
 
 import { evaluatePrinter, printerEntry, printerKeywords } from './src/printer-lab.js';
 
+import { advanceRun, pausedRun, advanceRelease, releaseStart } from './src/runtime-practice.js';
+
+test('recovery repeats the unsaved tool call but commits its result only once', () => {
+  const early = advanceRun(pausedRun, 'claim');
+  assert.equal(early.epoch, 2);
+  assert.equal(early.calls, 1);
+  const claimed = advanceRun(advanceRun(early, 'expire'), 'claim');
+  assert.deepEqual([claimed.epoch, claimed.calls, claimed.events.length], [3, 2, 2]);
+  const saved = advanceRun(claimed, 'commit');
+  assert.equal(saved.epoch, 3);
+  const finished = advanceRun(saved, 'finish');
+  assert.deepEqual(finished.events, ['run_created', 'tool_requested', 'tool_completed', 'run_completed']);
+  assert.equal(finished.epoch, 4);
+  const checked = advanceRun(finished, 'late');
+  assert.deepEqual(checked.events, finished.events);
+  assert.equal(checked.calls, 2);
+  assert.equal(checked.phase, 'checked');
+  assert.deepEqual(advanceRun(checked, 'reset'), pausedRun);
+});
+
+test('cancellation blocks late writes even without a newer lease', () => {
+  const cancelled = advanceRun(pausedRun, 'cancel');
+  assert.equal(advanceRun(cancelled, 'claim'), cancelled);
+  const checked = advanceRun(cancelled, 'late');
+  assert.equal(checked.phase, 'checked');
+  assert.equal(checked.epoch, 2);
+  assert.deepEqual(checked.events, ['run_created', 'tool_requested', 'run_cancelled']);
+});
+
+test('failed evaluations and stale releases do not change pinned versions or audit history', async () => {
+  const { incident, evaluations } = JSON.parse(await readFile(new URL('./retrieval-examples.json', import.meta.url), 'utf8'));
+  const step = (state, action) => advanceRelease(state, action, evaluations);
+  const rejected = step(releaseStart, 'regression');
+  assert.equal(rejected.active, 'v1');
+  assert.deepEqual(rejected.audit, []);
+  assert.deepEqual(rejected.report.cases.map(item => item.passed), [false, false, false, true]);
+  const active = step(rejected, 'v2');
+  assert.equal(active.active, 'v2');
+  const retry = step(active, 'retry');
+  assert.deepEqual(retry.tasks, releaseStart.tasks);
+  const queued = step(retry, 'create');
+  const stale = step(queued, 'stale');
+  assert.equal(stale.active, 'v2');
+  assert.deepEqual(stale.audit, ['v1 → v2']);
+  const rolledBack = step(stale, 'rollback');
+  assert.equal(rolledBack.active, 'v1');
+  assert.deepEqual(rolledBack.audit, ['v1 → v2', 'v2 → v1']);
+  assert.deepEqual(rolledBack.tasks.map(task => task.version), ['v1', 'v2']);
+  const wrong = step(rolledBack, 'bothV1');
+  assert.ok(!wrong.done);
+  const done = step(wrong, 'pinned');
+  assert.ok(done.done);
+  assert.equal(done.rejected, rejected.report);
+  assert.deepEqual(incident.versions.map(run => run.citations.length), [2, 3]);
+  assert.equal(incident.versions[1].citations[2], 'outbox-backlog');
+  assert.equal(step(done, 'reset'), releaseStart);
+});
+
 const printer = JSON.parse(await readFile(new URL('../labs/stack/agentruntime/testdata/printer.json', import.meta.url), 'utf8'));
 
 test('printer retrieval distinguishes missed aliases, unrelated devices and overlapping terms', () => {

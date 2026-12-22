@@ -9,8 +9,8 @@
 | [Day 3 · 核对回答依据](https://wohaidingdezhu.github.io/study-go/#/tasks/agent-evaluation) | 浏览器 | 用同一条手册判断三句答复。 | 能解释“一定失败”为什么与原文矛盾，以及“100 毫秒内完成”还缺什么证据。 |
 | [Day 4 · 写库存工具](https://wohaidingdezhu.github.io/study-go/#/tasks/agent-stock-tool) | 浏览器回放，本机 Go 1.26+ | 在网页切换 if 条件，对比 2 号和 999 号，再独立补全 lookupStock。 | 四个用例通过，能解释卖光的商品为什么仍有引用。 |
 | [Day 5 · 扩充助手手册](https://wohaidingdezhu.github.io/study-go/#/tasks/agent-runbook-edit) | 网页模拟，本机 Go 1.26+ | 改关键词，对比查询结果，再在 Go 里加一条打印机手册。 | 全名和简称能命中，其他设备和无关问题不命中。 |
-| [Day 6 · 恢复中断的任务](https://wohaidingdezhu.github.io/study-go/#/tasks/agent-runtime) | 本机 Docker Compose、Python 3 | 运行恢复实验，观察原来的 worker 停下后谁接手。worker 是后台执行任务的程序。 | 记下同一任务编号和恢复前后的租约代次，解释旧 worker 为什么不能再写结果。 |
-| [Day 7 · 发布、回滚与复盘](https://wohaidingdezhu.github.io/study-go/#/tasks/agent-release) | 本机 Docker Compose、Python 3 | 对照候选版本的评估、发布与回滚。合上讲义演示一个成功样本和一个失败样本。 | 能说明切换后新任务用哪个版本、旧任务为什么继续用原版本，并留下可复跑的证据。 |
+| [Day 6 · 恢复中断的任务](https://wohaidingdezhu.github.io/study-go/#/tasks/agent-runtime) | 网页模拟，本机用 Docker Compose、Python 3 | 运行恢复实验，观察原来的 worker 停下后谁接手。worker 是后台执行任务的程序。 | 记下同一任务编号和恢复前后的租约代次，解释旧 worker 为什么不能再写结果。 |
+| [Day 7 · 发布、回滚与复盘](https://wohaidingdezhu.github.io/study-go/#/tasks/agent-release) | 网页模拟，本机用 Docker Compose、Python 3 | 对照候选版本的评估、发布与回滚。合上讲义演示一个成功样本和一个失败样本。 | 能说明切换后新任务用哪个版本、旧任务为什么继续用原版本，并留下可复跑的证据。 |
 
 ## Day 5 操作步骤
 
@@ -59,6 +59,33 @@ go run ./cmd/agent-runtime trace ops-runbook-v1 '蓝色标签打印机卡纸怎�
 **再试一个新问题。** 把命令里的问题改为“蓝标机怎么换纸？”。设备名能命中，原文却只解释卡纸。四道测试都通过也不能保证所有回答有依据。把这次观察和前面的测试结果一起记下来。
 
 ## Day 6 和 Day 7 怎样验收
+
+先用浏览器走一次流程，再用 Docker 验证真实的数据库写入和任务执行。网页里的编号是教学示例。保存笔记时写清验证方式，不用照抄编号。
+
+### Day 6 · 两次查询为什么只保存了一次
+
+打开[接手实验](https://wohaidingdezhu.github.io/study-go/#/tasks/agent-runtime)。甲、乙是两个后台程序。任务号标记正在做的事，租约代次标记第几次领取工作。检查点就是已经写入数据库、其他程序能接着用的进度。
+
+| 动手操作 | 要看的变化 | 试着解释 |
+| --- | --- | --- |
+| 甲暂停后，立刻让乙接手 | 仍是第 2 代，数据库最后一条是 tool_requested | 数据库怎么知道甲只是暂时慢了，还是永远停了？ |
+| 等租约到期，让乙接手 | 第 3 代。查询 2 次，保存 0 次 | 为什么不能直接用甲算完的结果？ |
+| 让乙提交，再领取下一步 | 保存 1 次。最后到了第 4 代 | 第二次增加代次时，有发生故障吗？ |
+| 恢复甲，尝试写入 | 事件数仍是 4，结果没有被覆盖 | 哪些提交条件不再成立？ |
+| 从头再试，改为取消后恢复甲 | 第 3 条事件是 run_cancelled，代次没变 | 为什么没有新代次，也能拒绝旧提交？ |
+
+换个场景想想。如果查询换成发通知，数据库里只有一条完成事件，顾客一定只收到一条通知吗？甲可能已经发过。接收端需要用相同的业务编号去重。
+
+### Day 7 · 发布和回滚究竟改了谁
+
+打开[发布实验](https://wohaidingdezhu.github.io/study-go/#/tasks/agent-release)，按顺序尝试下面四步。浏览器模拟版本切换，评估结果和引用来自项目的 Go 固定样本。
+
+1. 试发缺少权限的候选。看评估表里相同的 `tool_denied`。缓存查询应获准，写入工具应被拦截，所以两个样本的分数不同。
+2. 发布 v2。先沿用甲的幂等键重发同一问题，再换一个键。前者拿回原任务，后者新建乙。对照两项任务保存的版本。
+3. 先试一条以为当前还是 v1 的回滚命令。候选即使通过评估，这条命令也会因版本预期过期被拒。确认当前是 v2 再回滚，核对成功变更共两次。
+4. 猜甲、乙将使用的版本，再看两份引用。乙多出的 `outbox-backlog` 能帮你判断它使用了哪一版检索规则。
+
+### 用同一次本机实验核对两天的结果
 
 先运行 `docker info`，看到 Server 部分显示引擎信息，再运行 `docker compose version` 确认 Compose 可用。Mac 上如果用的是 Colima，提示无法连接时先执行 `colima start`，等它启动后重试。
 

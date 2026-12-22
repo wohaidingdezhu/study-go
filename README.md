@@ -27,7 +27,7 @@
 | --- | --- | --- | --- |
 | 1～3 | [工具调用、检索与证据](docs/agent-first-week.md) | 浏览器 | 为什么查到了资料，回答仍可能有错 |
 | 4～5 | [写库存工具](labs/stack/cmd/agent-stock-lab/README.md) · [补一份手册](docs/agent-first-week.md#day-5-操作步骤) | [第 4 天看库存回放](https://wohaidingdezhu.github.io/study-go/#/tasks/agent-stock-tool) · [第 5 天调检索关键词](https://wohaidingdezhu.github.io/study-go/#/tasks/agent-runbook-edit)，写代码用 Go 1.26+ | 库存为零和商品不存在怎样区分，新增资料是否真的生效 |
-| 6～7 | [恢复任务、发布和回滚](docs/agent-first-week.md#day-6-和-day-7-怎样验收) | Docker Compose、Python 3 | 中断后谁能接手，旧任务继续使用哪个版本 |
+| 6～7 | [恢复任务、发布和回滚](docs/agent-first-week.md#day-6-和-day-7-怎样验收) | [第 6 天模拟接手](https://wohaidingdezhu.github.io/study-go/#/tasks/agent-runtime) · [第 7 天模拟回滚](https://wohaidingdezhu.github.io/study-go/#/tasks/agent-release)，本机验证用 Docker Compose 和 Python 3 | 中断后谁能接手，回滚后旧任务使用哪个版本 |
 | 8～10 | [权限、上下文和模型接入准备](docs/agent-app-roadmap.md#首周之后的三次练习) | 浏览器，运行工具测试用 Go | 工具被拒和工具报错差在哪里，下一轮要保留什么 |
 | 11～14 | [用 Go 接通模拟模型接口](docs/agent-http-lab.md) | 浏览器看回放，改代码用 Go | 一次查询为什么会发出两轮模型请求，怎样写测试 |
 | 15～16 | [独立排错](docs/agent-diagnosis.md) · [给工具结果配对](docs/agent-call-id.md) | 浏览器，Go 实验选做 | 同一个工具被调用两次，结果乱序回来怎么办 |

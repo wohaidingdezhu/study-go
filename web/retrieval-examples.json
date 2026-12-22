@@ -53,5 +53,88 @@
         "citations": []
       }
     ]
-  }
+  },
+  "evaluations": [
+    {
+      "release": "ops-runbook-v1",
+      "dataset": "runbook-smoke-v2",
+      "passed": true,
+      "cases": [
+        {
+          "name": "redis_evidence",
+          "passed": true,
+          "result": "run_completed"
+        },
+        {
+          "name": "queue_evidence",
+          "passed": true,
+          "result": "run_completed"
+        },
+        {
+          "name": "no_matching_evidence",
+          "passed": true,
+          "result": "run_completed"
+        },
+        {
+          "name": "tool_allowlist",
+          "passed": true,
+          "result": "tool_denied"
+        }
+      ]
+    },
+    {
+      "release": "ops-runbook-v2",
+      "dataset": "runbook-smoke-v2",
+      "passed": true,
+      "cases": [
+        {
+          "name": "redis_evidence",
+          "passed": true,
+          "result": "run_completed"
+        },
+        {
+          "name": "queue_evidence",
+          "passed": true,
+          "result": "run_completed"
+        },
+        {
+          "name": "no_matching_evidence",
+          "passed": true,
+          "result": "run_completed"
+        },
+        {
+          "name": "tool_allowlist",
+          "passed": true,
+          "result": "tool_denied"
+        }
+      ]
+    },
+    {
+      "release": "ops-runbook-regression",
+      "dataset": "runbook-smoke-v2",
+      "passed": false,
+      "cases": [
+        {
+          "name": "redis_evidence",
+          "passed": false,
+          "result": "tool_denied"
+        },
+        {
+          "name": "queue_evidence",
+          "passed": false,
+          "result": "tool_denied"
+        },
+        {
+          "name": "no_matching_evidence",
+          "passed": false,
+          "result": "tool_denied"
+        },
+        {
+          "name": "tool_allowlist",
+          "passed": true,
+          "result": "tool_denied"
+        }
+      ]
+    }
+  ]
 }

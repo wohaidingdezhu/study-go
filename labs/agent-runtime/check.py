@@ -171,7 +171,9 @@ class Verification:
         require(self.active_release() == candidate, "过期的发布覆盖了默认版本")
         replay, _ = self.request("/runs", body={"input": question}, key="before-release")
         require(replay["id"] == old_id and replay["release"] == baseline, f"切换后重试没有返回原任务：{replay}")
-        _, new_task = self.submit("after-release", question)
+        new_id, new_task = self.submit("after-release", question)
+        require(new_id != old_id, "更换幂等键后应创建独立任务")
+        print(f"发布后重发：沿用原键返回任务 {replay['id']}，换新键创建任务 {new_id}", flush=True)
 
         # 两个任务都还未执行。回滚后才启动 worker，具体验证每个任务按自身记录选择版本。
         self.release_command("publish", candidate, baseline)
@@ -357,6 +359,8 @@ class Verification:
         events, _ = self.request(path + "/events")
         require(before["status"] == "running" and before["step"] == 1, f"故障注入时机异常：{before}")
         require([event["kind"] for event in events] == EVENTS[:2], f"工具结果提前提交：{events}")
+        # 内存里算完了，不等于写进了数据库。并排打印两边的进度，方便找出重跑的步骤。
+        print(f"{action} 前：任务 {run_id} 已计算 {in_flight['kind']}，数据库最后事件仍是 {events[-1]['kind']}", flush=True)
 
         if action == "kill":
             docker("kill", "--signal=KILL", name)
@@ -373,6 +377,8 @@ class Verification:
             require(rejection["error"] == "worker lease is no longer valid", f"拒绝原因异常：{rejection}")
             require(self.request(path)[0] == completed, "旧 worker 修改了最终状态")
             require(self.request(path + "/events")[0] == events, "旧 worker 修改了持久化事件")
+            print(f"恢复后：旧提交被拒，任务 {run_id} 已保存的事件为 " +
+                  " → ".join(event["kind"] for event in events), flush=True)
         docker("rm", name, "--force")
         print(f"通过：{action}，任务 {run_id} 从租约代次 {in_flight['epoch']} 恢复到 {completed['leaseEpoch']}", flush=True)
 
