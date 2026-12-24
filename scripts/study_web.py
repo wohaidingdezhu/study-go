@@ -60,6 +60,12 @@ class StudyHandler(BaseHTTPRequestHandler):
                 self.proxy_agent(url.path.removeprefix("/api/agent"), url.query)
             elif url.path.startswith("/api/"):
                 self.send_json(self.study_data(url.path, parse_qs(url.query)))
+            elif self.command == "GET" and re.fullmatch(r"/assets/chunk-[A-Z0-9]{8}\.js", url.path):
+                # 仅允许构建器生成的模块名。重新构建后，旧标签页可能还在请求已删除的模块。
+                module = DIST / url.path[1:]
+                if not module.is_file() or module.is_symlink():
+                    raise RequestError(404, "课程模块已更新，请刷新页面。")
+                self.send_body(200, "text/javascript; charset=utf-8", module.read_bytes())
             elif self.command == "GET" and url.path in ASSETS:
                 name, content_type = ASSETS[url.path]
                 self.send_body(200, content_type, (DIST / name).read_bytes())

@@ -2,6 +2,9 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import test from 'node:test';
 import { build } from 'esbuild';
+import { chapters, lastChapter, bookmarkKey } from './src/backend-book.js';
+import { textbook } from './src/backend-text.js';
+import { searchTerms } from './src/glossary.js';
 import { agentDay, agentLessons, agentStages, dailyVideo, nextAgentLesson, videoGuidePath } from './src/agent-path.js';
 import { describeRound, validReport } from './src/model-report.js';
 import { dailyPractice, firstAgentReview, nextAgentReview } from './src/agent-daily.js';
@@ -478,4 +481,44 @@ test('two editors cannot overwrite an updated practice or change its review sche
   assert.equal((await save('核对后合并', 2)).revision, 3);
   assert.equal((await save('核对后合并', 2)).revision, 3);
   assert.deepEqual(storage.read().reviews[existing.id], savedSchedule);
+});
+
+test('each reading chapter has an explanation, valid source and valid practice links', async () => {
+  assert.deepEqual(chapters.map(item => item.id), Object.keys(textbook));
+  assert.equal(chapters[0].id, 'overview');
+  for (const { id, tasks } of chapters) {
+    const { title, lead, sections, takeaway, source } = textbook[id];
+    assert.ok(title && lead && takeaway && sections.length > 0, id);
+    assert.ok(sections.every(([heading, explanation]) => heading && explanation), id);
+    if (source) await readFile(new URL('../' + source[0], import.meta.url), 'utf8');
+    for (const task of tasks) assert.ok(deck.some(item => item.id === task), task);
+  }
+});
+
+test('chapter bookmark uses its own key and a missing chapter starts at the beginning', () => {
+  const before = Object.getOwnPropertyDescriptor(globalThis, 'localStorage');
+  try {
+    for (const [value, expected] of [['go', 'go'], ['old-page', 'overview'], [null, 'overview']]) {
+      let key;
+      Object.defineProperty(globalThis, 'localStorage', { configurable: true, value: {
+        getItem(name) { key = name; return value; },
+      } });
+      assert.equal(lastChapter().id, expected);
+      assert.equal(key, bookmarkKey);
+    }
+    Object.defineProperty(globalThis, 'localStorage', { configurable: true, get() { throw Error('disabled'); } });
+    assert.equal(lastChapter().id, 'overview');
+  } finally {
+    if (before) Object.defineProperty(globalThis, 'localStorage', before);
+    else delete globalThis.localStorage;
+  }
+});
+
+test('reader lookup matches introductory concepts and avoids substring matches for ACK', () => {
+  const names = term => searchTerms(term).flatMap(section => section.terms.map(([name]) => name));
+  for (const word of ['微服务', '变量', '函数', '单体架构', '分布式系统']) assert.ok(names(word).includes(word));
+  assert.ok(names(' ＬＬＭ ').includes('大语言模型'));
+  assert.ok(names('agent').includes('智能体'));
+  assert.ok(names('ACK').includes('消费确认'));
+  assert.ok(!names('ACK').includes('事务回滚'));
 });

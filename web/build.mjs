@@ -1,13 +1,14 @@
 import { execFileSync } from 'node:child_process';
 import { copyFile, lstat, mkdir, readFile, rm, writeFile } from 'node:fs/promises';
-import { dirname, extname, join } from 'node:path';
+import { dirname, extname, join, relative } from 'node:path';
+import { gzipSync } from 'node:zlib';
 import { build } from 'esbuild';
 import { retrievalExamples } from './retrieval-examples.mjs';
 
 const pages = process.argv.includes('--pages');
 const output = pages ? 'dist-pages' : 'dist';
 // 公网页面用带内容哈希的资源名，浏览器不会在新 HTML 载入后复用旧代码。
-if (pages) await rm(output, { recursive: true, force: true });
+await rm(output, { recursive: true, force: true });
 const revision = /^[a-f0-9]{40}$/.test(process.env.GITHUB_SHA ?? '') ? process.env.GITHUB_SHA : 'local';
 // 发布时用 Go 测试样本生成回放，避免网页与执行器使用两份手工维护的轨迹。
 const replay = pages ? execFileSync('go', ['run', './cmd/agent-runtime', 'replay'], { cwd: '../labs/stack', encoding: 'utf8' }) : 'null';
@@ -16,8 +17,12 @@ const replay = pages ? execFileSync('go', ['run', './cmd/agent-runtime', 'replay
 const samples = pages ? retrievalExamples(JSON.parse(replay)) : JSON.parse(await readFile('retrieval-examples.json', 'utf8'));
 
 const result = await build({
-  entryPoints: ['src/main.jsx'],
+  entryPoints: ['src/entry.jsx'],
   bundle: true,
+  format: 'esm',
+  splitting: true,
+  charset: 'utf8',
+  chunkNames: 'chunk-[hash]',
   minify: true,
   outdir: `${output}/assets`,
   entryNames: pages ? 'app-[hash]' : 'app',
@@ -25,15 +30,43 @@ const result = await build({
   define: { 'process.env.NODE_ENV': '"production"', __PAGES__: String(pages), __RETRIEVAL_EXAMPLES__: JSON.stringify(samples), __AGENT_REPLAY__: JSON.stringify(JSON.parse(replay)) },
   jsx: 'automatic',
 });
-if (!pages) {
-  await copyFile('index.html', `${output}/index.html`);
-} else {
-  const assets = Object.keys(result.metafile.outputs).map((path) => path.slice(output.length + 1));
-  const html = (await readFile('index.html', 'utf8'))
-    .replace('<title>', `<meta name="build-revision" content="${revision}">\n    <title>`)
-    .replace('assets/app.css', assets.find((path) => path.endsWith('.css')))
-    .replace('assets/app.js', assets.find((path) => path.endsWith('.js')));
-  await writeFile(`${output}/index.html`, html);
+// 只预加载阅读页的静态依赖。练习和进度模块在需要时再加载。
+const files = result.metafile.outputs;
+function entryPath(source) {
+  const path = Object.keys(files).find(name => files[name].entryPoint === source);
+  if (!path) throw new Error('找不到构建入口 ' + source);
+  return path;
+}
+const main = entryPath('src/entry.jsx');
+const initial = new Set();
+function includeStatic(path) {
+  if (initial.has(path)) return;
+  initial.add(path);
+  for (const item of files[path].imports) {
+    if (item.kind === 'import-statement' && !item.external) includeStatic(item.path);
+  }
+}
+includeStatic(main);
+// 防止后续添加内容时不小心把整套练习、题库或 Markdown 解析器打回阅读首页。
+for (const path of initial) {
+  for (const input of Object.keys(files[path].inputs)) {
+    if (input === 'src/main.jsx' || input.endsWith('study-deck.json') || input.includes('/markdown-it/')) {
+      throw new Error('阅读首页意外加载了练习依赖 ' + input);
+    }
+  }
+}
+const assetURL = path => './' + relative(output, path).replaceAll('\\', '/');
+const preload = [...initial].filter(path => path !== main)
+  .map(path => `<link rel="modulepreload" href="${assetURL(path)}">`).join('\n    ');
+const html = (await readFile('index.html', 'utf8'))
+  .replace('<title>', pages ? `<meta name="build-revision" content="${revision}">\n    <title>` : '<title>')
+  .replace('./assets/app.css', assetURL(files[main].cssBundle))
+  .replace('<script type="module"', preload + '\n    <script type="module"')
+  .replace('./assets/app.js', assetURL(main));
+await writeFile(`${output}/index.html`, html);
+const bytes = await Promise.all([...initial].map(async path => gzipSync(await readFile(path)).length));
+console.log(`首屏 JS 约 ${(bytes.reduce((sum, value) => sum + value, 0) / 1024).toFixed(1)} KiB（gzip，${initial.size} 个模块）`);
+if (pages) {
   await writeFile(`${output}/.nojekyll`, '');
 
   // 仅复制课程与示例源码。被 Git 忽略的个人进度、构建目录不会进入发布产物。

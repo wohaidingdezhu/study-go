@@ -1,8 +1,10 @@
 # AI Agent 与 Go × Java 后端学习项目
 
-围绕一家文具店做两个项目。先让商店助手查手册、核对资料、处理工具故障，再用 Go 和 Java 实现查库存、下单和发送通知。零基础可以直接用浏览器开始。
+**[从零读后端基础](https://wohaidingdezhu.github.io/study-go/#/basics/overview)** · [继续上次阅读](https://wohaidingdezhu.github.io/study-go/) · [进入练习工作台](https://wohaidingdezhu.github.io/study-go/#/today)
 
-**[开始 Agent 第 1 天](https://wohaidingdezhu.github.io/study-go/#/tasks/agent-loop)** · [继续上次的课](https://wohaidingdezhu.github.io/study-go/#/today) · [查名词解释](https://wohaidingdezhu.github.io/study-go/#/concepts/glossary) · [复习卡片](https://wohaidingdezhu.github.io/study-go/#/review)
+第一次只读第一节，看看商品页面上的“还剩 5 本”是怎么来的。遇到生词点「查名词」，读完点「下一章」。阅读不需要答题、装软件或填写密钥，浏览器会记住章节。
+
+这套入门读物有 22 节，沿同一家文具店讲解。可以顺着读，也可以直接看 [Go 变量和赋值](https://wohaidingdezhu.github.io/study-go/#/basics/go)、[数据库](https://wohaidingdezhu.github.io/study-go/#/basics/storage)、[微服务](https://wohaidingdezhu.github.io/study-go/#/basics/microservices)、[分布式](https://wohaidingdezhu.github.io/study-go/#/basics/distributed) 和 [模型与 Agent](https://wohaidingdezhu.github.io/study-go/#/basics/model)。下面的实操课程单独编号，阅读不会改变练习记录和复习日期。
 
 ## 今天练什么
 
@@ -93,7 +95,7 @@ npm --prefix web start
 | 验证掌握程度 | [后端练习与自测](docs/study-workbook.md) · [四次独立验收](docs/day-by-day-study-plan.md#学完能独立做什么) · [项目模拟面试](docs/interview-practice.md) |
 | 对照岗位和开源项目 | [后端能力地图](docs/backend-job-roadmap.md) · [Go 路线](docs/go-roadmap.md) · [GitHub 项目参考](docs/github-study-references.md) |
 
-### 后端 18 章
+### 后端实操 18 章
 
 这里的序号是后端章节号。初学先读第 01、02 章，跑通商品接口后可先做第 08、09 章。到第 03 章再准备 Docker。已经见过商品 JSON，可以直接做[读取练习](docs/02-http.md#先读懂浏览器里的-json)。
 

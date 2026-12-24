@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { BookStart } from './BookStart.jsx';
 import ConceptQuestion from './ConceptQuestion.jsx';
 
 import { agentDay, agentLessons, agentStages, videoGuidePath } from './agent-path.js';
@@ -40,6 +41,7 @@ export function AgentPath({ data, drafts, guideURL, reviewURL, next }) {
   const completed = new Set(data.tasks.filter(task => task.note).map(task => task.id));
   const recorded = agentLessons.filter(([id]) => completed.has(id)).length;
   return <div className="lesson-column">
+    {!completed.size && !unfinished.length && <BookStart />}
     <div className="page-head"><h1>今天学 AI Agent</h1><span className="tag">已记录 {recorded} / {agentLessons.length} 课</span></div>
     {review && <aside className="daily-review">
       <a href={reviewURL(null, review.taskId)}>先复习 Day {review.day} · {review.count} 张到期卡片 →</a>

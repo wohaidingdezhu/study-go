@@ -1,6 +1,6 @@
 # React 学习工作台
 
-只想上课可以直接打开 [Agent 第 1 天](https://wohaidingdezhu.github.io/study-go/#/tasks/agent-loop)。本页说明怎样在电脑上运行和修改工作台。以下命令均从仓库根目录执行。
+初次使用先读[后端基础](https://wohaidingdezhu.github.io/study-go/)。本页说明怎样在电脑上运行和修改工作台。以下命令均从仓库根目录执行。
 
 ## 本机模式
 
@@ -13,7 +13,7 @@ npm --prefix web run build
 npm --prefix web start
 ```
 
-打开 [本机首页](http://127.0.0.1:4173/)。新进度从 Day 1 开始。保存记录后，另开终端运行 `python3 scripts/study.py today --agent`，应看到最早未记录的课。按 Ctrl+C 停止。
+打开 [本机首页](http://127.0.0.1:4173/)。首页打开纯阅读教材。选择「进入练习」后，新进度从 Agent Day 1 开始。保存记录后，另开终端运行 `python3 scripts/study.py today --agent`，应看到最早未记录的课。按 Ctrl+C 停止。
 
 - 若 4173 被占用，改用 `npm --prefix web start -- --port 4174`，打开 [4174](http://127.0.0.1:4174/)。
 - 修改 React 后重新运行构建命令并刷新。修改题库后重启本机服务。
@@ -32,11 +32,19 @@ python3 -m http.server 4176 --bind 127.0.0.1 --directory web/dist-pages
 
 打开 [静态预览](http://127.0.0.1:4176/)，检查当天材料、答题反馈和笔记保存。这个地址和公网版各自使用浏览器本地存储，与 4173 的 SQLite 进度独立。这里的「Agent 实验」展示构建时录制的结果。预览完成按 Ctrl+C。
 
+## 阅读和练习怎样分开
+
+根地址打开阅读页，按英文章节标识保存本浏览器的书签。直接打开 `#/basics/go` 可以跳到 Go 入门。点「查名词」第一次才加载词典，关闭时留在原段落。`#/today` 继续使用原来的练习入口。
+
+两种构建都输出多个 JS 文件。构建日志会打印阅读首屏的 gzip 大小，检查题库和 Markdown 解析器是否意外进入首屏。首次打开练习或讲义需要下载相应模块。视频清单在当前页面内复用，刷新后重新读取。重新发布后，如果旧标签页提示课程文件已更新，刷新获取新入口。
+
 ## 改课程时从哪里读
 
 | 关注点 | 文件 |
 | --- | --- |
-| 路由、练习记录和复习 | [main.jsx](src/main.jsx) |
+| 阅读入口、路由和草稿 | [entry.jsx](src/entry.jsx) · [navigation.jsx](src/navigation.jsx) |
+| 教材目录、正文和词典 | [backend-book.js](src/backend-book.js) · [backend-text.js](src/backend-text.js) · [glossary.js](src/glossary.js) |
+| 练习记录和复习 | [main.jsx](src/main.jsx) |
 | 每天顺序、标题与验收目标 | [agent-path.js](src/agent-path.js) |
 | 课程选择和笔记提示 | [AgentTask.jsx](src/AgentTask.jsx) |
 | 任务、复习卡、选看视频 | [题库](../docs/study-deck.json) · [视频清单](../docs/agent-video-guide.md) |

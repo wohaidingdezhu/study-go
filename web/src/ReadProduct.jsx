@@ -1,3 +1,4 @@
+import { ChapterLink } from './BookStart.jsx';
 import { useEffect, useRef, useState } from 'react';
 
 // 两份固定回复对应课程里的商品接口，浏览器练习可以在后端尚未启动时使用。
@@ -54,6 +55,7 @@ export default function ReadProduct({ task, save, guideURL }) {
     </section></div>;
 
   return <div className="lesson-column"><a className="back" href="#/today">← 今日学习</a>
+    <ChapterLink taskId={task.id} />
     <div className="page-head"><div><h1>看懂商品库存</h1><p>网页模拟查询 · 第 {index + 1} 次，共 2 次</p></div></div>
     <section className="panel lesson-panel" aria-label="商品查询练习">
       <h2>你问后台：有 {item.id} 号商品吗？</h2>

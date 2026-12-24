@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import ConceptQuestion from './ConceptQuestion.jsx';
-import { sections } from './glossary.js';
+import { sections, searchTerms } from './glossary.js';
 
 function GlossarySection({ section, guideURL }) {
   const [practicing, setPracticing] = useState(false);
@@ -23,18 +23,8 @@ function GlossarySection({ section, guideURL }) {
 export default function Glossary({ guideURL }) {
   const [query, setQuery] = useState('');
   const [topic, setTopic] = useState(sections[0].title);
-  const keyword = query.trim().normalize('NFKC').toLowerCase();
-  // 浏览时只展开一个场景。搜索覆盖所有场景，刚学到缩写的读者也能查到全称。
-  const results = keyword
-    ? sections.map(section => ({
-      ...section,
-      terms: section.terms.filter(([name, english]) => {
-        const aliases = english.toLowerCase().split(' · ');
-        // 从英文词首匹配，查 ACK 时不会把 rollback 一并列出来。
-        return name.toLowerCase().includes(keyword) || aliases.some(alias =>
-          alias.startsWith(keyword) || alias.split(/[\s-]+/).some(word => word.startsWith(keyword)));
-      }),
-    })).filter(section => section.terms.length)
+  const keyword = query.trim();
+  const results = keyword ? searchTerms(keyword)
     : sections.filter(section => section.title === topic);
   const count = results.reduce((sum, section) => sum + section.terms.length, 0);
 
