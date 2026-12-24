@@ -2,10 +2,11 @@ import { lazy } from 'react';
 
 // 总览和周目录共用一份 Markdown，让网页和仓库中的学习路线始终一致。
 export const roadmapPath = 'docs/twelve-week-roadmap.md';
-export function guideURL(path, anchor = '', from = '') {
+export function guideURL(path, anchor = '', from = '', practice = '') {
   const query = new URLSearchParams();
   if (anchor) query.set('at', anchor);
   if (from) query.set('from', from);
+  if (practice) query.set('practice', practice);
   const route = path === roadmapPath ? '#/roadmap' : `#/guide/${encodeURIComponent(path)}`;
   return query.size ? route + '?' + query : route;
 }
@@ -14,7 +15,7 @@ export function currentRoute() {
   const [page, raw] = path.split('/');
   try {
     const query = new URLSearchParams(search);
-    return { page, detail: decodeURIComponent(raw || ''), at: query.get('at'), from: query.get('from') };
+    return { page, detail: decodeURIComponent(raw || ''), at: query.get('at'), from: query.get('from'), practice: query.get('practice') };
   } catch {
     return { page: 'basics', detail: '' };
   }

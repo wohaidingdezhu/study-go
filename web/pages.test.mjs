@@ -2,9 +2,11 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import test from 'node:test';
 import { build } from 'esbuild';
-import { chapters, lastChapter, bookmarkKey } from './src/backend-book.js';
+import { chapters, chapterURL, lastChapter, bookmarkKey } from './src/backend-book.js';
 import { textbook } from './src/backend-text.js';
-import { searchTerms } from './src/glossary.js';
+import { chapterTerms } from './src/chapter-terms.js';
+import { practiceConcept } from './src/practice-concepts.js';
+import { searchTerms, sections } from './src/glossary.js';
 import { agentDay, agentLessons, agentStages, dailyVideo, nextAgentLesson, videoGuidePath } from './src/agent-path.js';
 import { describeRound, validReport } from './src/model-report.js';
 import { dailyPractice, firstAgentReview, nextAgentReview } from './src/agent-daily.js';
@@ -521,4 +523,33 @@ test('reader lookup matches introductory concepts and avoids substring matches f
   assert.ok(names('agent').includes('智能体'));
   assert.ok(names('ACK').includes('消费确认'));
   assert.ok(!names('ACK').includes('事务回滚'));
+});
+
+test('reader and dictionary use the same definitions and examples for each chapter', () => {
+  const terms = sections.flatMap(section => section.terms);
+  const names = terms.map(([name]) => name);
+  assert.equal(new Set(names).size, names.length);
+  assert.deepEqual(Object.keys(chapterTerms), chapters.map(item => item.id));
+  for (const [id, entries] of Object.entries(chapterTerms)) {
+    assert.ok(entries.length >= 2 && entries.length <= 3, id);
+    for (const term of entries) {
+      const [name] = term;
+      assert.equal(term.length, 4, name);
+      assert.ok(term.every(text => text.trim()), name);
+      assert.ok(searchTerms(name).some(section => section.terms.includes(term)), name);
+    }
+  }
+});
+
+test('every backend and Agent exercise has one concept, a related chapter and a safe return link', () => {
+  assert.deepEqual(chapters.flatMap(item => item.tasks).sort(), deck.map(task => task.id).sort());
+  for (const chapter of chapters) {
+    for (const taskId of chapter.tasks) {
+      const term = practiceConcept(taskId);
+      assert.ok(term?.[2] && term[3], taskId);
+      assert.equal(chapterURL(chapter.id, taskId), '#/basics/' + chapter.id + '?from=' + taskId);
+    }
+  }
+  assert.equal(chapterURL('go', 'stock&other=1'), '#/basics/go');
+  assert.equal(chapterURL('go', 'unknown'), '#/basics/go');
 });

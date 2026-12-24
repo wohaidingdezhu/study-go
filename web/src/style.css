@@ -417,3 +417,21 @@ main { min-width: 0; }
 .dictionary dd { margin: 6px 0 14px; line-height: 1.7; }
 .dictionary dt { overflow-wrap: anywhere; }
 .dictionary .subtle-link { display: block; margin-top: 20px; }
+
+/* 先看短定义，需要时再读术语原文和例子。小屏仍保持一行一个词的顺序。 */
+.chapter-intro { margin: 18px 0 22px; padding: 14px 18px 6px; background: #f1f6ef; border-radius: 12px; }
+.intro-heading { display: flex; justify-content: space-between; gap: 8px; font-size: 14px; align-items: center; color: #24583b; }
+.intro-heading span { color: #526455; font-size: 12px; }
+.chapter-intro details + details { border-top: 1px solid #dce6d9; }
+.chapter-intro summary { cursor: pointer; font-size: 15px; line-height: 1.75; padding: 10px 0; color: #304637; }
+.chapter-intro summary::marker { color: #51745a; }
+.chapter-intro summary strong { margin-right: .65em; color: #153c2a; }
+.chapter-intro details div { background: white; padding: 12px; margin-bottom: 12px; border-radius: 8px; line-height: 1.8; color: #304637; }
+.chapter-intro details span { display: block; font-size: 13px; font-weight: 650; color: #476650; }
+@media (max-width: 530px) {
+  .chapter-intro { padding: 12px 12px 4px; }
+}
+.practice-intro { padding: 15px 18px; border-left: 3px solid #72967c; background: #edf4ea; border-radius: 0 10px 10px 0; overflow-wrap: anywhere; }
+.practice-intro span { color: #506554; font-size: 13px; }
+.practice-intro p { color: #253f31; line-height: 1.75; margin: 5px 0; }
+.practice-intro .chapter-link { display: inline-block; margin-top: 6px; font-size: 14px; }

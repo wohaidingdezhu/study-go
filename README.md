@@ -2,11 +2,13 @@
 
 **[从零读后端基础](https://wohaidingdezhu.github.io/study-go/#/basics/overview)** · [继续上次阅读](https://wohaidingdezhu.github.io/study-go/) · [进入练习工作台](https://wohaidingdezhu.github.io/study-go/#/today)
 
-第一次只读第一节，看看商品页面上的“还剩 5 本”是怎么来的。遇到生词点「查名词」，读完点「下一章」。阅读不需要答题、装软件或填写密钥，浏览器会记住章节。
+第一次只读第一节，看看商品页面上的“还剩 5 本”是怎么来的。每节开头先读两三个词的意思，点开词条看例子。读到中途可以用「查名词」，读完点「下一章」。阅读不需要答题、装软件或填写密钥，浏览器会记住章节。
 
 这套入门读物有 22 节，沿同一家文具店讲解。可以顺着读，也可以直接看 [Go 变量和赋值](https://wohaidingdezhu.github.io/study-go/#/basics/go)、[数据库](https://wohaidingdezhu.github.io/study-go/#/basics/storage)、[微服务](https://wohaidingdezhu.github.io/study-go/#/basics/microservices)、[分布式](https://wohaidingdezhu.github.io/study-go/#/basics/distributed) 和 [模型与 Agent](https://wohaidingdezhu.github.io/study-go/#/basics/model)。下面的实操课程单独编号，阅读不会改变练习记录和复习日期。
 
 ## 今天练什么
+
+每节练习先讲一个概念和一个项目例子。想了解来龙去脉，点「读相关章节」，看完用右上角「返回原练习」接着学。
 
 **只有 5 分钟**　打开[今日学习](https://wohaidingdezhu.github.io/study-go/#/today)，有到期卡片就先复习一课。展开当天的热身题，先说出理由再选答案。18 天各有一道，手机就能做。热身不改变课程进度或复习日期。
 

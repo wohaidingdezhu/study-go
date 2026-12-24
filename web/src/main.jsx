@@ -7,7 +7,7 @@ import SourceGuide from './SourceGuide.jsx';
 import AgentTask, { agentNoteHints } from './AgentTask.jsx';
 import { agentDay, agentStages, dailyVideo, nextAgentLesson, videoGuidePath } from './agent-path.js';
 import { AgentPath, AgentWarmup } from './AgentLearning.jsx';
-import { BookStart, ChapterLink } from './BookStart.jsx';
+import { BookStart, PracticeIntroduction } from './BookStart.jsx';
 import { chapters, chapterURL } from './backend-book.js';
 
 const Concepts = lazyPage(() => import('./Concepts.jsx'));
@@ -133,7 +133,7 @@ export default function Workbench({ route, drafts, setDrafts, canRestore }) {
   else if (route.page === 'roadmap') content = <Guide key={roadmapPath} path={roadmapPath} at={route.at} sourceTask={sourceTask} />;
   else if (route.page === 'agent') content = __PAGES__ ? <HostedAgent /> : <Agent id={route.detail} />;
   else if (route.page === 'order-retry') content = <OrderRetryLab />;
-  else if (route.page === 'guide') content = <Guide key={route.detail} path={route.detail} at={route.at} sourceTask={sourceTask} sourceChapter={sourceChapter} />;
+  else if (route.page === 'guide') content = <Guide key={route.detail} path={route.detail} at={route.at} sourceTask={sourceTask} sourceChapter={sourceChapter} practice={route.practice} />;
   else if (!data) content = error ? <section className="panel"><Notice message={error} /><button className="btn" onClick={refresh}>重试</button></section> : <p role="status">正在读取学习进度…</p>;
   else if (route.page === 'tasks') content = route.detail && task ? <Task key={task.id} task={task} refresh={refresh} nextAgent={nextAgent}
     draft={drafts[task.id] ?? null} canRestore={canRestore} resumeNote={route.at === 'note'}
@@ -251,6 +251,7 @@ const TaskLesson = memo(function TaskLesson({ task, noteField }) {
       return <li key={entry}><a href={taskGuideURL(path)}>{label || path} <span aria-hidden="true">↗</span></a></li>;
     })}</ul>;
   return <>
+    <PracticeIntroduction taskId={task.id} />
     {day > 0 && <LessonVideo key={task.id} day={day} task={task} />}
     {task.id === 'product-table' && <ProductTable />}
     {task.id === 'order-journey' && <OrderJourney />}
@@ -301,7 +302,6 @@ function Task({ task, refresh, nextAgent, draft, setDraft, canRestore, resumeNot
   }} />;
   return <><a className="back" href="#/tasks">← 全部课程</a><div className="page-head"><div><h1>{task.title}</h1></div>{task.note && <span className="tag">已记录</span>}</div>
     <div className="lesson-column task-steps">
-      <ChapterLink taskId={task.id} />
       <TaskLesson task={task} noteField={noteField} />
       <form className="panel" onSubmit={save}><h2>做完后，记下你看到的结果</h2><p>{task.evidence}</p><label htmlFor="note">我的记录</label><textarea id="note" ref={noteField} rows="7" value={note} disabled={busy}
         onChange={(event) => { const text = event.target.value; setDraft(text === (task.note ?? '') ? null : { text, revision: draft?.revision ?? task.revision }); setStatus(''); }}
@@ -753,11 +753,11 @@ function VideoExcerpt({ day, task }) {
   </div>;
 }
 
-function Guide({ path, at, sourceTask, sourceChapter }) {
+function Guide({ path, at, sourceTask, sourceChapter, practice }) {
   const { content, error } = useGuide(path);
   const html = useMemo(() => content?.type === '.md' && renderGuide(content, sourceTask?.id), [content, sourceTask?.id]);
   useEffect(() => { if (content?.type === '.md' && at) document.getElementById(at)?.scrollIntoView(); }, [content, at]);
-  return <>{sourceChapter ? <a className="back" href={chapterURL(sourceChapter)}>← 回到第 {sourceChapter.number} 章 · {sourceChapter.title}</a> : sourceTask ? <a className="back" href={`#/tasks/${sourceTask.id}`}>← 返回练习：{sourceTask.title}</a> : path === roadmapPath ? <a className="back" href="#/tasks/read-product">从第一课开始：查询商品 →</a> : path.startsWith('docs/concepts-') ? <a className="back" href="#/concepts">← 回到概念课</a> : <a className="back" href="#/tasks">← 全部课程</a>}<Notice message={error} />
+  return <>{sourceChapter ? <a className="back" href={chapterURL(sourceChapter.id, practice)}>← 回到第 {sourceChapter.number} 章 · {sourceChapter.title}</a> : sourceTask ? <a className="back" href={`#/tasks/${sourceTask.id}`}>← 返回练习：{sourceTask.title}</a> : path === roadmapPath ? <a className="back" href="#/tasks/read-product">从第一课开始：查询商品 →</a> : path.startsWith('docs/concepts-') ? <a className="back" href="#/concepts">← 回到概念课</a> : <a className="back" href="#/tasks">← 全部课程</a>}<Notice message={error} />
     {content ? <article className="panel prose">{content.type === '.md' ? <div dangerouslySetInnerHTML={{ __html: html }} /> : <SourceGuide content={content} at={at} />}</article> : !error && <p role="status">正在读取学习材料…</p>}
   </>;
 }

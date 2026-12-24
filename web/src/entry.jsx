@@ -33,7 +33,7 @@ function App() {
     }
   }, [drafts]);
 
-  if (route.page === 'basics') return <BackendBook topic={route.detail} guideURL={guideURL} />;
+  if (route.page === 'basics') return <BackendBook topic={route.detail} from={route.from} guideURL={guideURL} />;
   return <Suspense fallback={<p role="status" className="canvas">正在打开学习工作台…</p>}>
     <Workbench route={route} drafts={drafts} setDrafts={setDrafts} canRestore={canRestore} />
   </Suspense>;

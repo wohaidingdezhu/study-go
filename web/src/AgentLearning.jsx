@@ -11,13 +11,13 @@ export const dailyConcepts = sections.filter(section => section.daily);
 
 export function AgentConceptLesson({ section, guideURL, guideLinks, children }) {
   return <section className="panel lesson-panel"><h2>{section.daily.title}</h2>
-    <ConceptQuestion key={section.drill.task} title="先试着判断" lesson={section.drill} />
     <details className="course-stage"><summary>用项目里的例子理解这几个词</summary>
       <dl>{section.terms.map(([term, english, meaning, example]) => <div key={term}>
         <dt><strong>{term}</strong> <span lang="en">{english}</span></dt>
         <dd>{meaning} {example}</dd>
       </div>)}</dl>
     </details>
+    <ConceptQuestion key={section.drill.task} title="读完例子，试着判断" lesson={section.drill} />
     {children}
     <h3>去本机验证</h3><p>{section.daily.step}</p>
     <a href={guideURL('docs/agent-first-week.md', section.daily.anchor)}>查看本日命令和结果读法 →</a>

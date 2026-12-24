@@ -44,6 +44,7 @@ python3 -m http.server 4176 --bind 127.0.0.1 --directory web/dist-pages
 | --- | --- |
 | 阅读入口、路由和草稿 | [entry.jsx](src/entry.jsx) · [navigation.jsx](src/navigation.jsx) |
 | 教材目录、正文和词典 | [backend-book.js](src/backend-book.js) · [backend-text.js](src/backend-text.js) · [glossary.js](src/glossary.js) |
+| 章首定义和练习开场 | [章首术语](src/chapter-terms.js)与词典共用定义和例子。[练习概念](src/practice-concepts.js)按任务编号查词，相关章节在教材目录里配置。 |
 | 练习记录和复习 | [main.jsx](src/main.jsx) |
 | 每天顺序、标题与验收目标 | [agent-path.js](src/agent-path.js) |
 | 课程选择和笔记提示 | [AgentTask.jsx](src/AgentTask.jsx) |
