@@ -553,3 +553,52 @@ test('every backend and Agent exercise has one concept, a related chapter and a 
   assert.equal(chapterURL('go', 'stock&other=1'), '#/basics/go');
   assert.equal(chapterURL('go', 'unknown'), '#/basics/go');
 });
+
+// 用实际组件生成首帧，避免目录新增章节后只剩正文、忘记配图。
+test('every reading chapter opens with an illustrated explanation without a quiz', async () => {
+  const diagramBundle = await build({
+    stdin: {
+      contents: `
+        import { renderToStaticMarkup } from 'react-dom/server';
+        import BookDiagram from './src/BookDiagram.jsx';
+        export const render = (topic, tables) => renderToStaticMarkup(<BookDiagram topic={topic} tables={tables} />);
+      `,
+      loader: 'jsx', resolveDir: new URL('.', import.meta.url).pathname,
+    },
+    bundle: true, platform: 'node', format: 'esm', jsx: 'automatic', write: false,
+    // 用 Node 的服务端渲染器。内存模块没有文件路径，需要显式提供加载 Node 内置模块的起点。
+    banner: { js: `import { createRequire } from 'node:module'; const require = createRequire(${JSON.stringify(import.meta.url)});` },
+    loader: { '.css': 'empty' }, define: { 'process.env.NODE_ENV': '"production"' },
+  });
+  const { render } = await import(`data:text/javascript;base64,${Buffer.from(diagramBundle.outputFiles[0].text).toString('base64')}`);
+  for (const { id } of chapters) {
+    const html = render(id, textbook[id].tables);
+    assert.match(html, /<figcaption>[^<]+<\/figcaption>/, id);
+    assert.match(html, /class="scene-note"/, id);
+    assert.doesNotMatch(html, /concept-question|type="radio"|答对|得分/, id);
+    if (id === 'sql') {
+      assert.equal((html.match(/<table>/g) || []).length, 2);
+      assert.equal((html.match(/<tbody><tr><td>1<\/td>/g) || []).length, 2);
+    } else {
+      assert.equal((html.match(/aria-pressed="true"/g) || []).length, 1, id);
+    }
+  }
+});
+
+test('diagram steps connect adjacent roles and distinguish a lost reply from a failed purchase', async () => {
+  const { journeys } = await import('./src/diagram-data.js');
+  for (const [id, { nodes, steps }] of Object.entries(journeys)) {
+    assert.ok(textbook[id], id);
+    assert.equal(nodes.length, 3, id);
+    assert.equal(new Set(steps.map(step => step.label)).size, steps.length, id);
+    for (const { from, to, states, label, detail } of steps) {
+      assert.ok(nodes[from] && nodes[to] && Math.abs(from - to) <= 1, id);
+      assert.equal(states.length, nodes.length, id);
+      assert.ok([label, detail, ...states].every(value => value.trim()), id);
+    }
+  }
+  assert.deepEqual(journeys.overview.steps.map(step => [step.from, step.to]), [[0,1], [1,2], [2,1], [1,0]]);
+  const lost = journeys.retry.steps.find(step => step.blocked);
+  assert.deepEqual(lost.states, ['等待超时', '订单 31', '4 本']);
+  assert.match(journeys.retry.steps.at(-1).states[2], /4 本/);
+});

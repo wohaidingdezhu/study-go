@@ -196,9 +196,8 @@ export default function Concepts({ topic, guideURL }) {
     catch { setStorageIssue(true); }
   }
   const next = lessons[index + 1];
-  const pending = lessons.find((lesson) => !passed.has(lesson.id) && lesson !== current);
   return <>
-    <div className="page-head"><div><h1>概念课</h1><p>先读图，再做一道判断题。{storageIssue ? '当前浏览器无法保存阅读进度。' : '这个浏览器会记住你读到哪一课。'}</p></div>
+    <div className="page-head"><div><h1>概念课</h1><p>按顺序看图，了解每一步做什么。{storageIssue ? '当前浏览器无法保存阅读进度。' : '这个浏览器会记住你读到哪一课。'}</p></div>
       <a className="btn" href="#/concepts/glossary">查名词解释 →</a></div>
     <details className="panel course-stage"><summary>沿一笔订单读完整讲义</summary>
       <ol className="guide-links">
@@ -210,7 +209,7 @@ export default function Concepts({ topic, guideURL }) {
     </details>
     <div className="concept-layout">
       <aside className="concept-menu panel" aria-label="概念目录"><h2>概念目录</h2>
-        <p className="concept-count">已答对 {passed.size} / {lessons.length} 课</p>
+        <p className="concept-count">共 {lessons.length} 节 · 自测选做</p>
         <select className="concept-picker" aria-label="选择概念课" value={current.id} onChange={(event) => { location.hash = '#/concepts/' + event.target.value; }}>
           {lessons.map((lesson) => <option key={lesson.id} value={lesson.id}>{lesson.name}{passed.has(lesson.id) ? ' · 已答对' : ''}</option>)}
         </select>
@@ -226,12 +225,14 @@ export default function Concepts({ topic, guideURL }) {
           : <ol className={current.sample ? 'concept-flow field-guide' : 'concept-flow'} aria-label={current.sample ? '三个字段的含义' : '按顺序读图'}>{current.diagram.map(([title, detail]) =>
             <li key={title + detail}><strong>{title}</strong><span>{detail}</span></li>)}</ol>}
         <p><a className="subtle-link" href={guideURL(`docs/concepts-${current.chapter}.md`, current.section.toLowerCase().replaceAll(' ', '-'))}>项目详解：{current.section} →</a></p>
-        <ConceptQuestion lesson={current} onCorrect={markCorrect} />
+        <details className="concept-code"><summary>选做 · 回忆这个概念</summary>
+          <ConceptQuestion lesson={current} onCorrect={markCorrect} />
+        </details>
         {current.snippets && <details className="concept-code"><summary>看看 Go 和 Java 怎么读库存</summary>
           {current.snippets.map(([language, code]) => <div key={language}><h3>{language}</h3><pre><code>{code}</code></pre></div>)}
         </details>}
         <div className="actions">{next && <a className="btn primary" href={`#/concepts/${next.id}`}>下一课：{next.name} →</a>}
-          {!next && pending && <a className="btn" href={`#/concepts/${pending.id}`}>回看待练概念：{pending.name}</a>}
+          {!next && <a className="btn" href="#/basics">继续读图解教材 →</a>}
           <a className="subtle-link" href={`#/tasks/${current.task}`}>{current.practice} ↗</a></div>
       </article>
     </div>

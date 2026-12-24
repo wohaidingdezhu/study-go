@@ -5,7 +5,7 @@ import ReviewAnswer from './ReviewAnswer.jsx';
 import { changeDraft } from './note-drafts.js';
 import SourceGuide from './SourceGuide.jsx';
 import AgentTask, { agentNoteHints } from './AgentTask.jsx';
-import { agentDay, agentStages, dailyVideo, nextAgentLesson, videoGuidePath } from './agent-path.js';
+import { agentDay, agentLessons, agentStages, dailyVideo, nextAgentLesson, videoGuidePath } from './agent-path.js';
 import { AgentPath, AgentWarmup } from './AgentLearning.jsx';
 import { BookStart, PracticeIntroduction } from './BookStart.jsx';
 import { chapters, chapterURL } from './backend-book.js';
@@ -156,8 +156,8 @@ export default function Workbench({ route, drafts, setDrafts, canRestore }) {
       <header className="bar"><span>工作台 <span className="crumb" aria-hidden="true">/</span> <strong>{section}</strong></span><span className="local"><i /> {__PAGES__ ? '浏览器进度' : '本机进度'}</span></header>
       <div className="canvas">{data && <Notice message={error} />}
         {reading && <div className="book-tabs" role="navigation" aria-label="基础学习方式">
-          <a href="#/basics">基础讲解</a>
-          <a href="#/concepts" aria-current={route.page === 'concepts' && route.detail !== 'glossary' ? 'page' : undefined}>看图自测</a>
+          <a href="#/basics">图解教材</a>
+          <a href="#/concepts" aria-current={route.page === 'concepts' && route.detail !== 'glossary' ? 'page' : undefined}>概念速览</a>
           <a href="#/concepts/glossary" aria-current={route.detail === 'glossary' ? 'page' : undefined}>名词解释</a>
         </div>}
         <Suspense fallback={<p role="status">正在加载课程…</p>}>{content}</Suspense>
@@ -303,7 +303,11 @@ function Task({ task, refresh, nextAgent, draft, setDraft, canRestore, resumeNot
   return <><a className="back" href="#/tasks">← 全部课程</a><div className="page-head"><div><h1>{task.title}</h1></div>{task.note && <span className="tag">已记录</span>}</div>
     <div className="lesson-column task-steps">
       <TaskLesson task={task} noteField={noteField} />
-      <form className="panel" onSubmit={save}><h2>做完后，记下你看到的结果</h2><p>{task.evidence}</p><label htmlFor="note">我的记录</label><textarea id="note" ref={noteField} rows="7" value={note} disabled={busy}
+      {day > 0 && day <= 3 && !task.note && <div className="actions">
+        <a className="btn primary" href={'#/tasks/' + agentLessons[day][0]}>继续看 · {agentLessons[day][1]} →</a>
+        <small className="muted">直接看下一课不会更改练习记录。</small>
+      </div>}
+      <form className="panel" onSubmit={save}><h2>选写 · 记下你看到的结果</h2><p>{task.evidence}</p><label htmlFor="note">我的记录</label><textarea id="note" ref={noteField} rows="7" value={note} disabled={busy}
         onChange={(event) => { const text = event.target.value; setDraft(text === (task.note ?? '') ? null : { text, revision: draft?.revision ?? task.revision }); setStatus(''); }}
         maxLength={2000} required placeholder={task.id === 'product-table' ? '卖出一本前有 __ 本，卖出后有 __ 本。查 2 号时我看到 __，查 999 号时我看到 __。'
           : task.id === 'order-journey' ? '保存订单后库存是 __ 本。这时通知有 __ 条，通知程序处理后有 __ 条。'

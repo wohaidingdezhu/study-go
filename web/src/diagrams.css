@@ -1,0 +1,98 @@
+/* CSS 网格让文字按屏幕宽度重新排版。图标和边界是矢量，字号不会随整图缩小。 */
+.book-diagram {
+  --ink: #153d44;
+  --highlight: #ffe19a;
+  margin: 18px 0 24px;
+  border: 1px solid #cddfde;
+  background: #f2f8f8;
+  border-radius: 15px;
+  overflow: hidden;
+  color: var(--ink);
+  font-size: 15px;
+}
+.book-diagram figcaption { padding: 17px 16px 0; line-height: 1.55; font-weight: 700; }
+.book-diagram figcaption::before { content: "图解"; border-radius: 5px; margin-right: 8px; background: #215763; color: white; font-size: 12px; padding: 3px 6px; vertical-align: 1px; }
+.scene-path, .service-map {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  padding: 20px 4px;
+  text-align: center;
+  background-image: radial-gradient(#83a7a537 1px, transparent 1px);
+  background-size: 12px 12px;
+}
+.scene-node { position: relative; display: grid; grid-template-rows: 64px auto 1fr; gap: 4px; justify-items: center; }
+.scene-icon { display: block; background: #fff; color: #365d67; border: 1px solid #bfd3d1; padding: 10px; height: 60px; width: 60px; border-radius: 17px; }
+.involved .scene-icon { background: #d2ece8; border-color: #7cbcb4; color: #0c5d55; }
+.recipient .scene-icon { color: #80531b; background: #ffedc6; border-color: #e7c278; }
+.scene-node > span:not(.scene-wire), .service-map span { font-size: 14px; color: #344f54; }
+.scene-wire { position: absolute; left: calc(50% + 30px); width: calc(100% - 60px); top: 29px; border-top: 2px dashed #b3caca; }
+.scene-wire.linked { top: 30px; transform: translateY(-50%); border: 0; font: bold 29px/1 system-ui, sans-serif; color: #135d5c; }
+.scene-wire.linked::before, .scene-wire.linked::after { content: ""; position: absolute; top: 50%; width: max(0px, 50% - 12px); border-top: 2px solid currentColor; }
+.scene-wire.linked::before { left: 0; }
+.scene-wire.linked::after { right: 0; }
+.scene-wire.broken { color: #ab4821; }
+.scene-steps { display: flex; margin: 0 14px; gap: 4px; padding: 4px; border-radius: 11px; background: #deeceb; }
+.scene-steps button { flex: 1; min-width: 0; min-height: 40px; border: none; border-radius: 8px; color: #265155; background: transparent; font-size: 14px; font-weight: 600; padding: 6px 2px; }
+.scene-steps button:hover { background: #edf6f5; }
+.scene-steps button[aria-pressed=true] { background: #1d575e; color: white; }
+.scene-note { margin: 14px 17px 18px; line-height: 1.7; color: #23444b; }
+.scene-note strong { display: block; color: #0c5459; margin-bottom: 3px; }
+.scene-code, .stock-expression { display: block; padding: 16px; background: #163c42; margin: 14px; border-radius: 10px; color: #f9ffff; line-height: 1.9; font-size: clamp(14px, 2vw, 18px); }
+.scene-code .highlight, .stock-expression mark.active { background: var(--highlight); color: #403013; border-radius: 3px; }
+.json-lines span { display: table; margin-left: 14px; }
+.stock-expression { text-align: center; }
+.stock-expression mark { background: transparent; color: inherit; }
+.scene-shelf { display: flex; align-items: flex-end; justify-content: center; gap: 6px; border-bottom: 4px solid #b7854b; width: 190px; margin: auto; }
+.scene-shelf span { width: 23px; height: 57px; border-radius: 3px 3px 0 0; position: relative; background: #287576; box-shadow: inset -4px 0 0 #19373230; }
+.scene-shelf span::before { content: ""; position: absolute; inset: 8px 3px auto; height: 13px; border-radius: 2px; background: #fff3d7; }
+.scene-shelf .sold { background: transparent; border: 2px dashed #789392; box-shadow: none; }
+.scene-shelf .sold::before { content: none; }
+.stock-value { margin: 6px 0 15px; text-align: center; }
+.condition-tree { display: grid; justify-items: center; gap: 21px; margin: 16px 0; }
+.condition-tree > * { position: relative; padding: 6px 12px; border: 1px solid #b3cece; border-radius: 10px; background: #fff; }
+.condition-tree > * + *::before { position: absolute; left: 50%; bottom: 100%; transform: translateX(-50%); content: "↓"; line-height: 22px; }
+.condition-tree strong { margin-left: 12px; color: #186256; }
+.condition-tree .skipped { border-style: dashed; color: #647374; background: transparent; }
+.condition-tree code { background: #d2ece8; }
+.join-tables { padding-inline: 10px; }
+.book-diagram table { background: white; table-layout: fixed; }
+.book-diagram th code { display: block; font-weight: 500; font-size: 12px; }
+.book-diagram th:first-child { width: 36%; }
+.book-diagram tr > :first-child { background: var(--highlight); color: #503607; font-weight: 750; }
+.join-line { display: flex; align-items: center; font-size: 14px; margin-top: 8px; font-weight: 650; }
+.join-line b { width: 36%; text-align: center; color: #815413; font-size: 26px; line-height: 1; }
+.scene-code:not(.json-lines) span { display: inline-block; }
+.service-map { grid-template-columns: 1fr auto 1fr; margin: 16px; align-items: center; padding: 0; }
+.service-map:not(.split), .service-map.split div { border: 2px dashed #287576; border-radius: 14px; }
+.service-map div { display: grid; justify-items: center; gap: 4px; padding-block: 12px; }
+.service-map > span { padding-inline: 5px; }
+.service-map b { display: block; font-size: 24px; line-height: 1; }
+@media (max-width: 530px) {
+  .book-diagram { margin-inline: -7px; font-size: 14px; }
+  .book-diagram figcaption { padding: 12px 10px 0; }
+  .scene-steps { margin-inline: 7px; gap: 2px; }
+  .scene-steps button { font-size: 13px; }
+  .scene-note { margin: 12px; }
+  .scene-node { grid-template-rows: 51px auto 1fr; }
+  .scene-icon { height: 48px; width: 48px; padding: 7px; border-radius: 13px; }
+  .scene-wire { top: 23px; left: calc(50% + 24px); width: calc(100% - 48px); }
+  .scene-wire.linked { top: 24px; }
+  .scene-node > span:not(.scene-wire), .service-map span { font-size: 12px; }
+  .scene-code, .stock-expression { padding: 8px; margin: 12px 7px; font-size: 13px; }
+  .service-map { margin-inline: 7px; }
+  .book-diagram table { font-size: 12px; }
+  .book-diagram th, .book-diagram td { padding: 6px 3px; }
+  .book-diagram th code { font-size: 11px; }
+}
+.retrieval-map, .claim-map { margin: 14px; }
+.retrieval-map > div { display: grid; grid-template-columns: 1.3fr 1fr 1fr; align-items: center; text-align: center; border-bottom: 1px solid #d8e6e5; }
+.retrieval-map > div > * { padding: 9px 3px; }
+.retrieval-map .included { font-weight: 650; background: #d9eee5; color: #21583e; }
+.claim-map > div { padding: 14px; background: #fff; border-left: 4px solid #3d836c; border-radius: 8px; line-height: 1.7; }
+.claim-map > div + div { margin-top: 10px; border-color: #b46940; }
+.claim-map > div:last-child { border-color: #b7902a; }
+.claim-map blockquote { margin: 5px 0; font-weight: 550; }
+.claim-map span { font-size: 14px; color: #536962; }
+@media (max-width: 530px) {
+  .retrieval-map { font-size: 13px; margin-inline: 6px; }
+}

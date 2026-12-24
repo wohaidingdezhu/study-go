@@ -2,24 +2,20 @@
 
 **[从零读后端基础](https://wohaidingdezhu.github.io/study-go/#/basics/overview)** · [继续上次阅读](https://wohaidingdezhu.github.io/study-go/) · [进入练习工作台](https://wohaidingdezhu.github.io/study-go/#/today)
 
-第一次只读第一节，看看商品页面上的“还剩 5 本”是怎么来的。每节开头先读两三个词的意思，点开词条看例子。读到中途可以用「查名词」，读完点「下一章」。阅读不需要答题、装软件或填写密钥，浏览器会记住章节。
+第一次只读第一节，看看商品页面上的“还剩 5 本”是怎么来的。图里有三个角色。点「问库存」「找记录」「读到 5」「显示结果」，跟着箭头看数字怎么回到页面。图下有两三个关键词，点开词条看例子。读到中途可以用「查名词」，读完点「下一章」。阅读不需要答题、装软件或填写密钥，浏览器会记住章节。
 
 这套入门读物有 22 节，沿同一家文具店讲解。可以顺着读，也可以直接看 [Go 变量和赋值](https://wohaidingdezhu.github.io/study-go/#/basics/go)、[数据库](https://wohaidingdezhu.github.io/study-go/#/basics/storage)、[微服务](https://wohaidingdezhu.github.io/study-go/#/basics/microservices)、[分布式](https://wohaidingdezhu.github.io/study-go/#/basics/distributed) 和 [模型与 Agent](https://wohaidingdezhu.github.io/study-go/#/basics/model)。下面的实操课程单独编号，阅读不会改变练习记录和复习日期。
 
-## 今天练什么
+## 先看图，想动手时再练
 
-每节练习先讲一个概念和一个项目例子。想了解来龙去脉，点「读相关章节」，看完用右上角「返回原练习」接着学。
+**只有 5 分钟**　打开[智能体图解](https://wohaidingdezhu.github.io/study-go/#/basics/agent-intro)，从左到右看模型提出请求、程序检查并执行，再从右到左看工具交回数字、模型组织回答。可以反复切换步骤。
 
-**只有 5 分钟**　打开[今日学习](https://wohaidingdezhu.github.io/study-go/#/today)，有到期卡片就先复习一课。展开当天的热身题，先说出理由再选答案。18 天各有一道，手机就能做。热身不改变课程进度或复习日期。
+**第一次有 15 分钟**　打开[商店助手演示](https://wohaidingdezhu.github.io/study-go/#/tasks/agent-loop)，无需安装软件、注册模型账户或填写密钥。
 
-**第一次有 15 分钟**　只做第 1 天。无需安装软件、注册模型账户或填写密钥。
-
-1. 打开第一课，先猜“缓存掉线了，商品还能查吗？”点「看模型提出的请求」，找出工具名和要查的问题。
-2. 点「让执行器检查权限并查手册」。执行器是实际运行工具的程序。找到手册编号 `cache-fallback`，读出还能查询商品的条件。
-3. 选出有依据的回答，点「查看本次答复」。换成“如何烤面包？”，再查一次。工具完成了查询，这次找到了零条资料。
-4. 写下两次结果的区别，点「保存练习记录」。返回「今日学习」，首页会推荐最早还没保存记录的课。明天先闭卷回答，谁提出查询、谁执行工具、谁读取结果？
-
-**怎样判断自己答全了**　打开[复习卡片](https://wohaidingdezhu.github.io/study-go/#/review)，先口述或写下答案，再点「揭晓要点」。例如第 1 天，能说出模型提出查询、执行器检查权限并查手册、模型根据结果回答，才算答全。漏了哪一步就点「需要再练」，当场重答。勾选要点只用来对照，评分后才会安排下次复习。
+1. 点「看模型提出的请求」，找到工具名和要查的问题。
+2. 点「让执行器检查权限并查手册」，找到手册编号 `cache-fallback` 和查询所需的条件。
+3. 点「查看本次答复」，再换成“如何烤面包？”。第二次工具正常完成了查询，但没找到资料。
+4. 点「继续看」，对照[资料怎样进入模型](https://wohaidingdezhu.github.io/study-go/#/tasks/agent-context)和[手册能支持哪些回答](https://wohaidingdezhu.github.io/study-go/#/tasks/agent-evaluation)。前三天的演示可以连续观看。
 
 **学习进度**　公网版把笔记和复习日期保存在当前浏览器。换设备或清除网站数据可能看不到原记录。本机工作台和命令行共用本机数据库，两边进度独立。只观看视频或打开讲义不会完成当天练习。
 

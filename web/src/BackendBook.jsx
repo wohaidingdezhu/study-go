@@ -1,5 +1,6 @@
 import { Suspense, useEffect, useRef, useState } from 'react';
 import { bookmarkKey, chapters, chapterForTask, chapterURL, lastChapter } from './backend-book.js';
+import BookDiagram from './BookDiagram.jsx';
 import { chapterTerms } from './chapter-terms.js';
 import { textbook } from './backend-text.js';
 import { lazyPage } from './navigation.jsx';
@@ -23,7 +24,7 @@ function DictionaryButton({ terms }) {
 // 定义默认可见。点开某个词只多显示该词的英文和例子，不离开正文或写入答题进度。
 function ChapterIntroduction({ terms }) {
   return <section className="chapter-intro" aria-label="本章核心概念">
-    <div className="intro-heading"><strong>先认识这几个词</strong><span>点开看例子</span></div>
+    <div className="intro-heading"><strong>图里的关键词</strong><span>点开看例子</span></div>
     {terms.map(([name, english, meaning, example]) =>
       <details key={name}>
         <summary><strong>{name}</strong>{meaning}</summary>
@@ -44,7 +45,7 @@ export default function BackendBook({ topic, from, guideURL }) {
     catch { setTemporary(true); }
   }, [chapter, topic, taskId]);
   if (!chapter) return <section className="panel"><h1>没有找到这一章</h1><a className="btn" href={chapterURL(chapters[0].id, taskId)}>从第一章开始</a></section>;
-  const { title, lead, flow, sample, tables, sections, source, takeaway } = textbook[chapter.id];
+  const { title, lead, sample, tables, sections, source, takeaway } = textbook[chapter.id];
   const terms = chapterTerms[chapter.id];
   const previous = chapters[chapter.number - 2];
   const next = chapters[chapter.number];
@@ -52,7 +53,7 @@ export default function BackendBook({ topic, from, guideURL }) {
     <header className="reader-bar">
       <strong>后端基础</strong>
       <DictionaryButton key={chapter.id} terms={terms} />
-      {taskId ? <a href={'#/tasks/' + taskId}>返回原练习 →</a> : <a href="#/today">进入练习 →</a>}
+      {taskId ? <a href={'#/tasks/' + taskId}>返回原练习 →</a> : <a href="#/today">更多课程 →</a>}
     </header>
     <div className="reader-links" aria-label="快速跳转">
       <details key={chapter.id}>
@@ -68,15 +69,10 @@ export default function BackendBook({ topic, from, guideURL }) {
     <article className="panel book-page" key={chapter.id}>
       <span className="tag">第 {chapter.number} / {chapters.length} 章 · {chapter.title}</span>
       <h1>{title}</h1>
+      <BookDiagram topic={chapter.id} tables={tables} />
       <ChapterIntroduction terms={terms} />
       <p>{lead}</p>
-      {flow && <ol className="concept-flow" aria-label="按顺序读图">{flow.map(([name, text]) =>
-        <li key={name + text}><strong>{name}</strong><span>{text}</span></li>)}</ol>}
       {sample && <pre><code>{sample}</code></pre>}
-      {tables?.map(([caption, headers, values]) => <table key={caption}><caption>{caption}</caption>
-        <thead><tr>{headers.map(name => <th key={name} scope="col">{name}</th>)}</tr></thead>
-        <tbody><tr>{values.map((value, index) => <td key={headers[index]}>{value}</td>)}</tr></tbody>
-      </table>)}
       {sections.map(([heading, text, code]) => <section key={heading}>
         <h2>{heading}</h2><p>{text}</p>{code && <pre><code>{code}</code></pre>}
       </section>)}
@@ -84,7 +80,7 @@ export default function BackendBook({ topic, from, guideURL }) {
       <div className="actions">
         {previous && <a className="subtle-link" href={chapterURL(previous.id, taskId)}>← 上一章</a>}
         {next ? <a className="btn primary" href={chapterURL(next.id, taskId)}>下一章 · {next.title} →</a>
-          : <a className="btn primary" href="#/today">进入 Agent 练习 →</a>}
+          : <a className="btn primary" href="#/tasks/agent-loop">继续看 Agent 演示 →</a>}
       </div>
       {source && <a className="subtle-link book-source" href={guideURL(source[0], '', 'basics-' + chapter.id, taskId)}>项目原文 · {source[1]} ↗</a>}
     </article>

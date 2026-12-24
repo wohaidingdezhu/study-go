@@ -13,7 +13,7 @@ npm --prefix web run build
 npm --prefix web start
 ```
 
-打开 [本机首页](http://127.0.0.1:4173/)。首页打开纯阅读教材。选择「进入练习」后，新进度从 Agent Day 1 开始。保存记录后，另开终端运行 `python3 scripts/study.py today --agent`，应看到最早未记录的课。按 Ctrl+C 停止。
+打开 [本机首页](http://127.0.0.1:4173/)。首页打开图解教材。选择「更多课程」后，新进度从 Agent Day 1 开始。保存记录后，另开终端运行 `python3 scripts/study.py today --agent`，应看到最早未记录的课。按 Ctrl+C 停止。
 
 - 若 4173 被占用，改用 `npm --prefix web start -- --port 4174`，打开 [4174](http://127.0.0.1:4174/)。
 - 修改 React 后重新运行构建命令并刷新。修改题库后重启本机服务。
@@ -44,6 +44,7 @@ python3 -m http.server 4176 --bind 127.0.0.1 --directory web/dist-pages
 | --- | --- |
 | 阅读入口、路由和草稿 | [entry.jsx](src/entry.jsx) · [navigation.jsx](src/navigation.jsx) |
 | 教材目录、正文和词典 | [backend-book.js](src/backend-book.js) · [backend-text.js](src/backend-text.js) · [glossary.js](src/glossary.js) |
+| 交互图解 | [图解组件](src/BookDiagram.jsx) · [消息方向和示例状态](src/diagram-data.js) · [窄屏样式](src/diagrams.css) |
 | 章首定义和练习开场 | [章首术语](src/chapter-terms.js)与词典共用定义和例子。[练习概念](src/practice-concepts.js)按任务编号查词，相关章节在教材目录里配置。 |
 | 练习记录和复习 | [main.jsx](src/main.jsx) |
 | 每天顺序、标题与验收目标 | [agent-path.js](src/agent-path.js) |

@@ -17,8 +17,10 @@ export function AgentConceptLesson({ section, guideURL, guideLinks, children }) 
         <dd>{meaning} {example}</dd>
       </div>)}</dl>
     </details>
-    <ConceptQuestion key={section.drill.task} title="读完例子，试着判断" lesson={section.drill} />
     {children}
+    <details className="course-stage"><summary>选做 · 回顾刚才的例子</summary>
+      <ConceptQuestion key={section.drill.task} title="对照示例想一想" lesson={section.drill} />
+    </details>
     <h3>去本机验证</h3><p>{section.daily.step}</p>
     <a href={guideURL('docs/agent-first-week.md', section.daily.anchor)}>查看本日命令和结果读法 →</a>
     <details className="course-stage"><summary>继续看实验说明和源码</summary>{guideLinks}</details>
@@ -27,7 +29,7 @@ export function AgentConceptLesson({ section, guideURL, guideLinks, children }) 
 
 export function AgentWarmup({ taskId, retry = false }) {
   return <details className="course-stage daily-practice">
-    <summary>{retry ? '再做一次本课热身题' : '只有 5 分钟？用浏览器做一道热身题'}</summary>
+    <summary>{retry ? '再做一次本课热身题' : '选做 · 回忆一下'}</summary>
     <ConceptQuestion title="先想一想，再选答案" lesson={dailyPractice[taskId]} />
     <p>{retry ? '重做热身题不会改变复习日期。' : '热身不计进度。进入这节课，完成实验并保存练习记录后再学下一课。'}</p>
   </details>;
@@ -56,6 +58,7 @@ export function AgentPath({ data, drafts, guideURL, reviewURL, next }) {
           <a className="btn primary" href={'#/tasks/' + next[0]}>进入这节课 →</a>
           <span>{dailyPractice[next[0]].setup}</span>
         </div>
+        <a className="subtle-link" href="#/basics/agent-intro">看图理解模型、执行器和工具怎么配合 →</a>
         <AgentWarmup key={next[0]} taskId={next[0]} />
       </> : <>
         <h2>回顾你的 Agent 实验</h2>
@@ -105,15 +108,14 @@ export function AgentFirstLesson({ onWriteNote }) {
     {step >= 1 && <div className="product-reply"><strong>模型想查什么？</strong><p><code>name</code> 是工具名，<code>query</code> 是要查的问题。执行器是负责检查并运行工具的那段程序。</p><pre><code>{JSON.stringify({name:'retrieve_runbook', query:question}, null, 2)}</code></pre></div>}
     {step === 1 && <button className="btn primary" onClick={() => setStep(2)}>让执行器检查权限并查手册</button>}
     {step >= 2 && <div className="answer"><h3>工具返回</h3><p>{found ? '找到 1 条，编号 cache-fallback。Redis 是用来加快查询的缓存；它下线后，如果存放商品记录的主数据库仍然可用，就可以去那里查。' : '找到 0 条。商店手册没有烘焙资料。'}</p></div>}
-    {step === 2 && <ConceptQuestion key={sample} title="轮到你决定下一步" lesson={{
-      question: '执行器把工具结果放进下一轮模型输入，这叫结果回填。根据这次结果，助手可以怎样答？',
-      choices: ['根据找到的手册，说明恢复商品查询需要什么条件', '说明手册没有匹配资料'],
-      correct: found ? '根据找到的手册，说明恢复商品查询需要什么条件' : '说明手册没有匹配资料',
-      answer: found ? '回答要保留“主数据库可用”这个条件，并引用 cache-fallback。' : '工具正常结束也可能找不到资料，此时引用列表应为空。',
-      hint: '先看工具返回了几条，再看资料能支持什么。'
-    }}><button className="btn primary" onClick={() => setStep(3)}>查看本次答复</button></ConceptQuestion>}
+    {step === 2 && <>
+      <p>执行器把查到的内容放回下一轮模型输入，这叫结果回填。{found
+        ? '手册里有“主数据库仍可用”这个条件，答复里也要保留它。'
+        : '这次工具运行成功，返回的列表却是空的。助手应该说明资料不足。'}</p>
+      <button className="btn primary" onClick={() => setStep(3)}>查看本次答复</button>
+    </>}
     {step === 3 && <><p role="status">{found ? '助手答复：如果主数据库仍可用，商店可以从主数据库查商品。依据：cache-fallback。' : '助手答复：运行手册里没有匹配的条目。引用 0 条。'}</p>
       {!found && <button className="btn primary" onClick={onWriteNote}>记下两次查询的区别</button>}
-      <button className="btn" onClick={() => { setSample(1-sample); setStep(0); }}>{found ? '换个手册答不了的问题' : '再练有依据的问题'} →</button></>}
+      <button className="btn" onClick={() => { setSample(1-sample); setStep(0); }}>{found ? '换个手册答不了的问题' : '回看查到手册的例子'} →</button></>}
   </section>;
 }
