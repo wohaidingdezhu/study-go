@@ -8,6 +8,7 @@ import AgentTask, { agentNoteHints } from './AgentTask.jsx';
 import { agentDay, agentLessons, agentStages, dailyVideo, nextAgentLesson, videoGuidePath } from './agent-path.js';
 import { AgentPath, AgentWarmup } from './AgentLearning.jsx';
 import { BookStart, PracticeIntroduction } from './BookStart.jsx';
+import { BookTabs } from './StudyShell.jsx';
 import { chapters, chapterURL } from './backend-book.js';
 
 const Concepts = lazyPage(() => import('./Concepts.jsx'));
@@ -22,10 +23,6 @@ const CartCheck = lazyPage(() => import('./CartCheck.jsx'));
 const StockLookup = lazyPage(() => import('./StockLookup.jsx'));
 const OrderRetryLab = lazyPage(() => import('./OrderRetryLab.jsx'));
 
-const nav = [
-  ['today', '◈', '今日学习'], ['basics', '◇', '后端基础'], ['roadmap', '▦', '12 周路线'], ['tasks', '▤', '全部课程'],
-  ['review', '↻', '复习卡片'], ['agent', '>_', 'Agent 实验'],
-];
 const firstLessons = [
   { id: 'read-product', title: '查商品，读懂网页的回复', prompt: '你想买一本笔记本。点一下查询，再从后台发回的回复里找出店里还剩几本。', action: '查询 1 号商品' },
   { id: 'product-table', title: '看商品表，找出库存从哪来', prompt: '打开后台保存商品的表，卖出一本笔记本，再查一次，看看哪一个格子变了。', action: '打开商品表' },
@@ -121,9 +118,9 @@ export default function Workbench({ route, drafts, setDrafts, canRestore }) {
   }, []);
 
   const reading = route.page === 'concepts';
-  const activePage = reading ? 'basics' : route.page;
-  const sourceChapter = chapters.find(item => route.from === 'basics-' + item.id);
-  const section = route.page === 'order-retry' ? '下单重试实验' : nav.find(([id]) => id === activePage)?.[2] ?? '学习材料';
+  // 读源码后仍回到原小节。旧链接只带章节名，继续回到该章开头。
+  const [origin, originStep] = (route.from || '').split('/');
+  const sourceChapter = chapters.find(item => origin === 'basics-' + item.id);
   const task = data?.tasks.find(({ id }) => id === route.detail);
   const sourceTask = data?.tasks.find(({ id }) => id === route.from);
   const nextAgent = data && nextAgentLesson(data.tasks);
@@ -133,7 +130,7 @@ export default function Workbench({ route, drafts, setDrafts, canRestore }) {
   else if (route.page === 'roadmap') content = <Guide key={roadmapPath} path={roadmapPath} at={route.at} sourceTask={sourceTask} />;
   else if (route.page === 'agent') content = __PAGES__ ? <HostedAgent /> : <Agent id={route.detail} />;
   else if (route.page === 'order-retry') content = <OrderRetryLab />;
-  else if (route.page === 'guide') content = <Guide key={route.detail} path={route.detail} at={route.at} sourceTask={sourceTask} sourceChapter={sourceChapter} practice={route.practice} />;
+  else if (route.page === 'guide') content = <Guide key={route.detail} path={route.detail} at={route.at} sourceTask={sourceTask} sourceChapter={sourceChapter} originStep={originStep} practice={route.practice} />;
   else if (!data) content = error ? <section className="panel"><Notice message={error} /><button className="btn" onClick={refresh}>重试</button></section> : <p role="status">正在读取学习进度…</p>;
   else if (route.page === 'tasks') content = route.detail && task ? <Task key={task.id} task={task} refresh={refresh} nextAgent={nextAgent}
     draft={drafts[task.id] ?? null} canRestore={canRestore} resumeNote={route.at === 'note'}
@@ -143,26 +140,10 @@ export default function Workbench({ route, drafts, setDrafts, canRestore }) {
   else if (route.page === 'today' && route.detail === 'backend') content = <><a className="back" href="#/today">← AI Agent 学习路线</a><Today data={data} drafts={drafts} /></>;
   else content = <AgentPath reviewURL={reviewURL} next={nextAgent} data={data} drafts={drafts} guideURL={guideURL} />;
 
-  return <div className="shell">
-    <aside className="sidebar">
-      <a className="brand" href="#/basics"><span className="brand-mark" aria-hidden="true">&gt;_</span><span><strong>Go × Java</strong><small>后端学习工作台</small></span></a>
-      <nav aria-label="导航">
-        {nav.map(([id, icon, label]) => <a key={id} href={`#/${id}`} className={activePage === id ? 'selected' : ''}
-          aria-current={activePage === id ? 'page' : undefined}><span className="nav-icon" aria-hidden="true">{icon}</span>{label}</a>)}
-      </nav>
-      <a className="career" href={guideURL('docs/backend-job-roadmap.md')}><span>岗位能力地图</span><span aria-hidden="true">↗</span></a>
-    </aside>
-    <main>
-      <header className="bar"><span>工作台 <span className="crumb" aria-hidden="true">/</span> <strong>{section}</strong></span><span className="local"><i /> {__PAGES__ ? '浏览器进度' : '本机进度'}</span></header>
-      <div className="canvas">{data && <Notice message={error} />}
-        {reading && <div className="book-tabs" role="navigation" aria-label="基础学习方式">
-          <a href="#/basics">图解教材</a>
-          <a href="#/concepts" aria-current={route.page === 'concepts' && route.detail !== 'glossary' ? 'page' : undefined}>概念速览</a>
-          <a href="#/concepts/glossary" aria-current={route.detail === 'glossary' ? 'page' : undefined}>名词解释</a>
-        </div>}
-        <Suspense fallback={<p role="status">正在加载课程…</p>}>{content}</Suspense>
-      </div>
-    </main>
+  return <div className="canvas">
+    {data && <Notice message={error} />}
+    {reading && <BookTabs route={route} />}
+    <Suspense fallback={<p role="status">正在加载课程…</p>}>{content}</Suspense>
   </div>;
 }
 
@@ -757,11 +738,11 @@ function VideoExcerpt({ day, task }) {
   </div>;
 }
 
-function Guide({ path, at, sourceTask, sourceChapter, practice }) {
+function Guide({ path, at, sourceTask, sourceChapter, originStep, practice }) {
   const { content, error } = useGuide(path);
   const html = useMemo(() => content?.type === '.md' && renderGuide(content, sourceTask?.id), [content, sourceTask?.id]);
   useEffect(() => { if (content?.type === '.md' && at) document.getElementById(at)?.scrollIntoView(); }, [content, at]);
-  return <>{sourceChapter ? <a className="back" href={chapterURL(sourceChapter.id, practice)}>← 回到第 {sourceChapter.number} 章 · {sourceChapter.title}</a> : sourceTask ? <a className="back" href={`#/tasks/${sourceTask.id}`}>← 返回练习：{sourceTask.title}</a> : path === roadmapPath ? <a className="back" href="#/tasks/read-product">从第一课开始：查询商品 →</a> : path.startsWith('docs/concepts-') ? <a className="back" href="#/concepts">← 回到概念课</a> : <a className="back" href="#/tasks">← 全部课程</a>}<Notice message={error} />
+  return <>{sourceChapter ? <a className="back" href={chapterURL(sourceChapter.id, practice, originStep)}>← 回到第 {sourceChapter.number} 章 · {sourceChapter.title}</a> : sourceTask ? <a className="back" href={`#/tasks/${sourceTask.id}`}>← 返回练习：{sourceTask.title}</a> : path === roadmapPath ? <a className="back" href="#/tasks/read-product">从第一课开始：查询商品 →</a> : path.startsWith('docs/concepts-') ? <a className="back" href="#/concepts">← 回到概念课</a> : <a className="back" href="#/tasks">← 全部课程</a>}<Notice message={error} />
     {content ? <article className="panel prose">{content.type === '.md' ? <div dangerouslySetInnerHTML={{ __html: html }} /> : <SourceGuide content={content} at={at} />}</article> : !error && <p role="status">正在读取学习材料…</p>}
   </>;
 }

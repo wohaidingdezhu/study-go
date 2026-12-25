@@ -91,17 +91,21 @@ function AnnotatedText({ topic }) {
   </>;
 }
 
-function GoVariable() {
+function StockVariable({ java }) {
   const [index, select] = useState(0);
   const count = index === 2 ? 4 : 5;
   const lines = [
-    ['stock := 5', '先给库存起名 stock，把 5 放进去。此时有五本笔记本。'],
+    [java ? 'int stock = 5;' : 'stock := 5', java ? 'int 说明这里放整数，stock 是库存的名字。把 5 放进去，分号表示这条语句结束。' : '先给库存起名 stock，把 5 放进去。此时有五本笔记本。'],
     ['stock - 1 → 4', '先算右边的减法，得到临时结果 4。还没写回，原来的 stock 仍然是 5。'],
-    ['stock = 4', '把算出的结果写回原来的位置。变量名还是 stock，里面的数已经变成 4。'],
+    [java ? 'stock = 4;' : 'stock = 4', '把算出的结果写回原来的位置。变量名还是 stock，里面的数已经变成 4。'],
   ];
   return <>
     <figcaption>卖掉一本，库存变量怎么变？</figcaption>
-    <div className="stock-expression"><code><mark className={index === 2 ? 'active' : ''}>stock</mark> = <mark className={index === 1 ? 'active' : ''}>stock - 1</mark></code></div>
+    <div className="stock-expression"><code>
+      {index === 0 ? <>{java ? 'int stock = ' : 'stock := '}<mark className="active">5</mark></>
+        : <><mark className={index === 2 ? 'active' : ''}>stock</mark> = <mark className={index === 1 ? 'active' : ''}>stock - 1</mark></>}
+      {java && ';'}
+    </code></div>
     <div className="scene-shelf" aria-hidden="true">{[1,2,3,4,5].map(number =>
       <span className={number > count ? 'sold' : ''} key={number} />)}</div>
     <div className="stock-value">变量 stock 目前存着 <strong>{count}</strong></div>
@@ -197,7 +201,7 @@ export default function BookDiagram({ topic, tables }) {
   return <figure className="book-diagram" key={topic}>
     {journey && <Journey diagram={journey} />}
     {parts[topic] && <AnnotatedText topic={topic} />}
-    {topic === 'go' && <GoVariable />}
+    {(topic === 'go' || topic === 'java') && <StockVariable java={topic === 'java'} />}
     {topic === 'function' && <FunctionDiagram />}
     {topic === 'sql-start' && <ProductGrid />}
     {topic === 'sql' && <TableDiagram tables={tables} />}

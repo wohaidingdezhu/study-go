@@ -57,11 +57,13 @@ function includeStatic(path) {
   }
 }
 includeStatic(main);
-// 防止后续添加内容时不小心把整套练习、题库或 Markdown 解析器打回阅读首页。
+// 共用侧栏不能让阅读首屏顺带下载其他小节、题库或 Markdown 解析器。
+const lazyOnly = new Set(['src/main.jsx', 'src/LanguageLesson.jsx', 'src/language-lessons.js',
+  'src/SqlLesson.jsx', 'src/sql-lessons.js', 'src/glossary.js']);
 for (const path of initial) {
   for (const input of Object.keys(files[path].inputs)) {
-    if (input === 'src/main.jsx' || input.endsWith('study-deck.json') || input.includes('/markdown-it/')) {
-      throw new Error('阅读首页意外加载了练习依赖 ' + input);
+    if (lazyOnly.has(input) || input.endsWith('study-deck.json') || input.includes('/markdown-it/')) {
+      throw new Error('阅读首页意外加载了延迟模块 ' + input);
     }
   }
 }

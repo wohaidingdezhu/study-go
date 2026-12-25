@@ -1,6 +1,8 @@
 import { Suspense, useEffect, useState } from 'react';
 import { createRoot } from 'react-dom/client';
-import BackendBook from './BackendBook.jsx';
+import BackendBook, { ReaderTools } from './BackendBook.jsx';
+import StudyShell from './StudyShell.jsx';
+import { readingPosition } from './backend-book.js';
 import { currentRoute, guideURL, lazyPage } from './navigation.jsx';
 import { draftStorageKey, loadDrafts } from './note-drafts.js';
 import './style.css';
@@ -33,10 +35,13 @@ function App() {
     }
   }, [drafts]);
 
-  if (route.page === 'basics') return <BackendBook topic={route.detail} at={route.at} from={route.from} guideURL={guideURL} />;
-  return <Suspense fallback={<p role="status" className="canvas">正在打开学习工作台…</p>}>
-    <Workbench route={route} drafts={drafts} setDrafts={setDrafts} canRestore={canRestore} />
-  </Suspense>;
+  const reading = route.page === 'basics' ? readingPosition(route) : null;
+  return <StudyShell route={route} reading={reading} tools={reading && <ReaderTools reading={reading} />}>
+    {reading ? <BackendBook reading={reading} route={route} guideURL={guideURL} />
+      : <Suspense fallback={<p role="status" className="canvas">正在打开学习工作台…</p>}>
+        <Workbench route={route} drafts={drafts} setDrafts={setDrafts} canRestore={canRestore} />
+      </Suspense>}
+  </StudyShell>;
 }
 
 createRoot(document.getElementById('root')).render(<App />);

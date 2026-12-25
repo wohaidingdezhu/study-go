@@ -2,6 +2,25 @@
 
 准备 JDK 21+。运行订单服务和测试还需要 Maven，首次运行可能需要联网获取依赖。本页命令都从仓库根目录执行。
 
+## 第一次读代码
+
+先看 [Java 入门图解](https://wohaidingdezhu.github.io/study-go/#/basics/java)。第 1 步认识一条赋值语句，第 2～8 步拆开[查库存小程序](src/main/java/study/FirstStock.java)，第 9 步再进订单服务。图解可直接阅读，下面的终端命令可以验证结果。
+
+```bash
+java java/src/main/java/study/FirstStock.java
+```
+
+先在源码里找到 `main`，只跟一次编号 2 的查询。程序把文字转成整数，按键找出铅笔，再读出 0。最后四行依次是下面四种情况。
+
+```text
+1 笔记本，库存 5
+2 铅笔，库存 0
+999 没有这件商品
+abc 编号格式不对
+```
+
+小程序用两件商品演示查询。后面的 HTTP 入门服务只初始化 1 号商品，查询 2 号会返回 404。
+
 ## 用 Java 算购物车
 
 ```bash

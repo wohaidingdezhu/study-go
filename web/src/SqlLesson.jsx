@@ -54,7 +54,7 @@ function Demo({ example }) {
   function reset() { setDraft(original); run({ text: original }); }
 
   return <>
-    <div className="sql-lines" aria-label="逐行读 SQL">{example.lines.map(([code, comment], i) =>
+    <div className="annotated-code" aria-label="逐行读 SQL">{example.lines.map(([code, comment], i) =>
       <div key={i}><code>{code}</code><span>{comment}</span></div>)}</div>
     <details className="sql-edit">
       <summary>自己改一行 SQL</summary>

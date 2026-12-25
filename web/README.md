@@ -13,7 +13,7 @@ npm --prefix web run build
 npm --prefix web start
 ```
 
-打开 [本机首页](http://127.0.0.1:4173/)。首页打开图解教材。选择「更多课程」后，新进度从 Agent Day 1 开始。保存记录后，另开终端运行 `python3 scripts/study.py today --agent`，应看到最早未记录的课。按 Ctrl+C 停止。
+打开 [本机首页](http://127.0.0.1:4173/)。首页打开图解教材。选择「今日学习」后，新进度从 Agent Day 1 开始。保存记录后，另开终端运行 `python3 scripts/study.py today --agent`，应看到最早未记录的课。按 Ctrl+C 停止。
 
 - 若 4173 被占用，改用 `npm --prefix web start -- --port 4174`，打开 [4174](http://127.0.0.1:4174/)。
 - 修改 React 后重新运行构建命令并刷新。修改题库后重启本机服务。
@@ -32,9 +32,26 @@ python3 -m http.server 4176 --bind 127.0.0.1 --directory web/dist-pages
 
 打开 [静态预览](http://127.0.0.1:4176/)，检查当天材料、答题反馈和笔记保存。这个地址和公网版各自使用浏览器本地存储，与 4173 的 SQLite 进度独立。这里的「Agent 实验」展示构建时录制的结果。预览完成按 Ctrl+C。
 
+## 页面架构
+
+```text
+entry.jsx  监听地址变化，保留练习草稿
+└── StudyShell  全站共用的侧栏、页头与当前栏目
+    ├── BackendBook  直接打开图解教材
+    │   ├── BookDiagram  章节首图
+    │   ├── LanguageLesson  Go 和 Java 共用示例，按语言切换源码
+    │   ├── SqlLesson  每次运行在独立线程内使用临时 SQLite
+    │   └── BookDictionary  打开查名词时加载
+    └── Workbench  进入每日课、练习、复习、实验或讲义时加载
+        ├── 本机版  Python 服务与本机进度库
+        └── Pages 版  浏览器进度与构建时生成的 Agent 回放
+```
+
+桌面和平板显示左侧课程入口，宽度不超过 730 像素时移动到顶部。教材和工作台切换时保留外层导航。教材不依赖练习进度接口。源码和讲义使用工作台的材料阅读器，返回链接携带原章节、小节和来源练习。
+
 ## 阅读和练习怎样分开
 
-根地址打开阅读页，按英文章节标识保存本浏览器的书签。直接打开 `#/basics/go` 可以跳到 Go 入门。点「查名词」第一次才加载词典，关闭时留在原段落。`#/today` 继续使用原来的练习入口。
+根地址打开阅读页，按英文章节标识保存本浏览器的书签。直接打开 `#/basics/go` 可以跳到 Go 入门。`#/basics/java?at=lookup` 指向 Java 按编号查找，切换到 Go 时保留 `lookup`。固定地址优先于本地书签。点「查名词」第一次才加载词典，关闭时留在原段落。`#/today` 继续使用原来的练习入口。
 
 两种构建都输出多个 JS 文件。构建日志会打印阅读首屏的 gzip 大小，检查题库和 Markdown 解析器是否意外进入首屏。首次打开练习或讲义需要下载相应模块。视频清单在当前页面内复用，刷新后重新读取。重新发布后，如果旧标签页提示课程文件已更新，刷新获取新入口。
 
@@ -43,6 +60,10 @@ python3 -m http.server 4176 --bind 127.0.0.1 --directory web/dist-pages
 | 关注点 | 文件 |
 | --- | --- |
 | 阅读入口、路由和草稿 | [entry.jsx](src/entry.jsx) · [navigation.jsx](src/navigation.jsx) |
+| 侧边栏、手机入口和学习方式 | [StudyShell.jsx](src/StudyShell.jsx) |
+| 教材与小节导航 | [BackendBook.jsx](src/BackendBook.jsx) · [backend-book.js](src/backend-book.js) |
+| Go 和 Java 的图解与逐行注释 | [LanguageLesson.jsx](src/LanguageLesson.jsx) · [language-lessons.js](src/language-lessons.js) |
+| SQL 示例与执行 | [SqlLesson.jsx](src/SqlLesson.jsx) · [sql-worker.js](src/sql-worker.js) |
 | 教材目录、正文和词典 | [backend-book.js](src/backend-book.js) · [backend-text.js](src/backend-text.js) · [glossary.js](src/glossary.js) |
 | 交互图解 | [图解组件](src/BookDiagram.jsx) · [消息方向和示例状态](src/diagram-data.js) · [窄屏样式](src/diagrams.css) |
 | 章首定义和练习开场 | [章首术语](src/chapter-terms.js)与词典共用定义和例子。[练习概念](src/practice-concepts.js)按任务编号查词，相关章节在教材目录里配置。 |

@@ -10,6 +10,7 @@ export const chapters = [
   ['go', 'Go 和变量', ['code-foundations']],
   ['function', '函数与条件判断', ['cart-check', 'agent-http-check']],
   ['handler', '处理函数与路由', []],
+  ['java', 'Java 和第一个程序', []],
   ['code', 'Go 与 Java 查商品', ['stock']],
   ['storage', '内存与数据库', []],
   ['sql-start', '数据库与 SQL 入门', ['product-table']],
@@ -27,22 +28,40 @@ export const chapters = [
   ['agent', 'Agent 与后端工具', ['agent-stock-tool', 'agent-tool-policy', 'agent-evaluation', 'agent-runbook-edit', 'agent-http-request', 'agent-http-results', 'agent-call-id']],
 ].map(([id, title, tasks], index) => ({ id, title, tasks, number: index + 1 }));
 
+// Go 和 Java 的小节使用相同标识。同一条业务规则可以切换语言逐行对照。
+export const languageNames = { go: 'Go', java: 'Java' };
+export const languageSteps = [
+  ['start', '第一段程序'], ['types', '数字、文字与真假'], ['branch', '条件与分支'],
+  ['method', '参数和返回值'], ['product', '把信息放在一起'], ['loop', '遍历商品列表'],
+  ['lookup', '按编号查找'], ['error', '处理不合法的输入'], ['http', '把结果交给网页'],
+];
+const tracks = new Map([['sql-start', sqlSteps], ['go', languageSteps], ['java', languageSteps]]);
+
 export const bookmarkKey = 'study-go:backend-book:chapter';
-// 从练习来读教材时只携带已知的课程编号，链接可以刷新，书签仍然只保存章节。
+// 从练习来读教材时只携带已知的课程编号。书签只保存章节和小节，避免下次误返旧练习。
 export const chapterForTask = taskId => chapters.find(item => item.tasks.includes(taskId));
 
 export function chapterURL(id, from, at) {
   const query = new URLSearchParams();
   if (from && chapterForTask(from)) query.set('from', from);
-  if (id === 'sql-start' && at && at !== 'table' && sqlSteps.some(([key]) => key === at)) query.set('at', at);
+  if (tracks.get(id)?.some(([key], i) => i > 0 && key === at)) query.set('at', at);
   return '#/basics/' + id + (query.toString() ? '?' + query : '');
 }
 export function lastChapter() {
   try {
     const [id, at] = (localStorage.getItem(bookmarkKey) || '').split('/');
     const chapter = chapters.find(item => item.id === id) ?? chapters[0];
-    return id === 'sql-start' && at ? { ...chapter, at } : chapter;
+    return tracks.get(id)?.some(([key]) => key === at) ? { ...chapter, at } : chapter;
   } catch {
     return chapters[0];
   }
+}
+
+// 页面、侧栏、上一节与下一节都用这一个阅读位置，让目录高亮与浏览器书签保持一致。
+export function readingPosition({ detail, at, from }) {
+  const chapter = detail ? chapters.find(item => item.id === detail) : lastChapter();
+  const steps = tracks.get(chapter?.id);
+  const index = Math.max(0, steps?.findIndex(([key]) => key === (detail ? at : chapter.at)) ?? 0);
+  const step = index ? steps[index][0] : null;
+  return { chapter, steps, index, step, taskId: chapterForTask(from) ? from : null };
 }

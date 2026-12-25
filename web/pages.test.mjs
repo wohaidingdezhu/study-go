@@ -561,6 +561,11 @@ test('every reading chapter opens with an illustrated explanation without a quiz
       contents: `
         import { renderToStaticMarkup } from 'react-dom/server';
         import BookDiagram from './src/BookDiagram.jsx';
+        import StudyShell from './src/StudyShell.jsx';
+        import { readingPosition } from './src/backend-book.js';
+        export const shell = route => renderToStaticMarkup(
+          <StudyShell route={route} reading={route.page === 'basics' ? readingPosition(route) : null} />
+        );
         export const render = (topic, tables) => renderToStaticMarkup(<BookDiagram topic={topic} tables={tables} />);
       `,
       loader: 'jsx', resolveDir: new URL('.', import.meta.url).pathname,
@@ -568,9 +573,16 @@ test('every reading chapter opens with an illustrated explanation without a quiz
     bundle: true, platform: 'node', format: 'esm', jsx: 'automatic', write: false,
     // 用 Node 的服务端渲染器。内存模块没有文件路径，需要显式提供加载 Node 内置模块的起点。
     banner: { js: `import { createRequire } from 'node:module'; const require = createRequire(${JSON.stringify(import.meta.url)});` },
-    loader: { '.css': 'empty' }, define: { 'process.env.NODE_ENV': '"production"' },
+    loader: { '.css': 'empty' }, define: { __PAGES__: 'true', 'process.env.NODE_ENV': '"production"' },
   });
-  const { render } = await import(`data:text/javascript;base64,${Buffer.from(diagramBundle.outputFiles[0].text).toString('base64')}`);
+  const { render, shell } = await import(`data:text/javascript;base64,${Buffer.from(diagramBundle.outputFiles[0].text).toString('base64')}`);
+  for (const page of ['today', 'agent', 'basics', 'concepts']) {
+    const layout = shell({ page, detail: 'java', at: 'lookup' });
+    assert.equal((layout.match(/class="sidebar"/g) || []).length, 1);
+    assert.equal((layout.match(/aria-current="page"/g) || []).length, 1);
+    assert.match(layout, /Java 入门/);
+    if (page === 'basics') assert.match(layout, /href="#\/basics\/go\?at=lookup"/);
+  }
   for (const { id } of chapters) {
     const html = render(id, textbook[id].tables);
     assert.match(html, /<figcaption>[^<]+<\/figcaption>/, id);
@@ -638,4 +650,46 @@ test('the SQL reader runs its annotated examples against a fresh SQLite database
   assert.throws(() => runSQL(SQL, 'DELETE FROM products WHERE id = 1'), /FOREIGN KEY/);
   assert.throws(() => runSQL(SQL, 'UPDATE products SET stock = -1'), /CHECK/);
   assert.deepEqual(runSQL(SQL, 'SELECT stock FROM products WHERE id=999'), [{ columns: ['stock'], rows: [] }]);
+});
+
+test('paired lessons use matching steps, valid bookmark links and actual project code', async () => {
+  const { languageSteps, readingPosition } = await import('./src/backend-book.js');
+  const { languageLessons } = await import('./src/language-lessons.js');
+  assert.deepEqual(languageSteps.slice(1).map(([key]) => key), Object.keys(languageLessons));
+  const normalize = text => text.replace(/\s+/g, ' ').trim();
+  for (const language of ['go', 'java']) {
+    const source = async path => normalize(await readFile(new URL('../' + path, import.meta.url), 'utf8'));
+    const small = await source(textbook[language].source[0]);
+    const server = await source(language === 'go' ? 'go/order/http.go' : 'java/src/main/java/study/OrderServer.java');
+    for (const [step, lesson] of Object.entries(languageLessons)) {
+      const route = { detail: language, from: 'stock', at: step };
+      assert.equal(readingPosition(route).step, step);
+      assert.equal(chapterURL(language, route.from, step), '#/basics/' + language + '?from=stock&at=' + step);
+      assert.ok(lesson.title && lesson.intro && lesson.note && lesson.scenes.length > 1);
+      assert.ok(lesson.scenes.every(scene => scene.length === 5 && scene.every(Boolean)), step);
+      for (const [code, note] of lesson[language]) {
+        assert.ok(note && (step === 'http' ? server : small).includes(normalize(code)), language + ' ' + step + ' ' + code);
+      }
+    }
+  }
+  assert.equal(readingPosition({ detail: 'java', at: 'rollback' }).step, null);
+  assert.equal(chapterURL('java', '', 'types&from=bad'), '#/basics/java');
+});
+
+test('returning to the book resumes the language and section, direct chapter links take priority', async () => {
+  const { readingPosition } = await import('./src/backend-book.js');
+  const before = Object.getOwnPropertyDescriptor(globalThis, 'localStorage');
+  try {
+    Object.defineProperty(globalThis, 'localStorage', { configurable: true, value: {
+      getItem: key => key === bookmarkKey ? 'java/lookup' : null,
+    } });
+    const saved = readingPosition({});
+    assert.equal(saved.chapter.id, 'java');
+    assert.equal(saved.step, 'lookup');
+    assert.equal(readingPosition({ detail: 'java' }).step, null);
+    assert.equal(readingPosition({ detail: 'go', at: 'error' }).step, 'error');
+  } finally {
+    if (before) Object.defineProperty(globalThis, 'localStorage', before);
+    else delete globalThis.localStorage;
+  }
 });

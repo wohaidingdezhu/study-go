@@ -8,7 +8,7 @@ export function guideURL(path, anchor = '', from = '', practice = '') {
   if (from) query.set('from', from);
   if (practice) query.set('practice', practice);
   const route = path === roadmapPath ? '#/roadmap' : `#/guide/${encodeURIComponent(path)}`;
-  return query.size ? route + '?' + query : route;
+  return query.toString() ? route + '?' + query : route;
 }
 export function currentRoute() {
   const [path, search] = (location.hash.slice(2) || 'basics').split('?');
