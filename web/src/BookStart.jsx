@@ -7,7 +7,7 @@ export function BookStart() {
   return <section className="panel book-start">
     <strong>零基础先读 · 后端是做什么的？</strong>
     <p>你在商品页点一下，看到“还剩 5 本”。前端负责显示，后端负责查库存。等有人下单，后端还要检查余量、扣库存、记订单。</p>
-    <a className="subtle-link" href={chapterURL(chapter.id)}>{chapter.number === 1
+    <a className="subtle-link" href={chapterURL(chapter.id, null, chapter.at)}>{chapter.number === 1
       ? '从第一章开始读' : '继续读第 ' + chapter.number + ' 章 · ' + chapter.title} →</a>
     <small>共 {chapters.length} 章，无需做题或安装软件</small>
   </section>;

@@ -1,15 +1,15 @@
 import { useState } from 'react';
+import { initialProducts } from './sql-course.js';
 import OrderJoin from './OrderJoin.jsx';
 
 // 每一步先给出一个具体动作，再展示观察结果。自由练习沿用同一张表。
 const steps = [
   { id: 1, action: '查一查笔记本', prompt: '先找“笔记本”这一行。点一下，看看后台读到了几本。' },
-  { id: 1, sale: true, action: '卖出一本笔记本', prompt: '如果现在卖出一本，表里哪个数字会变？先猜，再点。' },
+  { id: 1, sale: true, action: '卖出一本笔记本', prompt: '卖出一本后，留意第一行库存从 5 变成 4。' },
   { id: 2, action: '查一查铅笔', prompt: '现在看第二行：店里登记了铅笔，但库存写着 0。查它会得到什么？' },
   { id: 999, action: '查一查 999 号商品', prompt: '表里没有 999 这个编号。查它，和刚才查铅笔有什么区别？' },
 ];
 
-const initialProducts = [{ id: 1, name: '笔记本', stock: 5 }, { id: 2, name: '铅笔', stock: 0 }];
 const fieldNames = { name: '名称', stock: '库存' };
 
 // SELECT 决定返回哪些列，WHERE 决定哪些行可以进入结果。编号来自页面上的固定选项。
@@ -27,7 +27,6 @@ export default function ProductTable() {
 
   const [stepIndex, setStepIndex] = useState(0);
   const [free, setFree] = useState(false);
-  const [answer, setAnswer] = useState('');
   const step = steps[stepIndex];
 
   function lookup(id, fields = ['name', 'stock']) {
@@ -53,7 +52,6 @@ export default function ProductTable() {
   function restart() {
     setProducts(initialProducts);
     setStepIndex(0);
-    setAnswer('');
     setFree(false);
     setResult(null);
     setColumns('name,stock');
@@ -93,7 +91,7 @@ export default function ProductTable() {
         setStepIndex(stepIndex + 1);
       }}>{step.action}</button></div>}
     {free && <><h3>拼出你的第一条 SQL 查询</h3>
-      <p>顾客问铅笔还剩几支。选铅笔的编号，只带回库存。执行前先猜猜，结果会有几行、几列？</p>
+      <p>顾客问铅笔还剩几支。选铅笔的编号，只带回库存。结果只有一个格子，里面的 0 表示卖完了。</p>
       <div className="query-controls"><label>查哪个编号（id）
       <select value={id} onChange={(event) => { setId(Number(event.target.value)); setResult(null); }}>
         {[1, 2, 999].map((number) => <option key={number} value={number}>{number} 号</option>)}
@@ -105,13 +103,9 @@ export default function ProductTable() {
       <pre aria-label="待执行的查询"><code>{queryText(id, fields)}</code></pre>
       <div className="actions"><button className="btn primary" onClick={() => lookup(id, fields)}>执行查询</button></div></>}
     {free && lastResult}
-    {!free && !step && <div><h3>换个商品，试试自己能不能判断</h3>
-      <p>店里登记了橡皮，库存写着 0。顾客查询橡皮时，网页该怎么说？</p>
-      <div className="actions">{['橡皮卖光了', '没有找到橡皮'].map((choice) => <button className="btn" key={choice}
-        aria-pressed={choice === answer} onClick={() => setAnswer(choice)}>{choice}</button>)}</div>
-      <p className="feedback" role="status">{answer && (answer === '橡皮卖光了'
-        ? '对。能查到橡皮这一行，就知道店里有这种商品。库存为 0 表示暂时卖光了。'
-        : '再想想铅笔那一行：商品名称能查到吗？还有几件可卖？你可以重新选。')}</p>
+    {!free && !step && <div><h3>库存为 0 和查不到，放在一起看</h3>
+      <p>2 号有一行记录，名字叫铅笔，库存是 0。999 号一行也没有，连名称都查不到。查询本身都正常完成了。</p>
+      <a className="subtle-link" href="#/basics/sql-start?from=product-table&at=where">看这两条 SQL 的实际结果 →</a>
     </div>}
     {!free && <p className="lesson-foot"><button className="btn" onClick={() => { setFree(true); setResult(null); }}>自己选商品练习</button></p>}
     {free && result?.fields && id === 2 && columns === 'stock' && <p className="feedback">你查出了一行一列，格子里的 0 表示铅笔卖光了。现在只把编号换成 999，再执行一次，还会有这个格子吗？</p>}

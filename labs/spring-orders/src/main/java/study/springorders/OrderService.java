@@ -36,6 +36,9 @@ public class OrderService {
     }
 
     Product product(long id) {
+        // 例如 GET /products/1，最后传入的 id 值是 1。JdbcTemplate 把它绑定到问号的位置。
+        // row 代表结果中的一行。按列名取出三个值，交给 Product 构造方法组装商品。
+        // stock 为 0 也有商品对象。只有列表为空时，findFirst 找不到元素，才走 404 分支。
         return jdbc.query("SELECT id, name, stock FROM products WHERE id = ?",
                 (row, index) -> new Product(row.getLong("id"), row.getString("name"), row.getInt("stock")), id)
                 .stream().findFirst().orElseThrow(() -> new Rejected(404, "not_found"));

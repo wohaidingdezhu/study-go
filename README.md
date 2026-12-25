@@ -4,9 +4,11 @@
 
 第一次只读第一节，看看商品页面上的“还剩 5 本”是怎么来的。图里有三个角色。点「问库存」「找记录」「读到 5」「显示结果」，跟着箭头看数字怎么回到页面。图下有两三个关键词，点开词条看例子。读到中途可以用「查名词」，读完点「下一章」。阅读不需要答题、装软件或填写密钥，浏览器会记住章节。
 
-这套入门读物有 22 节，沿同一家文具店讲解。可以顺着读，也可以直接看 [Go 变量和赋值](https://wohaidingdezhu.github.io/study-go/#/basics/go)、[数据库](https://wohaidingdezhu.github.io/study-go/#/basics/storage)、[微服务](https://wohaidingdezhu.github.io/study-go/#/basics/microservices)、[分布式](https://wohaidingdezhu.github.io/study-go/#/basics/distributed) 和 [模型与 Agent](https://wohaidingdezhu.github.io/study-go/#/basics/model)。下面的实操课程单独编号，阅读不会改变练习记录和复习日期。
+这套入门读物有 23 节，沿同一家文具店讲解。可以顺着读，也可以直接看 [Go 变量和赋值](https://wohaidingdezhu.github.io/study-go/#/basics/go)、[数据库](https://wohaidingdezhu.github.io/study-go/#/basics/storage)、[微服务](https://wohaidingdezhu.github.io/study-go/#/basics/microservices)、[分布式](https://wohaidingdezhu.github.io/study-go/#/basics/distributed) 和 [模型与 Agent](https://wohaidingdezhu.github.io/study-go/#/basics/model)。下面的实操课程单独编号，阅读不会改变练习记录和复习日期。
 
 ## 先看图，想动手时再练
+
+**第一次学数据库**　打开 [SQL 入门图解](https://wohaidingdezhu.github.io/study-go/#/basics/sql-start)。今天只看前三步就够了。先点「看一行」「看一列」「看一格」，再看如何读出名称和库存。到[按编号找一行](https://wohaidingdezhu.github.io/study-go/#/basics/sql-start?at=where)时，从 2 号切到 999 号，对照“有一行，库存为 0”和“没有数据行”。浏览器会执行 SQL，每次使用新的临时 SQLite 库。读到哪一步可以下次接着看。
 
 **只有 5 分钟**　打开[智能体图解](https://wohaidingdezhu.github.io/study-go/#/basics/agent-intro)，从左到右看模型提出请求、程序检查并执行，再从右到左看工具交回数字、模型组织回答。可以反复切换步骤。
 

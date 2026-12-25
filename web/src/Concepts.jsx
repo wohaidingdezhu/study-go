@@ -224,6 +224,8 @@ export default function Concepts({ topic, guideURL }) {
           <tbody><tr><th scope="row">1</th><td>笔记本</td><td>5 本</td></tr><tr><th scope="row">2</th><td>铅笔</td><td>0 支</td></tr></tbody></table>
           : <ol className={current.sample ? 'concept-flow field-guide' : 'concept-flow'} aria-label={current.sample ? '三个字段的含义' : '按顺序读图'}>{current.diagram.map(([title, detail]) =>
             <li key={title + detail}><strong>{title}</strong><span>{detail}</span></li>)}</ol>}
+        {current.id === 'database' && <p><a className="subtle-link" href="#/basics/sql-start">看行和列，再运行第一条 SQL →</a></p>}
+        {current.id === 'transaction' && <p><a className="subtle-link" href="#/basics/sql-start?at=rollback">看扣库存后撤销与确认的区别 →</a></p>}
         <p><a className="subtle-link" href={guideURL(`docs/concepts-${current.chapter}.md`, current.section.toLowerCase().replaceAll(' ', '-'))}>项目详解：{current.section} →</a></p>
         <details className="concept-code"><summary>选做 · 回忆这个概念</summary>
           <ConceptQuestion lesson={current} onCorrect={markCorrect} />

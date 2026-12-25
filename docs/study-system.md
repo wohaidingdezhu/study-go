@@ -22,7 +22,7 @@
 
 ## React 工作台
 
-「后端基础」提供 22 章图解。看 [Go 赋值](https://wohaidingdezhu.github.io/study-go/#/basics/go)时，先算右边，再写回左边。看 [SQL 关联](https://wohaidingdezhu.github.io/study-go/#/basics/sql)时，沿箭头从订单表的商品号找到商品。看 [微服务](https://wohaidingdezhu.github.io/study-go/#/basics/microservices)时，切换两种部署方式，观察虚线边界。
+「后端基础」提供 23 章图解。看 [Go 赋值](https://wohaidingdezhu.github.io/study-go/#/basics/go)时，先算右边，再写回左边。第一次学数据库，从 [SQL 入门](https://wohaidingdezhu.github.io/study-go/#/basics/sql-start)看懂行和列，再看查询结果。看 [SQL 关联](https://wohaidingdezhu.github.io/study-go/#/basics/sql)时，沿箭头从订单表的商品号找到商品。看 [微服务](https://wohaidingdezhu.github.io/study-go/#/basics/microservices)时，切换两种部署方式，观察虚线边界。
 
 点「查名词」可以只看当前章节的词，也可以搜索完整词典。想快速回看其他例子，打开[概念速览](https://wohaidingdezhu.github.io/study-go/#/concepts)。自测默认收起，已有标记和阅读位置保留在当前浏览器。
 

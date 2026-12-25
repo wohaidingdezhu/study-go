@@ -16,6 +16,16 @@ const replay = pages ? execFileSync('go', ['run', './cmd/agent-runtime', 'replay
 // 公网课取本次 Go 回放，本地网页可直接使用随课样本，无需为首次构建安装 Go。
 const samples = pages ? retrievalExamples(JSON.parse(replay)) : JSON.parse(await readFile('retrieval-examples.json', 'utf8'));
 
+// SQL 课单独加载 SQLite。使用自带引擎的 JS 版本，兼容本地服务器和 Pages 子目录。
+const worker = await build({
+  entryPoints: ['src/sql-worker.js'], bundle: true, format: 'iife', minify: true,
+  charset: 'utf8', outdir: `${output}/assets`, entryNames: 'chunk-[hash]', metafile: true,
+  // sql.js 同时支持 Node，浏览器不会走使用这些模块的分支。
+  external: ['node:fs', 'node:crypto'],
+  banner: { js: '/*\n' + await readFile('node_modules/sql.js/LICENSE', 'utf8') + '\n*/' },
+});
+const workerURL = './' + relative(output, Object.keys(worker.metafile.outputs)[0]).replaceAll('\\', '/');
+
 const result = await build({
   entryPoints: ['src/entry.jsx'],
   bundle: true,
@@ -27,7 +37,7 @@ const result = await build({
   outdir: `${output}/assets`,
   entryNames: pages ? 'app-[hash]' : 'app',
   metafile: true,
-  define: { 'process.env.NODE_ENV': '"production"', __PAGES__: String(pages), __RETRIEVAL_EXAMPLES__: JSON.stringify(samples), __AGENT_REPLAY__: JSON.stringify(JSON.parse(replay)) },
+  define: { 'process.env.NODE_ENV': '"production"', __PAGES__: String(pages), __SQL_WORKER__: JSON.stringify(workerURL), __RETRIEVAL_EXAMPLES__: JSON.stringify(samples), __AGENT_REPLAY__: JSON.stringify(JSON.parse(replay)) },
   jsx: 'automatic',
 });
 // 只预加载阅读页的静态依赖。练习和进度模块在需要时再加载。

@@ -1,10 +1,5 @@
 import { useState } from 'react';
-
-// 两笔历史购买指向同一种商品。查订单明细只读取商品名称，不会改变当前库存。
-const orders = [
-  { id: 101, product_id: 1, quantity: 1 },
-  { id: 102, product_id: 1, quantity: 2 },
-];
+import { orders } from './sql-course.js';
 
 export default function OrderJoin({ products }) {
   const [column, setColumn] = useState('product_id');
@@ -25,7 +20,7 @@ export default function OrderJoin({ products }) {
         <option value="product_id">商品号 product_id</option><option value="id">订单号 id</option>
       </select></label></div>
     <pre><code>{`SELECT orders.id, products.name, orders.quantity\nFROM orders\nJOIN products ON orders.${column} = products.id\nORDER BY orders.id;`}</code></pre>
-    <p>点号左边是表名，右边是列名。ON 给出两行配对的条件，ORDER BY 让结果按订单号排列。先猜一猜会有几行。</p>
+    <p>点号左边是表名，右边是列名。ON 给出两行配对的条件，ORDER BY 让结果按订单号排列。两笔历史订单都指向商品 1，按商品号配对会得到两行。</p>
     <button className="btn" onClick={() => setRanQuery(true)}>查看配对结果</button>
     <div aria-live="polite">{ranQuery && <>
       <table className="product-table"><caption>查询结果 · {rows.length} 行</caption>

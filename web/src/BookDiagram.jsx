@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { initialProducts } from './sql-course.js';
 import { journeys } from './diagram-data.js';
 import './diagrams.css';
 
@@ -128,6 +129,30 @@ function FunctionDiagram() {
   </>;
 }
 
+// 行、列和交点依次高亮。文字同步指出位置，读者不必只靠颜色辨认。
+function ProductGrid() {
+  const [mode, setMode] = useState(0);
+  const notes = [
+    ['横着看 · 一种商品', '第一行从左到右读，编号 1，名字是笔记本，还剩 5 本。下面一行才是铅笔。'],
+    ['竖着看 · 同一种信息', '沿 stock 往下看。笔记本剩 5 本，铅笔剩 0 支。两格都表示库存。'],
+    ['行和列交叉 · 一个值', '第一行的 stock 这一格写着 5。这个 5 是笔记本的库存，编号在最左边。'],
+  ];
+  return <>
+    <figcaption>商品表 products · 2 行数据，3 列</figcaption>
+    <div className="sql-grid"><table aria-label="商品表">
+      <thead><tr>{['id 编号', 'name 名称', 'stock 库存'].map(name => <th scope="col" key={name}>{name}</th>)}</tr></thead>
+      <tbody>{initialProducts.map(({ id, name, stock }, row) => <tr key={id}>
+        {[id, name, stock].map((value, col) => {
+          const lit = mode === 0 ? row === 0 : mode === 1 ? col === 2 : row === 0 && col === 2;
+          return <td key={col} className={lit ? 'sql-lit' : ''}>{value}</td>;
+        })}
+      </tr>)}</tbody>
+    </table></div>
+    <Steps labels={['看一行', '看一列', '看一格']} selected={mode} onSelect={setMode} />
+    <div className="scene-note" aria-live="polite"><strong>{notes[mode][0]}</strong>{notes[mode][1]}</div>
+  </>;
+}
+
 function TableDiagram({ tables }) {
   // 把关联列排在同一位置。外键从订单指向商品，不能把订单号 31 当作商品编号。
   return <>
@@ -174,6 +199,7 @@ export default function BookDiagram({ topic, tables }) {
     {parts[topic] && <AnnotatedText topic={topic} />}
     {topic === 'go' && <GoVariable />}
     {topic === 'function' && <FunctionDiagram />}
+    {topic === 'sql-start' && <ProductGrid />}
     {topic === 'sql' && <TableDiagram tables={tables} />}
     {topic === 'microservices' && <ServiceDiagram />}
   </figure>;

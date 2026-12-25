@@ -64,11 +64,13 @@ func (s *orderStore) Product(ctx context.Context, id int64) (order.Product, erro
 	}
 	log.Printf("cache %s %s request_id=%s", source, key, requestID)
 
-	// $1 是参数占位符，Scan 按 SELECT 的列顺序把结果写到变量里。
+	// 例如 GET /products/1 在缓存未命中时来到这里。FROM 指定商品表，WHERE 用主键找至多一行。
+	// $1 是第一个参数的位置。Scan 按 SELECT 的列顺序填写三个字段，& 让它能写回变量。
 	// 参数绑定让 SQL 结构与输入值分别传递，可对照 Java JdbcTemplate 使用的 ? 占位符。
 	var product order.Product
 	err := s.db.QueryRow(ctx, "SELECT id, name, stock FROM products WHERE id = $1", id).
 		Scan(&product.ID, &product.Name, &product.Stock)
+	// 库存是 0 也能成功读到一行。零行才代表没找到，其他错误（例如连接中断）另行返回。
 	if errors.Is(err, pgx.ErrNoRows) {
 		return order.Product{}, order.ErrNotFound
 	}

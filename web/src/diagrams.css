@@ -57,8 +57,8 @@
 .join-tables { padding-inline: 10px; }
 .book-diagram table { background: white; table-layout: fixed; }
 .book-diagram th code { display: block; font-weight: 500; font-size: 12px; }
-.book-diagram th:first-child { width: 36%; }
-.book-diagram tr > :first-child { background: var(--highlight); color: #503607; font-weight: 750; }
+.join-tables th:first-child { width: 36%; }
+.join-tables tr > :first-child { background: var(--highlight); color: #503607; font-weight: 750; }
 .join-line { display: flex; align-items: center; font-size: 14px; margin-top: 8px; font-weight: 650; }
 .join-line b { width: 36%; text-align: center; color: #815413; font-size: 26px; line-height: 1; }
 .scene-code:not(.json-lines) span { display: inline-block; }
@@ -95,4 +95,41 @@
 .claim-map span { font-size: 14px; color: #536962; }
 @media (max-width: 530px) {
   .retrieval-map { font-size: 13px; margin-inline: 6px; }
+}
+
+.sql-grid { margin: 15px; background: white; }
+.sql-table .sql-match td, .sql-grid .sql-lit { background: var(--highlight); color: #563a0c; font-weight: bold; }
+.sql-grid table { table-layout: fixed; }
+.sql-grid th, .sql-grid td { text-align: center; }
+@media (max-width: 500px) {
+  .sql-grid { margin: 12px 7px; }
+  .book-page .sql-grid :is(th,td) { font-size: 13px; padding: 10px 2px; }
+}
+
+/* 在窄屏上把注释放回对应代码行下方，结果表保留相同的列顺序。 */
+.sql-menu { display: block; margin-top: 16px; color: #24583b; }
+.sql-menu select { width: 100%; border: 1px solid #bed4c7; padding: 10px; border-radius: 9px; background: white; color: inherit; }
+.book-diagram > .sql-table { width: calc(100% - 32px); margin: 0 16px; background: white; }
+.sql-table .sql-match td:first-child { box-shadow: inset 3px 0 #ad7216; }
+.sql-flow { display: flex; align-items: center; margin: 14px; padding: 0; list-style: none; gap: 6px; }
+.sql-flow li { flex: 1; position: relative; padding: 6px; font-weight: 600; text-align: center; }
+.sql-flow li + li::before { content: '→'; color: #287571; position: absolute; left: -10px; top: 50%; transform: translateY(-50%); }
+.sql-lines { margin: 16px 16px 0; border-radius: 10px; background: #17393a; padding: 4px 14px; color: #ffe8a9; }
+.sql-lines > div { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; padding: 10px 0; line-height: 1.55; }
+.sql-lines > div + div { border-top: 1px solid #ffffff24; }
+.sql-lines code { white-space: pre-wrap; }
+.sql-lines span { color: #e1f3eb; font-size: 14px; }
+.sql-edit { margin: 12px 16px; }
+.sql-edit summary { cursor: pointer; font-weight: 600; }
+.sql-edit textarea { display: block; width: 100%; margin-bottom: 10px; font: 16px/1.6 monospace; }
+.sql-output { background: #fff; padding: 16px; border-top: 1px solid #cddfde; }
+.sql-output p { margin: 10px 0 0; }
+.sql-output table { background: #fffae8; margin-bottom: 10px; }
+@media (max-width: 660px) {
+  .sql-lines > div { grid-template-columns: 1fr; gap: 4px; }
+  .sql-lines { margin-inline: 8px; padding: 2px 10px; }
+  .sql-flow { font-size: 13px; margin-inline: 4px; }
+  .book-diagram > .sql-table { width: calc(100% - 16px); margin-inline: 8px; }
+  .sql-output { padding: 12px 8px; }
+  .sql-table :is(td,th) { padding: 7px 4px; font-size: 13px; }
 }

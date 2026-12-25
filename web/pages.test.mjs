@@ -602,3 +602,40 @@ test('diagram steps connect adjacent roles and distinguish a lost reply from a f
   assert.deepEqual(lost.states, ['等待超时', '订单 31', '4 本']);
   assert.match(journeys.retry.steps.at(-1).states[2], /4 本/);
 });
+
+test('SQL reading links preserve the step and the way back to an exercise', () => {
+  assert.equal(chapterURL('sql-start', 'product-table', 'where'), '#/basics/sql-start?from=product-table&at=where');
+  assert.equal(chapterURL('sql-start', '', 'missing'), '#/basics/sql-start');
+  assert.equal(chapterURL('sql', '', 'where'), '#/basics/sql');
+});
+
+// 真跑教材中的每个例子，避免只验证 SQL 文本、漏掉错误的行数或订单关联。
+test('the SQL reader runs its annotated examples against a fresh SQLite database', async () => {
+  const { default: init } = await import('sql.js/dist/sql-wasm-inline.js');
+  const { runSQL } = await import('./src/sql-engine.js');
+  const { sqlSteps } = await import('./src/sql-course.js');
+  const { lessons } = await import('./src/sql-lessons.js');
+  const SQL = await init();
+  assert.deepEqual(sqlSteps.slice(1).map(([key]) => key), Object.keys(lessons));
+  const outcomes = {};
+  for (const [key, lesson] of Object.entries(lessons)) {
+    outcomes[key] = lesson.examples.map(({ lines }) => {
+      assert.ok(lines.every(([sql, comment]) => sql && comment));
+      return runSQL(SQL, lines.map(([sql]) => sql).join('\n')).map(table => table.rows);
+    });
+  }
+  assert.deepEqual(outcomes.where, [[[['笔记本', 5]]], [[['铅笔', 0]]], [[]]]);
+  assert.deepEqual(outcomes.sort, [[[['铅笔', 0]]], [[['笔记本', 5]]]]);
+  assert.deepEqual(outcomes.create[0][0], [[3, '尺子', 8]]);
+  assert.deepEqual(outcomes.insert[0][0][2], [3, '橡皮', 6]);
+  assert.deepEqual(outcomes.update.map(([rows]) => rows.map(row => row[2])), [[4, 0], [5, 0]]);
+  assert.deepEqual(outcomes.rollback, [[[[4]], [[5]]], [[[4]], [[4]]]]);
+  assert.deepEqual(outcomes.delete[0][1], [[1, '笔记本', 5]]);
+  assert.deepEqual(outcomes.count[0][0], [[1, 2, 3]]);
+  assert.deepEqual(outcomes.join[0][0], [[101, '笔记本', 1], [102, '笔记本', 2]]);
+  assert.deepEqual(outcomes.backend[0][0], [[1, '笔记本', 5]]);
+  assert.deepEqual(outcomes.select[1][0], [[1, '笔记本', 5], [2, '铅笔', 0]]);
+  assert.throws(() => runSQL(SQL, 'DELETE FROM products WHERE id = 1'), /FOREIGN KEY/);
+  assert.throws(() => runSQL(SQL, 'UPDATE products SET stock = -1'), /CHECK/);
+  assert.deepEqual(runSQL(SQL, 'SELECT stock FROM products WHERE id=999'), [{ columns: ['stock'], rows: [] }]);
+});
