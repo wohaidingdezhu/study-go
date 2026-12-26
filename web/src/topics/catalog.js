@@ -8,6 +8,13 @@ export const groups = [
     ['memory', '短期与长期记忆', 'Memory · Context'],
     ['runtime', '执行与恢复', 'Agent runtime · Checkpoint'],
   ] },
+  { title: '登录、权限与跨域', intro: '同一笔订单，为什么有人看得到，有人看不到？', related: ['http', 'address', 'json'], topics: [
+    ['login', '登录与身份认证', 'Login · Authentication'],
+    ['session', 'Cookie 与会话', 'Cookie · Session · HttpOnly'],
+    ['permissions', '权限与角色', 'Authorization · RBAC · 401 · 403'],
+    ['jwt', 'JWT 令牌', 'JSON Web Token · Bearer'],
+    ['cors', '跨域与预检', 'CORS · Origin · OPTIONS'],
+  ] },
   { title: 'Java', intro: '先组织商品数据，再看 Spring Boot 怎样接住请求。', related: ['java', 'code'], topics: [
     ['objects', '面向对象与封装', 'OOP · Encapsulation'],
     ['inheritance', '继承与重写', 'Inheritance · Override'],

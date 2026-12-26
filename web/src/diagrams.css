@@ -174,3 +174,14 @@
 .stock-replay .scene-steps, .stock-replay .language-run { margin: 0; }
 .stock-replay .scene-note { margin-inline: 0; }
 .stock-replay pre { white-space: pre-wrap; overflow-wrap: anywhere; }
+
+/* 保证手机可逐项切换，长请求头在卡片内换行。 */
+.access-lab { margin-block: 24px; padding: 16px; border: 1px solid #cddfde; border-radius: 15px; background: #f2f8f8; color: #153d44; }
+.access-lab h2 { margin-top: 0; }
+.access-controls { display: flex; gap: 12px; flex-wrap: wrap; }
+.access-controls label { display: grid; gap: 6px; flex: 1 1 155px; min-width: 0; font-size: 14px; font-weight: 600; }
+.access-controls select { width: 100%; min-width: 0; padding: 8px; border-radius: 8px; min-height: 44px; font: inherit; font-size: 16px; color: inherit; background: white; border: 1px solid #adc7c5; }
+.access-result { display: grid; gap: 6px; min-width: 0; padding: 14px; background: white; border-radius: 10px; margin: 12px 0; line-height: 1.6; }
+.access-result code { white-space: normal; overflow-wrap: anywhere; font-size: 14px; }
+.access-result strong { padding-top: 8px; border-top: 1px solid #cddfde; color: #165a51; }
+.access-lab small { display: block; line-height: 1.6; color: #435f5d; }

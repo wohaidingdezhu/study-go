@@ -27,6 +27,9 @@ jobs:
       - name: 运行 Go 测试及数据竞争检查
         run: go test -race ./...
         working-directory: go
+      - name: 检查登录、订单权限与跨域实验
+        run: go test -race ./...
+        working-directory: labs/access
 
   java:
     name: 检查 Java 订单与通知

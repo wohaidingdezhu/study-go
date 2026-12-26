@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>谁能查看订单 101？</title>
+<style>
+  body{margin:0 auto;max-width:650px;padding:24px 16px;font:16px/1.65 system-ui;color:#143e33;background:#f4f7f5}
+  section{background:white;border:1px solid #d2e2d9;padding:18px;border-radius:16px;margin:16px 0}
+  h1{font-size:26px}h2{font-size:18px;margin-top:0}
+  label{display:block;margin-bottom:12px}input,select,button{font:inherit;padding:9px;border:1px solid #8aad9f;border-radius:8px;background:white;color:inherit}
+  input,select{display:block;box-sizing:border-box;width:100%}button{cursor:pointer;margin:4px 0}
+  button:first-of-type{background:#145745;color:white}output{display:block;font-weight:bold}li{overflow-wrap:anywhere}
+</style>
+<main>
+<h1>谁能查看订单 101？</h1>
+<p>网页在 8094 端口，接口在 8095 端口。先点「用 Cookie 查」，看看没有登录时会收到什么。</p>
+<section>
+  <h2>1 · 查一笔属于小林的订单</h2>
+  <button id="cookie">用 Cookie 查</button>
+  <button id="bearer">用 JWT 查</button>
+  <button id="none">不带凭据查</button>
+  <output id="status" role="status">还没发送请求</output>
+</section>
+<section>
+  <h2>2 · 换身份，再查同一笔订单</h2>
+  <form autocomplete="off">
+    <label>练习账号<select id="user">
+      <option value="alice">小林 alice · 订单本人</option>
+      <option value="bob">小周 bob · 其他顾客</option>
+      <option value="clerk">店员 clerk · 有查询权限</option>
+    </select></label>
+    <label>本次启动终端中该账号的练习码<input id="code" required autocomplete="off" placeholder="只用临时练习码，请勿填写真实密码"></label>
+    <button type="submit" id="login">登录</button>
+    <button type="button" id="logout">退出</button>
+  </form>
+  <p>切换选项后要重新登录。登录失败时原有会话保持不变。会话有效 5 分钟，JWT 有效 2 分钟，刷新页面会清空内存中的 JWT。</p>
+</section>
+<section>
+  <h2>3 · 对照请求记录</h2>
+  <p>新记录在上面。打开浏览器开发者工具的「网络」面板，再发一次带 JWT 的请求。第一次通常会先看到 OPTIONS 预检。浏览器可能缓存预检结果。</p>
+  <ol id="history"></ol>
+</section>
+</main>
+<script>
+const api = 'http://127.0.0.1:8095';
+const byId = id => document.getElementById(id);
+// JWT 只留在当前页面内存里。HttpOnly Cookie 由浏览器收发，网页脚本不需要读取它。
+let token = '';
+async function send(path, label, options) {
+  const buttons = document.querySelectorAll('button');
+  buttons.forEach(button => button.disabled = true);
+  try {
+    const response = await fetch(api + path, options);
+    const body = await response.json();
+    if (response.ok && path === '/login') token = body.token;
+    if (response.ok && path === '/logout') token = '';
+    // 只展示状态和业务消息，不把练习码或令牌写入记录。
+    const text = response.status + ' · ' + body.message;
+    byId('status').textContent = text;
+    const row = document.createElement('li');
+    row.textContent = label + ' · ' + (options.method || 'GET') + ' ' + path + ' → ' + text;
+    byId('history').prepend(row);
+  } catch {
+    byId('status').textContent = '网页没有读到响应。先确认 Go 仍在运行，再检查网络面板和跨域提示。';
+  } finally {
+    buttons.forEach(button => button.disabled = false);
+  }
+}
+document.querySelector('form').onsubmit = event => {
+  event.preventDefault();
+  const body = JSON.stringify({user: byId('user').value, code: byId('code').value});
+  byId('code').value = '';
+  send('/login', '登录', {method:'POST', credentials:'include', headers:{'Content-Type':'application/json'}, body});
+};
+byId('cookie').onclick = () => send('/orders/101', 'Cookie', {credentials:'include'});
+byId('none').onclick = () => send('/orders/101', '无凭据', {credentials:'omit'});
+byId('bearer').onclick = () => {
+  if (!token) {
+    byId('status').textContent = '页面内没有 JWT，请先登录。本次未发送请求。';
+    return;
+  }
+  send('/orders/101', 'JWT', {credentials:'omit', headers:{Authorization:'Bearer ' + token}});
+};
+byId('logout').onclick = () => send('/logout', '退出', {method:'POST', credentials:'include'});
+</script>
+</html>

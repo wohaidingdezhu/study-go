@@ -65,6 +65,7 @@ entry.jsx  监听地址变化，保留练习草稿
 | 教材与小节导航 | [BackendBook.jsx](src/BackendBook.jsx) · [backend-book.js](src/backend-book.js) |
 | Go 和 Java 的图解与逐行注释 | [LanguageLesson.jsx](src/LanguageLesson.jsx) · [language-lessons.js](src/language-lessons.js) |
 | 专题目录、正文与源码定位 | [目录](src/topics/catalog.js) · [正文与词典](src/topics/content.js) · [图解](src/topics/TopicPage.jsx) · [源码阅读](src/SourceGuide.jsx) |
+| 登录与权限模拟 | [概念与源码](src/topics/access.js) · [身份切换](src/topics/AccessLab.jsx) · [请求结果](src/topics/access-result.js) · [真实浏览器实验](../labs/access/README.md) |
 | MCP 库存示例 | [四组请求与回复](src/topics/stock-calls.json) · [回放组件](src/topics/StockReplay.jsx) · [与本机服务比对](../scripts/test_agent_basics.py) |
 | SQL 示例与执行 | [SqlLesson.jsx](src/SqlLesson.jsx) · [sql-worker.js](src/sql-worker.js) |
 | 教材目录、正文和词典 | [backend-book.js](src/backend-book.js) · [backend-text.js](src/backend-text.js) · [glossary.js](src/glossary.js) |

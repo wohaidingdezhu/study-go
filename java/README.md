@@ -4,6 +4,8 @@
 
 学过变量和方法后，打开[面向对象图解](https://wohaidingdezhu.github.io/study-go/#/basics/advanced?at=objects)，对照 [ShopRules.java](src/main/java/study/ShopRules.java)。运行 `java java/src/main/java/study/ShopRules.java`，观察库存、会员价和购物车去重。只运行这段示例用 JDK 即可。
 
+想看身份和权限的区别，可以读 [OrderAccess.java](src/main/java/study/OrderAccess.java)。运行 `java java/src/main/java/study/OrderAccess.java`，与 [Go 查单实验](../labs/access/README.md)对照未登录、本人、其他顾客和店员四种结果。
+
 ## 第一次读代码
 
 先看 [Java 入门图解](https://wohaidingdezhu.github.io/study-go/#/basics/java)。第 1 步认识一条赋值语句，第 2～8 步拆开[查库存小程序](src/main/java/study/FirstStock.java)，第 9 步再进订单服务。图解可直接阅读，下面的终端命令可以验证结果。

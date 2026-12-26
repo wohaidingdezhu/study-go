@@ -41,6 +41,10 @@ export const sections = [
     },
     terms: [
       ...chapterTerms['http'],
+      ...topicTerms('login'),
+      ['凭据', 'Credential', '用来证明身份或访问资格的信息。登录前和登录后，出示的凭据可能不同。', '小林用练习码登录，再用服务签发的短期令牌查订单。'],
+      ['同源', 'Same origin', '两个网址的协议、主机、端口都相同。网址中的路径可以不同。', '同一服务的 /login 和 /orders/101 同源。8094 的网页请求 8095 的接口就跨源了。'],
+      ['跨站请求伪造', 'CSRF', '其他站点诱导浏览器自动带着已有的登录信息，发起用户没有打算执行的操作。', '真实服务处理修改订单时，应检查来源并采用框架提供的防伪令牌等保护。'],
       ...chapterTerms['handler'],
       ...chapterTerms['json'],
       ...chapterTerms['write'],

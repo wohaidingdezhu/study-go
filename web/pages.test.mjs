@@ -699,7 +699,7 @@ test('topic diagrams, reading positions, source anchors and related lessons stay
   const { diagramFor, lessons } = await import('./src/topics/content.js');
   const { readingPosition } = await import('./src/backend-book.js');
   const all = groups.flatMap(group => group.topics.map(([id]) => id));
-  assert.equal(all.length, 26);
+  assert.equal(all.length, 31);
   assert.deepEqual(all.sort(), Object.keys(lessons).sort());
   for (const group of groups) {
     for (const chapter of group.related) assert.ok(textbook[chapter], chapter);
@@ -714,6 +714,10 @@ test('topic diagrams, reading positions, source anchors and related lessons stay
         assert.ok(label && detail && nodes[from] && nodes[to] && Math.abs(to - from) <= 1 && states.every(Boolean), id);
       }
       if (lesson.base) assert.ok(textbook[lesson.base], id);
+      if (lesson.java) {
+        const java = await readFile(new URL('../' + lesson.java.path, import.meta.url), 'utf8');
+        assert.ok(java.split('\n').some(line => line.trim() === lesson.java.start), id);
+      }
       if (lesson.compare) assert.equal(lessons[lesson.compare[0]].compare[0], id);
       if (lesson.task) assert.ok(deck.some(task => task.id === lesson.task[0]), id);
       if (lesson.practice) assert.ok(lesson.practice.length === 3 && lesson.practice.every(Boolean), id);
@@ -721,6 +725,20 @@ test('topic diagrams, reading positions, source anchors and related lessons stay
       const lines = file.split('\n').map(line => line.trim());
       assert.ok(lesson.code.length >= 2, id);
       for (const [line, explanation] of lesson.code) assert.ok(explanation && lines.includes(line), id + ' ' + line);
+    }
+  }
+});
+
+test('order access keeps browser visibility, identity and resource permissions distinct', async () => {
+  const { orderResult } = await import('./src/topics/access-result.js');
+  for (const person of ['alice', 'bob', 'clerk']) {
+    for (const credential of ['cookie', 'jwt', 'expired', 'none']) {
+      const valid = ['cookie', 'jwt'].includes(credential);
+      const expected = !valid ? 401 : person === 'bob' ? 403 : 200;
+      assert.equal(Number(orderResult(person, credential, true).status.slice(0, 3)), expected);
+      const blocked = orderResult(person, credential, false);
+      assert.equal(blocked.status, '网页读不到响应');
+      assert.equal(blocked.request.startsWith('GET'), ['cookie', 'none'].includes(credential));
     }
   }
 });

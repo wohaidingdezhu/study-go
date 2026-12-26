@@ -6,11 +6,13 @@
 
 这套入门读物有 25 章，沿同一家文具店讲解。可以顺着读，也可以直接看 [Go 变量和赋值](https://wohaidingdezhu.github.io/study-go/#/basics/go)、[Java 第一段程序](https://wohaidingdezhu.github.io/study-go/#/basics/java)、[数据库](https://wohaidingdezhu.github.io/study-go/#/basics/storage)、[微服务](https://wohaidingdezhu.github.io/study-go/#/basics/microservices)、[分布式](https://wohaidingdezhu.github.io/study-go/#/basics/distributed) 和 [模型与 Agent](https://wohaidingdezhu.github.io/study-go/#/basics/model)。下面的实操课程单独编号，阅读不会改变练习记录和复习日期。
 
-**想先学 AI Agent**　读完[模型和上下文](https://wohaidingdezhu.github.io/study-go/#/basics/model)，打开侧栏里的[专题图解](https://wohaidingdezhu.github.io/study-go/#/basics/advanced)。先读「模型调用」和「工具调用与授权」。再用 [MCP 工具回放](https://wohaidingdezhu.github.io/study-go/#/basics/advanced?at=mcp)对比 2 号和 999 号。看懂工具回复以后，再看对应的代码。[五个方向的阅读顺序与本机实验](docs/topic-guide.md)
+**想先学 AI Agent**　读完[模型和上下文](https://wohaidingdezhu.github.io/study-go/#/basics/model)，打开侧栏里的[专题图解](https://wohaidingdezhu.github.io/study-go/#/basics/advanced)。先读「模型调用」和「工具调用与授权」。再用 [MCP 工具回放](https://wohaidingdezhu.github.io/study-go/#/basics/advanced?at=mcp)对比 2 号和 999 号。看懂工具回复以后，再看对应的代码。[六个方向的阅读顺序与本机实验](docs/topic-guide.md)
 
 ## 先看图，想动手时再练
 
 **第一次学编程**　选 [Java 入门](https://wohaidingdezhu.github.io/study-go/#/basics/java) 或 [Go 入门](https://wohaidingdezhu.github.io/study-go/#/basics/go)，两条路线各有 9 步，先学一门就能跟上。读图时点「对照」可以切到另一门语言的同一个例子。第 7 步试试在[按编号查找](https://wohaidingdezhu.github.io/study-go/#/basics/java?at=lookup)中切换 2 和 999。第 9 步再读订单服务，跟着商品号看 HTTP 响应。
+
+**第一次做前后端联调**　打开[登录与查单图解](https://wohaidingdezhu.github.io/study-go/#/basics/advanced?at=login)，用同一笔订单看懂 Cookie、Session、权限、JWT 与跨域。网页上能直接切换身份。[真实浏览器实验与工具选择表](labs/access/README.md)只用 Go 和浏览器。
 
 **第一次学数据库**　打开 [SQL 入门图解](https://wohaidingdezhu.github.io/study-go/#/basics/sql-start)。今天只看前三步就够了。先点「看一行」「看一列」「看一格」，再看如何读出名称和库存。到[按编号找一行](https://wohaidingdezhu.github.io/study-go/#/basics/sql-start?at=where)时，从 2 号切到 999 号，对照“有一行，库存为 0”和“没有数据行”。浏览器会执行 SQL，每次使用新的临时 SQLite 库。读到哪一步可以下次接着看。
 

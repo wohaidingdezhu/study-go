@@ -4,6 +4,8 @@
 
 学完基础语法，可从[值和指针](https://wohaidingdezhu.github.io/study-go/#/basics/advanced?at=pointer)顺着读到接口、并发、通道和取消。最后的 [Gin 查库存](../labs/gin-stock/main.go)使用独立的 Go 1.26 模块，[运行说明](../docs/topic-guide.md#用-go-把商品号变成一次查询)。
 
+学完 HTTP 后，可以试试[登录、Cookie、权限与 JWT](../labs/access/README.md)。该示例独立运行，浏览器从 8094 端口向 8095 端口发请求。
+
 ## 第一次读代码
 
 先看 [Go 入门图解](https://wohaidingdezhu.github.io/study-go/#/basics/go)。第 1 步认识一条赋值语句，第 2～8 步拆开[查库存小程序](cmd/first-stock/main.go)，第 9 步再进订单服务。图解可直接阅读，下面的终端命令可以验证结果。
