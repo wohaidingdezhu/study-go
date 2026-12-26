@@ -59,7 +59,7 @@ function includeStatic(path) {
 includeStatic(main);
 // 共用侧栏不能让阅读首屏顺带下载其他小节、题库或 Markdown 解析器。
 const lazyOnly = new Set(['src/main.jsx', 'src/LanguageLesson.jsx', 'src/language-lessons.js',
-  'src/SqlLesson.jsx', 'src/sql-lessons.js', 'src/glossary.js']);
+  'src/SqlLesson.jsx', 'src/sql-lessons.js', 'src/glossary.js', 'src/topics/content.js']);
 for (const path of initial) {
   for (const input of Object.keys(files[path].inputs)) {
     if (lazyOnly.has(input) || input.endsWith('study-deck.json') || input.includes('/markdown-it/')) {

@@ -1,3 +1,4 @@
+import { topicTerms } from './topics/content.js';
 import { chapterTerms } from './chapter-terms.js';
 
 // 同一组里的词都指向同一段项目讲义。每个词依次给出中文、英文、定义和项目例子。
@@ -13,6 +14,7 @@ export const sections = [
     },
     terms: [
       ...chapterTerms['overview'],
+      ...chapterTerms['advanced'],
       ...chapterTerms['service'],
       ...chapterTerms['address'],
       ['浏览器', 'Browser', '用来打开网页、执行网页代码并展示结果的应用。', '你在地址栏打开商品网址，浏览器会替你联系商品服务。'],
@@ -64,7 +66,9 @@ export const sections = [
     },
     terms: [
       ...chapterTerms['go'],
+      ...topicTerms('pointer'),
       ...chapterTerms['java'],
+      ...topicTerms('objects'),
       ['开发工具包', 'JDK · Java Development Kit', '编写、编译和运行 Java 程序用的一组工具。', '安装 JDK 21 后，在终端运行 java --version 检查实际启用的版本。'],
       ['Java 虚拟机', 'JVM · Java Virtual Machine', '负责执行 Java 字节码的运行环境。字节码是源代码编译后得到的指令。', '用 java Shop.java 启动单文件程序时，工具先编译源文件，再由虚拟机执行。'],
       ['入口', 'main · Entry point', '启动程序后，开始执行主要逻辑的位置。', 'Go 小程序找 func main()，Java 例子找 public static void main(String[] args)。'],
@@ -130,6 +134,7 @@ export const sections = [
     },
     terms: [
       ...chapterTerms['transaction'],
+      ...topicTerms('index'),
       ['提交', 'Commit', '结束事务，让本次事务成功写入的修改正式生效。', '下单事务提交后，新的查询能按订单号找到这笔购买。'],
       ['事务回滚', 'Transaction rollback · Rollback', '撤销本次事务尚未提交的修改。', '库存不足导致扣减失败时，同一事务刚插入的订单也会撤销。'],
       ['影响行数', 'Rows affected · UPDATE count', '更新语句执行后，数据库报告这次更新了多少行。', '乙收到 UPDATE 1 表示成功扣减了一条商品记录。乙还需要提交，购买才正式生效。'],
@@ -177,6 +182,7 @@ export const sections = [
     },
     terms: [
       ...chapterTerms['microservices'],
+      ...topicTerms('split'),
       ...chapterTerms['distributed'],
       ['实例', 'Instance', '某个程序正在运行的一份副本。', '多启动一个通知程序，就是增加一个处理消息的实例。'],
       ['负载均衡', 'Load balancing', '把到来的请求分给不同的服务实例。', '三个订单实例可以分担查询压力。'],
@@ -247,6 +253,7 @@ export const sections = [
     },
     terms: [
       ...chapterTerms['model'],
+      ...topicTerms('model-call'),
       ...chapterTerms['agent-intro'],
       ...chapterTerms['agent'],
       ['工具权限', 'Tool permission', '执行程序对谁能用什么工具、能操作哪些数据作出的限制。', '只允许查商品时，即使模型提出创建订单，程序也应在执行前拒绝。'],

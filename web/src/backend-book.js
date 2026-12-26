@@ -1,3 +1,4 @@
+import { advancedSteps } from './topics/catalog.js';
 import { sqlSteps } from './sql-course.js';
 
 // 章节按稳定的英文标识保存。调整顺序后，旧书签仍然指向同一节课。
@@ -26,6 +27,7 @@ export const chapters = [
   ['model', '模型与上下文', ['agent-context', 'agent-model-baseline', 'agent-context-lab']],
   ['agent-intro', 'AI Agent 是什么', ['agent-loop', 'agent-runtime', 'agent-release']],
   ['agent', 'Agent 与后端工具', ['agent-stock-tool', 'agent-tool-policy', 'agent-evaluation', 'agent-runbook-edit', 'agent-http-request', 'agent-http-results', 'agent-call-id']],
+  ['advanced', '专题图解', []],
 ].map(([id, title, tasks], index) => ({ id, title, tasks, number: index + 1 }));
 
 // Go 和 Java 的小节使用相同标识。同一条业务规则可以切换语言逐行对照。
@@ -35,7 +37,7 @@ export const languageSteps = [
   ['method', '参数和返回值'], ['product', '把信息放在一起'], ['loop', '遍历商品列表'],
   ['lookup', '按编号查找'], ['error', '处理不合法的输入'], ['http', '把结果交给网页'],
 ];
-const tracks = new Map([['sql-start', sqlSteps], ['go', languageSteps], ['java', languageSteps]]);
+const tracks = new Map([['sql-start', sqlSteps], ['go', languageSteps], ['java', languageSteps], ['advanced', advancedSteps]]);
 
 export const bookmarkKey = 'study-go:backend-book:chapter';
 // 从练习来读教材时只携带已知的课程编号。书签只保存章节和小节，避免下次误返旧练习。

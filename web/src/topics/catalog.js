@@ -1,0 +1,43 @@
+// 首页只需要知道目录和跳转地址。示例、逐行说明、运行方法在打开专题后才加载。
+export const groups = [
+  { title: 'AI Agent', intro: '从顾客提问到工具返回，再到中断后继续。', related: ['model', 'agent-intro', 'agent'], topics: [
+    ['model-call', '模型调用', 'Model API · LLM'],
+    ['tool-call', '工具调用与授权', 'Tool calling'],
+    ['rag', 'RAG 检索增强生成', 'RAG · Retrieval augmented generation'],
+    ['mcp', 'MCP 工具发现与调用', 'MCP · Model Context Protocol'],
+    ['memory', '短期与长期记忆', 'Memory · Context'],
+    ['runtime', '执行与恢复', 'Agent runtime · Checkpoint'],
+  ] },
+  { title: 'Java', intro: '先组织商品数据，再看 Spring Boot 怎样接住请求。', related: ['java', 'code'], topics: [
+    ['objects', '面向对象与封装', 'OOP · Encapsulation'],
+    ['inheritance', '继承与重写', 'Inheritance · Override'],
+    ['polymorphism', '多态与接口', 'Polymorphism · Interface'],
+    ['generics', '泛型和集合', 'Generics · List · Map · Set'],
+    ['jvm', 'JVM 与内存', 'JVM · Heap · Stack · GC'],
+    ['spring', 'Spring Boot 请求链路', 'Spring Boot · Controller · DI'],
+  ] },
+  { title: 'Go', intro: '看清数据由谁修改，并发任务怎样交付和停止。', related: ['go', 'function', 'handler'], topics: [
+    ['pointer', '值和指针', 'Pointer'],
+    ['interface', '隐式接口', 'Go interface'],
+    ['goroutine', 'Goroutine 并发任务', 'Goroutine'],
+    ['channel', 'Channel 通道与阻塞', 'Channel'],
+    ['context', 'Context 超时与取消', 'Context · Deadline'],
+    ['gin', 'Gin 路由与响应', 'Gin · Router'],
+  ] },
+  { title: '数据库', intro: '用 PostgreSQL 看查询、同时下单与库存变化。', related: ['storage', 'sql-start', 'sql', 'transaction'], topics: [
+    ['index', 'B 树与复合索引', 'B-tree · Index · EXPLAIN'],
+    ['mvcc', 'MVCC 多版本并发控制', 'MVCC · Snapshot'],
+    ['isolation', '事务隔离级别', 'Transaction isolation'],
+    ['locking', '行锁与条件更新', 'Row lock · UPDATE'],
+  ] },
+  { title: '后端架构', intro: '沿订单追到缓存、事件和最后一条通知。', related: ['write', 'retry', 'microservices', 'distributed', 'cache', 'events', 'operations'], topics: [
+    ['split', '微服务拆分', 'Microservices · Service boundary'],
+    ['consistency', '分布式一致性', 'Eventual consistency · Outbox'],
+    ['cache-read', '缓存更新与旧读', 'Cache aside · TTL'],
+    ['queue', '消息投递与去重', 'Message queue · RabbitMQ · ACK'],
+  ] },
+];
+
+export const advancedSteps = [['overview', '选择一个专题'], ...groups.flatMap(group =>
+  group.topics.map(([id, title]) => [id, group.title + ' · ' + title]))];
+export const groupForStep = step => groups.find(group => group.topics.some(([id]) => step === id));

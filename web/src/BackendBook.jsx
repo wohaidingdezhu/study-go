@@ -5,12 +5,14 @@ import { chapterTerms } from './chapter-terms.js';
 import { textbook } from './backend-text.js';
 import { lazyPage } from './navigation.jsx';
 import { BookTabs, CourseLinks } from './StudyShell.jsx';
+import { groups, groupForStep } from './topics/catalog.js';
 
+const TopicPage = lazyPage(() => import('./topics/TopicPage.jsx'));
 const LanguageLesson = lazyPage(() => import('./LanguageLesson.jsx'));
 const SqlLesson = lazyPage(() => import('./SqlLesson.jsx'));
 const BookDictionary = lazyPage(() => import('./BookDictionary.jsx'));
 
-function DictionaryButton({ terms }) {
+function DictionaryButton({ terms, group }) {
   const dialog = useRef(null);
   const [open, setOpen] = useState(false);
   return <>
@@ -19,7 +21,7 @@ function DictionaryButton({ terms }) {
       <div className="panel-head"><h2 id="dictionary-title">查名词</h2>
         <button className="btn" onClick={() => dialog.current.close()}>回到正文</button>
       </div>
-      {open && <Suspense fallback={<p role="status">正在打开词典…</p>}><BookDictionary terms={terms} /></Suspense>}
+      {open && <Suspense fallback={<p role="status">正在打开词典…</p>}><BookDictionary terms={terms} group={group} /></Suspense>}
     </dialog>
   </>;
 }
@@ -36,10 +38,20 @@ function ChapterIntroduction({ terms }) {
   </section>;
 }
 
-export function ReaderTools({ reading: { chapter, taskId } }) {
+function TopicLinks({ group, taskId }) {
+  return <section className="topic-group">
+    <h2>{group.title}</h2><p>{group.intro}</p>
+    <div>{group.topics.map(([id, name], index) => <a key={id} href={chapterURL('advanced', taskId, id)}>
+      <span>{index + 1}</span>{name}</a>)}</div>
+  </section>;
+}
+
+export function ReaderTools({ reading: { chapter, taskId, step } }) {
   return <div className="reader-tools">
-    {chapter && <DictionaryButton key={chapter.id} terms={chapterTerms[chapter.id]} />}
+    {chapter && <DictionaryButton key={chapter.id + (step || '')} terms={chapterTerms[chapter.id]}
+      group={chapter.id === 'advanced' && groupForStep(step)} />}
     {taskId && <a href={'#/tasks/' + taskId}>返回原练习 →</a>}
+    {chapter?.id !== 'advanced' && <a className="mobile-topics" href={chapterURL('advanced', taskId)}>专题图解</a>}
   </div>;
 }
 
@@ -60,6 +72,10 @@ export default function BackendBook({ reading, route, guideURL }) {
   const language = languageNames[chapter.id];
   const other = chapter.id === 'go' ? 'java' : 'go';
   const sql = chapter.id === 'sql-start';
+  const topics = chapter.id === 'advanced';
+  const group = topics ? groupForStep(step) : groups.find(item => item.related.includes(chapter.id));
+  const position = topics && group ? group.topics.findIndex(([id]) => id === step) : -1;
+  const topicURL = i => chapterURL('advanced', taskId, group.topics[i][0]);
   return <div className="reader">
     <div className="reader-links" aria-label="快速跳转">
       <details key={chapter.id + index}>
@@ -74,34 +90,53 @@ export default function BackendBook({ reading, route, guideURL }) {
     <article className="panel book-page" key={language ? index : chapter.id + index}>
       <div className="reader-heading">
         <span className="tag">第 {chapter.number} / {chapters.length} 章 · {chapter.title}</span>
+        {topics && step && <a className="subtle-link" href={chapterURL('advanced', taskId)}>全部专题 ↑</a>}
         {language && <a className="subtle-link compare-language" href={chapterURL(other, taskId, step)}>对照 {languageNames[other]} 写法 ⇄</a>}
       </div>
-      {steps && <label className="chapter-picker">
+      {topics && step && <label className="chapter-picker">
+        <select aria-label={group.title + ' 专题目录'} value={position} onChange={event => { location.hash = topicURL(Number(event.target.value)); }}>
+          {group.topics.map(([key, label], i) => <option key={key} value={i}>{group.title} · {i + 1} / {group.topics.length} · {label}</option>)}
+        </select>
+      </label>}
+      {!topics && steps && <label className="chapter-picker">
         <select aria-label={(language || 'SQL') + ' 小节目录'} value={index} onChange={event => { location.hash = link(Number(event.target.value)); }}>
           {steps.map(([key, label], i) => <option key={key} value={i}>{i + 1} / {steps.length} · {label}</option>)}
         </select>
       </label>}
       {step ? <Suspense fallback={<p role="status">正在打开图解…</p>}>
-        {sql ? <SqlLesson step={step} /> : <LanguageLesson language={chapter.id} step={step} taskId={taskId} />}
+        {topics ? <TopicPage step={step} taskId={taskId} /> : sql ? <SqlLesson step={step} /> : <LanguageLesson language={chapter.id} step={step} taskId={taskId} />}
       </Suspense> : <>
         <h1>{title}</h1>
+        {topics && <p>{lead}</p>}
+        {topics && <div className="topic-index">{groups.map(item => <TopicLinks key={item.title} group={item} taskId={taskId} />)}</div>}
         <BookDiagram topic={chapter.id} tables={tables} />
         {sql && <a className="subtle-link" href={link(1)}>读懂这张表了，看看第一条 SQL →</a>}
         <ChapterIntroduction terms={chapterTerms[chapter.id]} />
-        <p>{lead}</p>
+        {!topics && <p>{lead}</p>}
         {sample && <pre><code>{sample}</code></pre>}
         {sections.map(([heading, text, code]) => <section key={heading}>
           <h2>{heading}</h2><p>{text}</p>{code && <pre><code>{code}</code></pre>}
         </section>)}
         <p className="book-summary"><strong>记住这一点</strong>{takeaway}</p>
       </>}
-      <div className="actions">
+      {!topics && group && (!step || index === steps.length - 1) && <details className="topic-more">
+        <summary>继续深入 · {group.title} 的 {group.topics.length} 个专题</summary>
+        <TopicLinks group={group} taskId={taskId} />
+      </details>}
+      {topics ? <div className="actions">
+        {position > 0 ? <a className="subtle-link" href={topicURL(position - 1)}>← 上一节</a>
+          : <a className="subtle-link" href={chapterURL(step ? 'advanced' : previous.id, taskId)}>← {step ? '专题目录' : '上一章'}</a>}
+        {!step ? <a className="btn primary" href={link(1)}>先看模型调用 →</a>
+          : position + 1 < group.topics.length ? <a className="btn primary" href={topicURL(position + 1)}>下一节 · {group.topics[position + 1][1]} →</a>
+          : <a className="btn primary" href={chapterURL('advanced', taskId)}>选下一个专题 →</a>}
+      </div> : <div className="actions">
         {step ? <a className="subtle-link" href={link(index - 1)}>← 上一步</a> : previous && <a className="subtle-link" href={chapterURL(previous.id, taskId)}>← 上一章</a>}
         {steps && index + 1 < steps.length
           ? <a className="btn primary" href={link(index + 1)}>下一步 · {steps[index + 1][1]} →</a>
           : next ? <a className="btn primary" href={chapterURL(next.id, taskId)}>下一章 · {next.title} →</a>
           : <a className="btn primary" href="#/tasks/agent-loop">继续看 Agent 演示 →</a>}
-      </div>
+      </div>}
+      {chapter.id === 'agent' && <a className="book-demo subtle-link" href="#/tasks/agent-loop">看 Agent 执行演示 →</a>}
       {!step && source && <a className="subtle-link book-source" href={guideURL(source[0], '', 'basics-' + chapter.id, taskId)}>项目原文 · {source[1]} ↗</a>}
     </article>
   </div>;

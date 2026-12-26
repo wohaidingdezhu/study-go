@@ -156,3 +156,21 @@
   .language-flow span { margin: 0; flex: none; }
   .language-flow li + li::before { content: '↓'; left: 12px; top: -14px; transform: translateY(-50%); font-size: 18px; }
 }
+
+/* 每个方向可以独立读完。专题卡片链接使用正常地址，支持复制、刷新和浏览器后退。 */
+.topic-group { padding: 16px; background: #f5f8f5; border: 1px solid #dde8df; border-radius: 12px; margin-bottom: 14px; }
+.topic-group h2 { margin: 0 0 4px; color: #1d503b; }
+.topic-group p { margin-bottom: 12px; font-size: 15px; }
+.topic-group > div { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 6px; }
+.topic-group a { display: flex; align-items: center; gap: 10px; padding: 10px; background: #fff; border-radius: 8px; color: #184e51; font-size: 15px; }
+.topic-group a span { color: #427769; font-weight: 700; }
+.topic-more { margin: 18px 0; }
+.topic-more summary { color: #21583e; padding: 10px 0; cursor: pointer; font-weight: 600; }
+.topic-related { display: flex; flex-wrap: wrap; gap: 14px; margin: 16px 0 28px; }
+@media (max-width: 850px) { .topic-group > div { grid-template-columns: 1fr; } }
+
+.stock-replay { color: #153d44; padding: 16px; background: #f2f8f8; border: 1px solid #cddfde; border-radius: 15px; }
+.stock-replay h2 { margin-top: 0; }
+.stock-replay .scene-steps, .stock-replay .language-run { margin: 0; }
+.stock-replay .scene-note { margin-inline: 0; }
+.stock-replay pre { white-space: pre-wrap; overflow-wrap: anywhere; }

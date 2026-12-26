@@ -41,6 +41,7 @@ entry.jsx  监听地址变化，保留练习草稿
     │   ├── BookDiagram  章节首图
     │   ├── LanguageLesson  Go 和 Java 共用示例，按语言切换源码
     │   ├── SqlLesson  每次运行在独立线程内使用临时 SQLite
+    │   ├── TopicPage  按专题展示步骤、源码和本机实验
     │   └── BookDictionary  打开查名词时加载
     └── Workbench  进入每日课、练习、复习、实验或讲义时加载
         ├── 本机版  Python 服务与本机进度库
@@ -63,6 +64,8 @@ entry.jsx  监听地址变化，保留练习草稿
 | 侧边栏、手机入口和学习方式 | [StudyShell.jsx](src/StudyShell.jsx) |
 | 教材与小节导航 | [BackendBook.jsx](src/BackendBook.jsx) · [backend-book.js](src/backend-book.js) |
 | Go 和 Java 的图解与逐行注释 | [LanguageLesson.jsx](src/LanguageLesson.jsx) · [language-lessons.js](src/language-lessons.js) |
+| 专题目录、正文与源码定位 | [目录](src/topics/catalog.js) · [正文与词典](src/topics/content.js) · [图解](src/topics/TopicPage.jsx) · [源码阅读](src/SourceGuide.jsx) |
+| MCP 库存示例 | [四组请求与回复](src/topics/stock-calls.json) · [回放组件](src/topics/StockReplay.jsx) · [与本机服务比对](../scripts/test_agent_basics.py) |
 | SQL 示例与执行 | [SqlLesson.jsx](src/SqlLesson.jsx) · [sql-worker.js](src/sql-worker.js) |
 | 教材目录、正文和词典 | [backend-book.js](src/backend-book.js) · [backend-text.js](src/backend-text.js) · [glossary.js](src/glossary.js) |
 | 交互图解 | [图解组件](src/BookDiagram.jsx) · [消息方向和示例状态](src/diagram-data.js) · [窄屏样式](src/diagrams.css) |

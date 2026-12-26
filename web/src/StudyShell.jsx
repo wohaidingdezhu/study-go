@@ -11,6 +11,7 @@ const courses = [
   ['java', 'Java 入门', []],
   ['sql-start', 'SQL 入门', ['sql']],
   ['model', 'AI Agent 入门', ['agent-intro', 'agent']],
+  ['advanced', '专题图解', []],
 ];
 
 // 侧栏和手机快捷入口共用同一组目标。只在两门语言之间沿用同一小节。
@@ -19,7 +20,7 @@ export function CourseLinks({ reading }) {
   return courses.map(([id, label, related]) => {
     const selected = id === current || related.includes(current);
     const at = languageNames[id] && languageNames[current] && id !== current ? reading.step : null;
-    return <a key={id} href={chapterURL(id, reading?.taskId, at)}
+    return <a key={id} className={id === 'advanced' ? 'topics-link' : undefined} href={chapterURL(id, reading?.taskId, at)}
       aria-current={selected ? 'location' : undefined}>{label}</a>;
   });
 }

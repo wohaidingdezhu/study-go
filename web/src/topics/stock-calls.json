@@ -1,0 +1,6 @@
+[
+  [{"jsonrpc": "2.0", "id": 12, "method": "tools/call", "params": {"name": "get_stock", "arguments": {"id": 1}}}, {"jsonrpc": "2.0", "id": 12, "result": {"content": [{"type": "text", "text": "库存 5"}]}}],
+  [{"jsonrpc": "2.0", "id": 13, "method": "tools/call", "params": {"name": "get_stock", "arguments": {"id": 2}}}, {"jsonrpc": "2.0", "id": 13, "result": {"content": [{"type": "text", "text": "库存 0"}]}}],
+  [{"jsonrpc": "2.0", "id": 14, "method": "tools/call", "params": {"name": "get_stock", "arguments": {"id": 999}}}, {"jsonrpc": "2.0", "id": 14, "result": {"content": [{"type": "text", "text": "没有这件商品"}]}}],
+  [{"jsonrpc": "2.0", "id": 15, "method": "tools/call", "params": {"name": "get_stock", "arguments": {"id": "abc"}}}, {"jsonrpc": "2.0", "id": 15, "error": {"code": -32602, "message": "需要一个正整数商品号"}}]
+]

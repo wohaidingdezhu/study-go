@@ -414,7 +414,7 @@ main { min-width: 0; }
 .book-page th { background: #eff5ed; }
 .book-summary { background: #eff6ec; padding: 14px 18px; border-left: 3px solid #54845d; margin: 24px 0; }
 .book-summary strong { display: block; }
-.book-source { display: inline-block; margin-top: 20px; }
+.book-source, .book-demo { display: inline-block; margin-top: 20px; }
 @media (max-width: 730px) {
   .bar.reader-bar { display: flex; min-height: 46px; }
   .reader-bar .workbench-name, .reader-links .book-tabs { display: none; }
@@ -453,3 +453,8 @@ main { min-width: 0; }
 .practice-intro span { color: #506554; font-size: 13px; }
 .practice-intro p { color: #253f31; line-height: 1.75; margin: 5px 0; }
 .practice-intro .chapter-link { display: inline-block; margin-top: 6px; font-size: 14px; }
+.reader-tools .mobile-topics, .reader-links > .topics-link { display: none; }
+@media (max-width: 730px) {
+  .reader-tools .mobile-topics { display: inline-block; }
+  .reader-tools { gap: 12px; font-size: 13px; }
+}

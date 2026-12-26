@@ -34,7 +34,7 @@ function Steps({ labels, selected, onSelect }) {
   </div>;
 }
 
-function Journey({ diagram }) {
+export function Journey({ diagram }) {
   const [index, setIndex] = useState(0);
   const { title, nodes, steps } = diagram;
   const { from, to, blocked, states, detail } = steps[index];
