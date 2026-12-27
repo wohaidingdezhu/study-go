@@ -424,7 +424,12 @@ main { min-width: 0; }
 }
 @media (max-width: 530px) {
   .reader { padding-inline: 12px; }
-  .reader-bar, .reader-links { gap: 4px; font-size: clamp(12px, 3.55vw, 14px); justify-content: space-between; }
+  .reader-bar { gap: 4px; font-size: clamp(12px, 3.55vw, 14px); justify-content: space-between; }
+  /* 目录和五条学习路径在窄屏分成两行，保持每个课程名称完整。 */
+  .reader-links { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 2px 6px; font-size: clamp(12px, 3.55vw, 14px); }
+  .reader-links > a, .reader-links summary { display: block; padding: 10px 0; white-space: nowrap; text-align: center; }
+  .reader-links summary::before { content: '▸ '; }
+  .reader-links details[open] summary::before { content: '▾ '; }
   .reader-links details[open] div { grid-template-columns: 1fr; }
   .book-start small { display: block; margin-left: 0; }
 }

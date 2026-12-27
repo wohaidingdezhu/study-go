@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>文具店助手 · 本机实验</title>
+<style>
+*{box-sizing:border-box}body{background:#f5f6f2;color:#18372c;margin:0;font:16px/1.7 system-ui}
+main{width:min(94%,720px);margin:5vh auto}form,section{background:white;border:1px solid #dce5dd;border-radius:16px;padding:20px;margin:16px 0}
+h1,h2,p{margin:0 0 8px}h2{font-size:18px}h1{font-size:28px}p,li{white-space:pre-wrap;overflow-wrap:anywhere}
+input,button{font:inherit;border:1px solid #becfc4;border-radius:9px;padding:9px;color:inherit}
+input{width:100%;margin:8px 0}button{cursor:pointer;background:#edf4ee;margin:4px 0}
+button[type=submit]{background:#22583d;color:white;padding-inline:24px}button:disabled{opacity:.55}
+ol{padding-left:22px}small{color:#466355}#status{font-weight:bold}#reply{min-height:2em}
+</style>
+<main>
+<small>AI 全栈实战　/　本机实验</small>
+<h1>文具店助手</h1>
+<p>一次问一件事。先看程序选了什么工具，再看答案里的数字有没有出处。</p>
+<form>
+<label for="question">你想问什么？</label>
+<input id="question" required maxlength="300" value="1 号商品还剩几本？">
+<button type="submit">发送问题</button>
+<button type="button" id="stop" disabled>停止</button>
+<div id="examples">
+<button type="button">库存 999</button>
+<button type="button">几天内能退货？</button>
+<button type="button">能修铅笔吗？</button>
+</div>
+<small>点击示例填入问题，再按发送。每次独立查询，不会下单。</small>
+</form>
+<section><h2>执行过程与依据</h2><ol id="steps"></ol><p id="status" role="status">等待发送</p></section>
+<section><h2>回答</h2><p id="reply"></p><small>请对照上方原始记录核对数字。停止或中断后只保留已收到的片段。</small></section>
+</main>
+<script src="/app.js"></script>
+</html>

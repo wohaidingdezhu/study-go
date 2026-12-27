@@ -583,6 +583,9 @@ test('every reading chapter opens with an illustrated explanation without a quiz
     assert.match(layout, /Java 入门/);
     if (page === 'basics') assert.match(layout, /href="#\/basics\/go\?at=lookup"/);
   }
+  const shopPage = shell({ page: 'basics', detail: 'advanced', at: 'shop-rag' });
+  assert.match(shopPage, /href="#\/basics\/advanced\?at=shop-model" aria-current="location">AI 全栈实战/);
+  assert.equal((shopPage.match(/aria-current="location"/g) || []).length, 1);
   for (const { id } of chapters) {
     const html = render(id, textbook[id].tables);
     assert.match(html, /<figcaption>[^<]+<\/figcaption>/, id);
@@ -699,7 +702,7 @@ test('topic diagrams, reading positions, source anchors and related lessons stay
   const { diagramFor, lessons } = await import('./src/topics/content.js');
   const { readingPosition } = await import('./src/backend-book.js');
   const all = groups.flatMap(group => group.topics.map(([id]) => id));
-  assert.equal(all.length, 36);
+  assert.equal(all.length, 41);
   assert.equal(new Set(groups.map(group => group.id)).size, groups.length);
   const related = groups.flatMap(group => group.related);
   assert.equal(new Set(related).size, related.length);
@@ -804,5 +807,43 @@ test('old invalid-order source bookmarks still highlight the validation call', a
     const match = locateOrderTrace(path, source, 'trace-invalid');
     assert.ok(match && match.start < match.end, path);
     assert.equal(locateOrderTrace(path, source, 'trace-lookup'), null);
+  }
+});
+
+test('Bilibili Go companion keeps all 34 links, snippets, tracks and bookmarks aligned', async () => {
+  const { courseURL, courseStep, courseStage, courseExcerpt } = await import('./src/go-course.js');
+  const { readingPosition, lastVideoStep, videoBookmark } = await import('./src/backend-book.js');
+  const episodes = JSON.parse(await readFile(new URL('../contracts/go-course.json', import.meta.url), 'utf8'));
+  assert.equal(episodes.length, 34);
+  assert.equal(episodes.reduce((sum, row) => sum + row.seconds, 0), 27974);
+  for (const [index, episode] of episodes.entries()) {
+    const { part, seconds, title, meaning, input, action, output, startNote, actionNote, tryIt, related } = episode;
+    assert.equal(part, index + 1);
+    assert.ok(seconds > 0 && [title, meaning, input, action, output, startNote, actionNote, tryIt, related].every(Boolean));
+    assert.equal(courseURL(part), 'https://www.bilibili.com/video/BV14Cetz4E43/?p=' + part);
+    const step = courseStep(part);
+    const file = courseStage(part)[3];
+    const source = await readFile(new URL('../go/cmd/go-course/' + file + '.go', import.meta.url), 'utf8');
+    assert.ok(courseExcerpt(source, part).includes('func ' + step + '('));
+    const [detail, at] = related.split(':');
+    const target = readingPosition({ detail, at });
+    assert.equal(target.chapter.id, detail);
+    assert.equal(target.step, at || null);
+    assert.equal(readingPosition({ detail: 'go', at: step }).part, part);
+    assert.equal(bookReturn(bookOrigin('go', step), 'http')[0], '#/basics/go?from=http&at=' + step);
+    assert.equal(chapterURL('java', null, step), '#/basics/java');
+  }
+  for (const step of ['p00', 'p35', 'p1', 'p05x']) assert.equal(chapterURL('go', null, step), '#/basics/go');
+  const previous = Object.getOwnPropertyDescriptor(globalThis, 'localStorage');
+  try {
+    Object.defineProperty(globalThis, 'localStorage', { configurable: true, value: {
+      getItem: key => key === videoBookmark ? 'p27' : 'go/p27',
+    } });
+    assert.equal(lastVideoStep(), 'p27');
+    assert.equal(readingPosition({}).part, 27);
+    assert.equal(readingPosition({ detail: 'go', at: 'lookup' }).step, 'lookup');
+  } finally {
+    if (previous) Object.defineProperty(globalThis, 'localStorage', previous);
+    else delete globalThis.localStorage;
   }
 });

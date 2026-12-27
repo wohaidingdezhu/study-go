@@ -1,5 +1,5 @@
 import { Suspense, useEffect, useRef, useState } from 'react';
-import { bookOrigin, bookmarkKey, chapters, chapterURL, languageNames } from './backend-book.js';
+import { bookOrigin, bookmarkKey, lastVideoStep, videoBookmark, chapters, chapterURL, languageNames } from './backend-book.js';
 import BookDiagram from './BookDiagram.jsx';
 import { chapterTerms } from './chapter-terms.js';
 import { textbook } from './backend-text.js';
@@ -7,6 +7,7 @@ import { lazyPage } from './navigation.jsx';
 import { BookTabs, CourseLinks } from './StudyShell.jsx';
 import { groups, groupForStep } from './topics/catalog.js';
 
+const GoVideoLesson = lazyPage(() => import('./GoVideoLesson.jsx'));
 const TopicPage = lazyPage(() => import('./topics/TopicPage.jsx'));
 const LanguageLesson = lazyPage(() => import('./LanguageLesson.jsx'));
 const SqlLesson = lazyPage(() => import('./SqlLesson.jsx'));
@@ -56,14 +57,17 @@ export function ReaderTools({ reading: { chapter, taskId, step } }) {
 }
 
 export default function BackendBook({ reading, route, guideURL, onCaseChange }) {
-  const { chapter, steps, step, index, taskId, caseId } = reading;
+  const { chapter, steps, step, index, taskId, caseId, part } = reading;
   const [temporary, setTemporary] = useState(false);
   useEffect(() => {
     if (!chapter) return;
     if (!route.detail) history.replaceState(history.state, '', chapterURL(chapter.id, taskId, step, caseId));
-    try { localStorage.setItem(bookmarkKey, [chapter.id, step, caseId].filter(Boolean).join('/')); }
+    try {
+      localStorage.setItem(bookmarkKey, [chapter.id, step, caseId].filter(Boolean).join('/'));
+      if (part) localStorage.setItem(videoBookmark, step);
+    }
     catch { setTemporary(true); }
-  }, [chapter, route.detail, taskId, step, caseId]);
+  }, [chapter, route.detail, taskId, step, caseId, part]);
   if (!chapter) return <section className="panel"><h1>没有找到这一章</h1><a className="btn" href={chapterURL(chapters[0].id, taskId)}>从第一章开始</a></section>;
   const { title, lead, sample, tables, sections, source, takeaway } = textbook[chapter.id];
   const previous = chapters[chapter.number - 2];
@@ -71,6 +75,7 @@ export default function BackendBook({ reading, route, guideURL, onCaseChange }) 
   const link = i => chapterURL(chapter.id, taskId, steps[i][0]);
   const language = languageNames[chapter.id];
   const other = chapter.id === 'go' ? 'java' : 'go';
+  const savedVideo = chapter.id === 'go' && !part ? lastVideoStep() : null;
   const sql = chapter.id === 'sql-start';
   const topics = chapter.id === 'advanced';
   const group = topics ? groupForStep(step) : groups.find(item => item.related.includes(chapter.id));
@@ -87,12 +92,18 @@ export default function BackendBook({ reading, route, guideURL, onCaseChange }) 
       <CourseLinks reading={reading} />
     </div>
     {temporary && <p role="status">浏览器未能保存阅读位置，可以收藏本页。</p>}
-    <article className="panel book-page" key={language ? index : chapter.id + index}>
+    {part ? <Suspense fallback={<p role="status">正在打开 Go 分集…</p>}>
+      <GoVideoLesson key={part} part={part} taskId={taskId} guideURL={guideURL} />
+    </Suspense> : <article className="panel book-page" key={language ? index : chapter.id + index}>
       <div className="reader-heading">
         <span className="tag">第 {chapter.number} / {chapters.length} 章 · {chapter.title}</span>
         {topics && step && <a className="subtle-link" href={chapterURL('advanced', taskId)}>全部专题 ↑</a>}
         {language && <a className="subtle-link compare-language" href={chapterURL(other, taskId, step)}>对照 {languageNames[other]} 写法 ⇄</a>}
       </div>
+      {savedVideo && <a className="go-course-link" href={chapterURL('go', taskId, savedVideo)}>
+        <strong>跟着 B 站学 Go · {savedVideo === 'p01' ? '34 集' : '继续 ' + savedVideo.toUpperCase()} →</strong>
+        <span>枫枫讲Go语言 · 分集图解、中文注释与运行示例</span>
+      </a>}
       {topics && step && <label className="chapter-picker">
         <select aria-label={group.title + ' 专题目录'} value={position} onChange={event => { location.hash = topicURL(Number(event.target.value)); }}>
           {group.topics.map(([key, label], i) => <option key={key} value={i}>{group.title} · {i + 1} / {group.topics.length} · {label}</option>)}
@@ -138,6 +149,6 @@ export default function BackendBook({ reading, route, guideURL, onCaseChange }) 
       </div>}
       {chapter.id === 'agent' && <a className="book-demo subtle-link" href="#/tasks/agent-loop">看 Agent 执行演示 →</a>}
       {!step && source && <a className="subtle-link book-source" href={guideURL(source[0], '', bookOrigin(chapter.id), taskId)}>项目原文 · {source[1]} ↗</a>}
-    </article>
+    </article>}
   </div>;
 }

@@ -50,10 +50,24 @@ function replayCase(id, step, caseId) {
   return id === 'advanced' && step === 'order-flow' && orderCases.includes(caseId) ? caseId : null;
 }
 
+// 分集位置单独保存，跳去读 Java 或 SQL 不会抹掉上次看到的集数。
+export const videoBookmark = 'study-go:go-course:part';
+export function lastVideoStep() {
+  try {
+    const step = localStorage.getItem(videoBookmark);
+    if (videoPart('go', step)) return step;
+  } catch { /* 隐私模式下仍可直接打开第一集。 */ }
+  return 'p01';
+}
+
+// 分集是 Go 章节的另一条阅读路径。保持原来的九步位置和 Java 对照不变。
+export function videoPart(id, at) {
+  return id === 'go' && /^p(0[1-9]|[12][0-9]|3[0-4])$/.test(at) ? Number(at.slice(1)) : null;
+}
 export function chapterURL(id, from, at, caseId) {
   const query = new URLSearchParams();
   if (from && chapterForTask(from)) query.set('from', from);
-  if (tracks.get(id)?.some(([key], i) => i > 0 && key === at)) query.set('at', at);
+  if (videoPart(id, at) || tracks.get(id)?.some(([key], i) => i > 0 && key === at)) query.set('at', at);
   if (replayCase(id, at, caseId)) query.set('case', caseId);
   return '#/basics/' + id + (query.toString() ? '?' + query : '');
 }
@@ -67,6 +81,8 @@ export function bookReturn(source, practice) {
   const chapter = chapters.find(item => origin === 'basics-' + item.id);
   if (!chapter) return null;
   const number = orderCases.indexOf(replayCase(chapter.id, step, caseId)) + 1;
+  const part = videoPart(chapter.id, step);
+  if (part) return [chapterURL(chapter.id, practice, step), '回到 Go 跟学 · 第 ' + part + ' 集'];
   const label = number ? '回到订单回放 · 第 ' + number + ' 步' : '回到第 ' + chapter.number + ' 章 · ' + chapter.title;
   return [chapterURL(chapter.id, practice, step, caseId), label];
 }
@@ -75,7 +91,7 @@ export function lastChapter() {
   try {
     const [id, at, caseId] = (localStorage.getItem(bookmarkKey) || '').split('/');
     const chapter = chapters.find(item => item.id === id) ?? chapters[0];
-    if (!tracks.get(id)?.some(([key]) => key === at)) return chapter;
+    if (!videoPart(id, at) && !tracks.get(id)?.some(([key]) => key === at)) return chapter;
     return { ...chapter, at, caseId: replayCase(id, at, caseId) };
   } catch {
     return chapters[0];
@@ -87,7 +103,8 @@ export function readingPosition({ detail, at, from, caseId }) {
   const chapter = detail ? chapters.find(item => item.id === detail) : lastChapter();
   const steps = tracks.get(chapter?.id);
   const index = Math.max(0, steps?.findIndex(([key]) => key === (detail ? at : chapter.at)) ?? 0);
-  const step = index ? steps[index][0] : null;
+  const part = videoPart(chapter?.id, detail ? at : chapter?.at);
+  const step = part ? (detail ? at : chapter.at) : index ? steps[index][0] : null;
   const selected = replayCase(chapter?.id, step, detail ? caseId : chapter?.caseId);
-  return { chapter, steps, index, step, caseId: selected, taskId: chapterForTask(from) ? from : null };
+  return { chapter, steps, index, step, part, caseId: selected, taskId: chapterForTask(from) ? from : null };
 }

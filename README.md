@@ -6,7 +6,11 @@
 
 这套入门读物有 25 章，沿同一家文具店讲解。可以顺着读，也可以直接看 [Go 变量和赋值](https://wohaidingdezhu.github.io/study-go/#/basics/go)、[Java 第一段程序](https://wohaidingdezhu.github.io/study-go/#/basics/java)、[数据库](https://wohaidingdezhu.github.io/study-go/#/basics/storage)、[微服务](https://wohaidingdezhu.github.io/study-go/#/basics/microservices)、[分布式](https://wohaidingdezhu.github.io/study-go/#/basics/distributed) 和 [模型与 Agent](https://wohaidingdezhu.github.io/study-go/#/basics/model)。下面的实操课程单独编号，阅读不会改变练习记录和复习日期。
 
-**想先学 AI Agent**　读完[模型和上下文](https://wohaidingdezhu.github.io/study-go/#/basics/model)，打开侧栏里的[专题图解](https://wohaidingdezhu.github.io/study-go/#/basics/advanced)。先读「模型调用」和「工具调用与授权」。再用 [MCP 工具回放](https://wohaidingdezhu.github.io/study-go/#/basics/advanced?at=mcp)对比 2 号和 999 号。看懂工具回复以后，再看对应的代码。[七个方向的阅读顺序与本机实验](docs/topic-guide.md)
+**跟 B 站学 Go**　打开[34 集视频跟学](https://wohaidingdezhu.github.io/study-go/#/basics/go?at=p01)。按枫枫讲Go语言《8小时带你快速入门Go语言》的分集顺序，每集都有原创图解、中文注释和可运行示例。[阶段路线与运行说明](go/cmd/go-course/README.md)
+
+**想先学 AI Agent**　读完[模型和上下文](https://wohaidingdezhu.github.io/study-go/#/basics/model)，打开侧栏里的[专题图解](https://wohaidingdezhu.github.io/study-go/#/basics/advanced)。先读「模型调用」和「工具调用与授权」。再用 [MCP 工具回放](https://wohaidingdezhu.github.io/study-go/#/basics/advanced?at=mcp)对比 2 号和 999 号。看懂工具回复以后，再看对应的代码。[专题阅读顺序与本机实验](docs/topic-guide.md)
+
+**想亲手做 AI 全栈应用**　从[文具店助手第一课](https://wohaidingdezhu.github.io/study-go/#/basics/advanced?at=shop-model)开始。按五节图解学模型接入、流式回答、只读工具、手册检索和评估交付。[本机运行指南](go/cmd/ai-shop/README.md)提供 Go 演示和可选的本机模型配置。
 
 ## 先看图，想动手时再练
 
@@ -43,7 +47,7 @@
 | 15～16 | [独立排错](docs/agent-diagnosis.md) · [给工具结果配对](docs/agent-call-id.md) | 浏览器，Go 实验选做 | 同一个工具被调用两次，结果乱序回来怎么办 |
 | 17～18 | [检查回复格式](docs/agent-reply.md) · [定位超时](docs/agent-timeout.md) | 浏览器，Go 实验选做 | 收到 HTTP 200 后，为什么仍可能读不完正文或无法执行 |
 
-**实验范围**　网页用固定样例练判断。Go 实验会真实调用本机函数或临时 HTTP 服务，模型决策由固定规则生成。Docker 实验会把任务和执行记录写入 PostgreSQL。课程尚未接入外部大模型。想接入时先看[真实模型验收单](docs/agent-app-roadmap.md#真实模型接入的验收单)。
+**实验范围**　网页用固定样例练判断。Go 实验会真实调用本机函数或临时 HTTP 服务，模型决策由固定规则生成。Docker 实验会把任务和执行记录写入 PostgreSQL。文具店助手可单独接入本机 Ollama。检查真实回答时参考[真实模型验收单](docs/agent-app-roadmap.md#真实模型接入的验收单)。
 
 ## 在本机练习
 

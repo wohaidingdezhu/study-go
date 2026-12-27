@@ -259,6 +259,7 @@ export const sections = [
     terms: [
       ...chapterTerms['model'],
       ...topicTerms('agent'),
+      ...topicTerms('shop'),
       ...chapterTerms['agent-intro'],
       ...chapterTerms['agent'],
       ['工具权限', 'Tool permission', '执行程序对谁能用什么工具、能操作哪些数据作出的限制。', '只允许查商品时，即使模型提出创建订单，程序也应在执行前拒绝。'],

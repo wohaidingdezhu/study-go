@@ -6,6 +6,10 @@
 
 学完 HTTP 后，可以试试[登录、Cookie、权限与 JWT](../labs/access/README.md)。该示例独立运行，浏览器从 8094 端口向 8095 端口发请求。
 
+## 跟视频一起学
+
+从 [P01 · 运行第一行](https://wohaidingdezhu.github.io/study-go/#/basics/go?at=p01) 打开 34 集分集目录。查看[阶段和命令](cmd/go-course/README.md)。学完后用[文具店助手](cmd/ai-shop/README.md)把并发、HTTP 和工具调用连起来。
+
 ## 第一次读代码
 
 先看 [Go 入门图解](https://wohaidingdezhu.github.io/study-go/#/basics/go)。第 1 步认识一条赋值语句，第 2～8 步拆开[查库存小程序](cmd/first-stock/main.go)，第 9 步再进订单服务。图解可直接阅读，下面的终端命令可以验证结果。

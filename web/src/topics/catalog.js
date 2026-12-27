@@ -8,6 +8,13 @@ export const groups = [
     ['memory', '短期与长期记忆', 'Memory · Context'],
     ['runtime', '执行与恢复', 'Agent runtime · Checkpoint'],
   ] },
+  { id: 'shop', title: 'AI 全栈实战', intro: '用五节课做一个文具店助手。浏览器先看图解，本机再跑同一个项目。', related: [], topics: [
+    ['shop-model', '两轮模型请求', 'LLM · Messages · Ollama'],
+    ['shop-stream', '流式回答与停止', 'SSE · Delta · AbortController'],
+    ['shop-tool', '函数调用与查库存', 'Function calling · Tool schema'],
+    ['shop-rag', '手册分段与向量检索', 'RAG · Embedding · Cosine similarity'],
+    ['shop-ship', '评估与项目交付', 'Evaluation · Regression test · Build'],
+  ] },
   { id: 'orders', title: '一笔订单的后端代码', intro: '从买 2 本笔记本开始，顺着调用顺序读 Go 和 Java。', related: ['write', 'retry'], topics: [
     ['layers', '后端分层', 'Handler · Service · Store'],
     ['middleware', '日志中间件', 'Middleware · Request ID'],

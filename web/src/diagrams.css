@@ -204,3 +204,31 @@
 .order-source-links p { margin: 8px 0 12px; }
 .order-source-links > div { display: flex; gap: 8px; flex-wrap: wrap; }
 .order-source-links a { flex: 1 0 auto; text-align: center; }
+
+/* 和正文同宽。手机上事件名、内容与实际显示的答案按阅读顺序纵向展开。 */
+.shop-path, .shop-replay .actions { display: flex; gap: 8px; flex-wrap: wrap; justify-content: space-between; align-items: center; }
+.shop-path { margin-top: 18px; color: #24583b; font-size: 14px; }
+.shop-replay { background: #f2f8f8; color: #153d44; padding: 16px; border-radius: 15px; border: 1px solid #cddfde; margin-top: 20px; line-height: 1.65; }
+.book-page .shop-replay h2 { margin: 0; }
+.shop-replay select { display: block; width: 100%; font: inherit; color: inherit; background: white; padding: 10px; border: 1px solid #adc7c5; border-radius: 8px; }
+.shop-event { margin: 14px 0; border-left: 4px solid #1d575e; padding: 12px; border-radius: 6px; background: white; }
+.shop-event strong, .shop-replay small { display: block; font-size: 14px; color: #395f57; }
+.shop-replay small { margin-top: 10px; }
+.shop-replay .actions { margin: 15px 0 0; }
+
+/* 分集和 Go/Java 九步对照分别导航，手机用纵向步骤，避免代码和输出挤在一行。 */
+.go-course-link { display: grid; gap: 4px; background: #edf5ec; color: #214e37; padding: 14px 16px; border-radius: 12px; margin-top: 16px; }
+.go-course-link span, .video-source span, .video-course small { color: #4e6659; font-size: 14px; line-height: 1.6; }
+.video-course .reader-heading, .video-source { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; justify-content: space-between; }
+.video-flow { margin-inline: 12px; display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 22px; margin-block: 16px; }
+.video-flow button { position: relative; display: grid; align-content: center; gap: 6px; min-width: 0; padding: 12px; background: white; color: inherit; font: inherit; border: 1px solid #acc9c6; border-radius: 10px; overflow-wrap: anywhere; }
+.video-flow button span { font-size: 13px; }
+.video-flow button[aria-pressed=true] { background: #1d575e; color: white; }
+.video-flow button + button::before { content: '→'; color: #1d575e; position: absolute; left: -20px; top: calc(50% - 12px); }
+.go-episode-code { tab-size: 2; line-height: 1.75; }
+.video-course .actions { justify-content: space-between; }
+@media (max-width: 650px) {
+  .video-flow { grid-template-columns: 1fr; gap: 18px; }
+  .video-flow button { grid-template-columns: 44px 1fr; text-align: left; align-items: center; }
+  .video-flow button + button::before { content: '↓'; top: -22px; left: calc(50% - 5px); }
+}

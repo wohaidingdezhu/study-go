@@ -3,6 +3,7 @@ import StockReplay from './StockReplay.jsx';
 import { Journey } from '../BookDiagram.jsx';
 import { bookOrigin, chapterURL } from '../backend-book.js';
 import { guideURL } from '../navigation.jsx';
+import ShopReplay from './ShopReplay.jsx';
 import OrderFlow from './OrderFlow.jsx';
 import { lessons, diagramFor } from './content.js';
 
@@ -14,10 +15,15 @@ export default function TopicPage({ group, position, taskId, caseId, onCaseChang
   const origin = bookOrigin('advanced', step, caseId);
   const url = guideURL(source, 'line:' + code[0][0], origin, taskId);
   return <>
+    {group.id === 'shop' && <div className="shop-path">
+      <strong>文具店助手 · 第 {position + 1} / {group.topics.length} 课</strong>
+      <a className="subtle-link" href={guideURL('go/cmd/ai-shop/README.md', '', origin, taskId)}>本机运行指南 →</a>
+    </div>}
     <h1>{lesson.title}</h1>
     <p><strong>{name}（{english}）</strong> {lesson.meaning}</p>
     <p>{lesson.example}</p>
     <figure className="book-diagram"><Journey diagram={diagramFor(lesson)} /></figure>
+    {['shop-stream', 'shop-tool', 'shop-rag'].includes(step) && <ShopReplay key={step} lesson={step} />}
     {step === 'order-flow' && <OrderFlow caseId={caseId} onCaseChange={onCaseChange} taskId={taskId} />}
     {lesson.demo && <AccessLab key={lesson.demo} step={lesson.demo} />}
     {step === 'mcp' && <StockReplay />}
@@ -43,6 +49,8 @@ export default function TopicPage({ group, position, taskId, caseId, onCaseChang
       <p>{practice[2]}</p>
     </details>}
     <div className="topic-related">
+      {group.id === 'agent' && <a className="subtle-link" href={chapterURL('advanced', taskId, 'shop-model')}>把这些概念串成一个文具店助手 →</a>}
+      {group.id === 'shop' && <a className="subtle-link" href={guideURL('go/cmd/ai-shop/README.md', '', origin, taskId)}>本机运行、模型配置与排错 →</a>}
       {group.id === 'orders' && <a className="subtle-link" href={guideURL('docs/order-architecture.md', '', origin, taskId)}>架构图与源码阅读顺序 →</a>}
       {group.id === 'orders' && step !== 'order-flow' && <a className="subtle-link" href={chapterURL('advanced', taskId, 'order-flow')}>看 7 次请求回放 →</a>}
       {lesson.demo && <a className="subtle-link" href={guideURL('labs/access/README.md', '', origin, taskId)}>联调工具与排错指南 →</a>}
