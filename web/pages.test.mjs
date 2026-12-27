@@ -812,7 +812,7 @@ test('old invalid-order source bookmarks still highlight the validation call', a
 
 test('Bilibili Go companion keeps all 34 links, snippets, tracks and bookmarks aligned', async () => {
   const { courseURL, courseStep, courseStage, courseExcerpt } = await import('./src/go-course.js');
-  const { readingPosition, lastVideoStep, videoBookmark } = await import('./src/backend-book.js');
+  const { readingPosition, lastVideoPosition, videoBookmark } = await import('./src/backend-book.js');
   const episodes = JSON.parse(await readFile(new URL('../contracts/go-course.json', import.meta.url), 'utf8'));
   assert.equal(episodes.length, 34);
   assert.equal(episodes.reduce((sum, row) => sum + row.seconds, 0), 27974);
@@ -839,9 +839,53 @@ test('Bilibili Go companion keeps all 34 links, snippets, tracks and bookmarks a
     Object.defineProperty(globalThis, 'localStorage', { configurable: true, value: {
       getItem: key => key === videoBookmark ? 'p27' : 'go/p27',
     } });
-    assert.equal(lastVideoStep(), 'p27');
+    assert.deepEqual(lastVideoPosition(), { step: 'p27', caseId: null });
     assert.equal(readingPosition({}).part, 27);
     assert.equal(readingPosition({ detail: 'go', at: 'lookup' }).step, 'lookup');
+  } finally {
+    if (previous) Object.defineProperty(globalThis, 'localStorage', previous);
+    else delete globalThis.localStorage;
+  }
+});
+
+test('Go comparisons highlight exactly the changed fragment, including code that refers to another lesson', async () => {
+  const { courseStage, courseChange } = await import('./src/go-course.js');
+  const { shopLinks } = await import('./src/go-project-links.js');
+  const lessons = JSON.parse(await readFile(new URL('../contracts/go-course.json', import.meta.url), 'utf8'));
+  for (const lesson of lessons) {
+    const { change, part } = lesson;
+    assert.ok([change.label, change.before, change.after, change.output, change.why].every(Boolean));
+    assert.notEqual(change.output, lesson.output);
+    const file = courseStage(part)[3];
+    const source = await readFile(new URL('../go/cmd/go-course/' + file + '.go', import.meta.url), 'utf8');
+    const { prefix, suffix, original, modified } = courseChange(source, lesson);
+    assert.equal(prefix + change.before + suffix, original);
+    assert.equal(prefix + change.after + suffix, modified);
+    assert.notEqual(original, modified);
+    assert.throws(() => courseChange(source, { part, change: { before: 'noSuchExample' } }));
+  }
+  assert.throws(() => courseChange('// P01\na a', { part: 1, change: { before: 'a' } }));
+  for (const [part, [name, anchor, question, explanation]] of Object.entries(shopLinks)) {
+    assert.ok(lessons[part - 1] && question && explanation);
+    const source = await readFile(new URL('../go/cmd/ai-shop/' + name, import.meta.url), 'utf8');
+    assert.equal(source.split('\n').filter(line => line.trim() === anchor).length, 1, name + ': ' + anchor);
+  }
+});
+
+test('Go changed version survives source navigation and resumes independently of the last chapter', async () => {
+  const { readingPosition, lastVideoPosition, videoBookmark } = await import('./src/backend-book.js');
+  const previous = Object.getOwnPropertyDescriptor(globalThis, 'localStorage');
+  try {
+    Object.defineProperty(globalThis, 'localStorage', { configurable: true, value: {
+      getItem: key => key === videoBookmark ? 'p13/change' : 'go/p13/change',
+    } });
+    assert.equal(readingPosition({}).caseId, 'change');
+    assert.deepEqual(lastVideoPosition(), { step: 'p13', caseId: 'change' });
+    assert.equal(readingPosition({ detail: 'go', at: 'p13' }).caseId, null);
+    assert.equal(bookReturn(bookOrigin('go', 'p13', 'change'), 'http')[0], '#/basics/go?from=http&at=p13&case=change');
+    assert.equal(chapterURL('go', null, 'p13', 'replay'), '#/basics/go?at=p13');
+    assert.equal(chapterURL('go', null, 'lookup', 'change'), '#/basics/go?at=lookup');
+    assert.equal(chapterURL('advanced', null, 'order-flow', 'change'), '#/basics/advanced?at=order-flow');
   } finally {
     if (previous) Object.defineProperty(globalThis, 'localStorage', previous);
     else delete globalThis.localStorage;

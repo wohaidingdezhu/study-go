@@ -1,5 +1,5 @@
 import { Suspense, useEffect, useRef, useState } from 'react';
-import { bookOrigin, bookmarkKey, lastVideoStep, videoBookmark, chapters, chapterURL, languageNames } from './backend-book.js';
+import { bookOrigin, bookmarkKey, lastVideoPosition, videoBookmark, chapters, chapterURL, languageNames } from './backend-book.js';
 import BookDiagram from './BookDiagram.jsx';
 import { chapterTerms } from './chapter-terms.js';
 import { textbook } from './backend-text.js';
@@ -64,7 +64,7 @@ export default function BackendBook({ reading, route, guideURL, onCaseChange }) 
     if (!route.detail) history.replaceState(history.state, '', chapterURL(chapter.id, taskId, step, caseId));
     try {
       localStorage.setItem(bookmarkKey, [chapter.id, step, caseId].filter(Boolean).join('/'));
-      if (part) localStorage.setItem(videoBookmark, step);
+      if (part) localStorage.setItem(videoBookmark, [step, caseId].filter(Boolean).join('/'));
     }
     catch { setTemporary(true); }
   }, [chapter, route.detail, taskId, step, caseId, part]);
@@ -75,7 +75,7 @@ export default function BackendBook({ reading, route, guideURL, onCaseChange }) 
   const link = i => chapterURL(chapter.id, taskId, steps[i][0]);
   const language = languageNames[chapter.id];
   const other = chapter.id === 'go' ? 'java' : 'go';
-  const savedVideo = chapter.id === 'go' && !part ? lastVideoStep() : null;
+  const savedVideo = chapter.id === 'go' && !part ? lastVideoPosition() : null;
   const sql = chapter.id === 'sql-start';
   const topics = chapter.id === 'advanced';
   const group = topics ? groupForStep(step) : groups.find(item => item.related.includes(chapter.id));
@@ -93,15 +93,15 @@ export default function BackendBook({ reading, route, guideURL, onCaseChange }) 
     </div>
     {temporary && <p role="status">浏览器未能保存阅读位置，可以收藏本页。</p>}
     {part ? <Suspense fallback={<p role="status">正在打开 Go 分集…</p>}>
-      <GoVideoLesson key={part} part={part} taskId={taskId} guideURL={guideURL} />
+      <GoVideoLesson key={part} part={part} caseId={caseId} onCaseChange={onCaseChange} taskId={taskId} guideURL={guideURL} />
     </Suspense> : <article className="panel book-page" key={language ? index : chapter.id + index}>
       <div className="reader-heading">
         <span className="tag">第 {chapter.number} / {chapters.length} 章 · {chapter.title}</span>
         {topics && step && <a className="subtle-link" href={chapterURL('advanced', taskId)}>全部专题 ↑</a>}
         {language && <a className="subtle-link compare-language" href={chapterURL(other, taskId, step)}>对照 {languageNames[other]} 写法 ⇄</a>}
       </div>
-      {savedVideo && <a className="go-course-link" href={chapterURL('go', taskId, savedVideo)}>
-        <strong>跟着 B 站学 Go · {savedVideo === 'p01' ? '34 集' : '继续 ' + savedVideo.toUpperCase()} →</strong>
+      {savedVideo && <a className="go-course-link" href={chapterURL('go', taskId, savedVideo.step, savedVideo.caseId)}>
+        <strong>跟着 B 站学 Go · {savedVideo.step === 'p01' && !savedVideo.caseId ? '34 集' : '继续 ' + savedVideo.step.toUpperCase()} →</strong>
         <span>枫枫讲Go语言 · 分集图解、中文注释与运行示例</span>
       </a>}
       {topics && step && <label className="chapter-picker">

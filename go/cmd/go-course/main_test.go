@@ -25,6 +25,18 @@ func TestRemaining(t *testing.T) {
 	}
 }
 
+// 错误正文也是合法 JSON。先检查 HTTP 状态，避免把缺失的字段当作真实库存。
+func TestQueryProduct(t *testing.T) {
+	for path, expected := range map[string]string{
+		"/products/1":   "HTTP 200，库存 5",
+		"/products/999": "HTTP 404，没找到商品",
+	} {
+		if got := queryProduct(path); got != expected {
+			t.Errorf("%s 得到 %q，期待 %q", path, got, expected)
+		}
+	}
+}
+
 // 网页图解的最后一格和命令行必须一致。后续改动示例时用这项检查发现偏差。
 func TestCourse(t *testing.T) {
 	data, err := os.ReadFile("../../../contracts/go-course.json")

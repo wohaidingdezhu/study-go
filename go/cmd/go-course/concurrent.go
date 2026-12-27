@@ -47,7 +47,7 @@ func p22() string {
 func p23() string {
 	var seen sync.Map
 	var group sync.WaitGroup
-	// 两个任务抢同一个标记。LoadOrStore 把检查和首次写入合成一次操作。
+	// LoadOrStore 把检查和首次写入合成一次操作，最后统计有几个不同的键。
 	for i := 0; i < 2; i++ {
 		group.Add(1)
 		go func() {

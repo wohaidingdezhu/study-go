@@ -4,8 +4,11 @@ import { dirname, extname, join, relative } from 'node:path';
 import { gzipSync } from 'node:zlib';
 import { build } from 'esbuild';
 import { retrievalExamples } from './retrieval-examples.mjs';
+import { checkGoVariants } from './check-go-variants.mjs';
 
 const pages = process.argv.includes('--pages');
+// 在发布前编译改动示例。日常只读网页仍然不要求本机装 Go。
+if (pages) checkGoVariants();
 const output = pages ? 'dist-pages' : 'dist';
 // 公网页面用带内容哈希的资源名，浏览器不会在新 HTML 载入后复用旧代码。
 await rm(output, { recursive: true, force: true });

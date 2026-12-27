@@ -54,7 +54,7 @@ func p06() string {
 // P07
 func p07() string {
 	stock := map[int]int{1: 5, 2: 0}
-	count, found := stock[2] // 记录存在，余量为零。
+	count, found := stock[2] // 数量为零时要再看 found。
 	_, other := stock[999]   // 没有记录，第二个返回值才是关键。
 	return fmt.Sprintf("%d，%t，%t", count, found, other)
 }
@@ -103,7 +103,7 @@ func p11() string {
 		picked = append(picked, count)
 		if len(picked) == 2 {
 			break
-		} // 已够两条，停止整个循环。
+		} // 数量已够，停止整个循环。
 	}
 	return fmt.Sprint(picked)
 }
@@ -123,8 +123,12 @@ func p12() string {
 
 // P13
 // Go 的参数都按值复制。复制整数只改副本，复制地址仍能找到原变量。
-func deductCopy(n int) int { return n - 2 }
-func deductAt(n *int)      { *n -= 2 }
+func deductCopy(n int) int {
+	return n - 2 // 调用者自己决定要不要接住这个结果。
+}
+func deductAt(n *int) {
+	*n -= 2 // 根据地址，直接修改调用者的整数。
+}
 func p13() string {
 	stock := 5
 	deductCopy(stock)
@@ -140,7 +144,7 @@ var opening string
 func init() { opening = "开店" }
 func p14() (log string) {
 	log = opening
-	defer func() { log += " → 关店" }() // 在退出前修改具名返回值。
+	defer func() { log += " → 关店" }() // 留意登记和实际写入的时间。
 	log += " → 查货"
 	return
 }

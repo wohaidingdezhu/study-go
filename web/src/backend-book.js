@@ -46,18 +46,20 @@ export const chapterForTask = taskId => chapters.find(item => item.tasks.include
 // 只把稳定的请求标识写入书签，避免调整顺序后错误地返回另一笔请求。
 // 首屏不加载整份订单数据。测试会把此处的目录和双语言共用的样例逐项比对。
 export const orderCases = ['invalid', 'created', 'lookup', 'replay', 'conflict', 'shortage', 'missing'];
-function replayCase(id, step, caseId) {
+function readingCase(id, step, caseId) {
+  // 同一个 case 参数按章节验证，防止订单回放和 Go 改动示例串到一起。
+  if (videoPart(id, step)) return caseId === 'change' ? caseId : null;
   return id === 'advanced' && step === 'order-flow' && orderCases.includes(caseId) ? caseId : null;
 }
 
 // 分集位置单独保存，跳去读 Java 或 SQL 不会抹掉上次看到的集数。
 export const videoBookmark = 'study-go:go-course:part';
-export function lastVideoStep() {
+export function lastVideoPosition() {
   try {
-    const step = localStorage.getItem(videoBookmark);
-    if (videoPart('go', step)) return step;
+    const [step, selected] = (localStorage.getItem(videoBookmark) || '').split('/');
+    if (videoPart('go', step)) return { step, caseId: readingCase('go', step, selected) };
   } catch { /* 隐私模式下仍可直接打开第一集。 */ }
-  return 'p01';
+  return { step: 'p01', caseId: null };
 }
 
 // 分集是 Go 章节的另一条阅读路径。保持原来的九步位置和 Java 对照不变。
@@ -68,21 +70,21 @@ export function chapterURL(id, from, at, caseId) {
   const query = new URLSearchParams();
   if (from && chapterForTask(from)) query.set('from', from);
   if (videoPart(id, at) || tracks.get(id)?.some(([key], i) => i > 0 && key === at)) query.set('at', at);
-  if (replayCase(id, at, caseId)) query.set('case', caseId);
+  if (readingCase(id, at, caseId)) query.set('case', caseId);
   return '#/basics/' + id + (query.toString() ? '?' + query : '');
 }
 // 教材 → 讲义 → 源码共用同一种来源格式。旧链接可以只带章节或小节。
 export function bookOrigin(id, step, caseId) {
-  return ['basics-' + id, step, replayCase(id, step, caseId)].filter(Boolean).join('/');
+  return ['basics-' + id, step, readingCase(id, step, caseId)].filter(Boolean).join('/');
 }
 
 export function bookReturn(source, practice) {
   const [origin, step, caseId] = (source || '').split('/');
   const chapter = chapters.find(item => origin === 'basics-' + item.id);
   if (!chapter) return null;
-  const number = orderCases.indexOf(replayCase(chapter.id, step, caseId)) + 1;
+  const number = orderCases.indexOf(readingCase(chapter.id, step, caseId)) + 1;
   const part = videoPart(chapter.id, step);
-  if (part) return [chapterURL(chapter.id, practice, step), '回到 Go 跟学 · 第 ' + part + ' 集'];
+  if (part) return [chapterURL(chapter.id, practice, step, caseId), '回到 Go 跟学 · 第 ' + part + ' 集'];
   const label = number ? '回到订单回放 · 第 ' + number + ' 步' : '回到第 ' + chapter.number + ' 章 · ' + chapter.title;
   return [chapterURL(chapter.id, practice, step, caseId), label];
 }
@@ -92,7 +94,7 @@ export function lastChapter() {
     const [id, at, caseId] = (localStorage.getItem(bookmarkKey) || '').split('/');
     const chapter = chapters.find(item => item.id === id) ?? chapters[0];
     if (!videoPart(id, at) && !tracks.get(id)?.some(([key]) => key === at)) return chapter;
-    return { ...chapter, at, caseId: replayCase(id, at, caseId) };
+    return { ...chapter, at, caseId: readingCase(id, at, caseId) };
   } catch {
     return chapters[0];
   }
@@ -105,6 +107,6 @@ export function readingPosition({ detail, at, from, caseId }) {
   const index = Math.max(0, steps?.findIndex(([key]) => key === (detail ? at : chapter.at)) ?? 0);
   const part = videoPart(chapter?.id, detail ? at : chapter?.at);
   const step = part ? (detail ? at : chapter.at) : index ? steps[index][0] : null;
-  const selected = replayCase(chapter?.id, step, detail ? caseId : chapter?.caseId);
+  const selected = readingCase(chapter?.id, step, detail ? caseId : chapter?.caseId);
   return { chapter, steps, index, step, part, caseId: selected, taskId: chapterForTask(from) ? from : null };
 }

@@ -21,3 +21,19 @@ export function courseExcerpt(source, part) {
   const end = lines.findIndex((line, i) => i > start && /^\/\/ P\d\d$/.test(line));
   return lines.slice(start + 1, end === -1 ? undefined : end).join('\n').trim();
 }
+
+// 只在本集内找一处，不能误改其他集的同名变量。页面和编译检查共用这段逻辑。
+export function courseChange(source, { part, change }) {
+  const excerpt = courseExcerpt(source, part);
+  const target = change.before;
+  const offset = excerpt.indexOf(target);
+  if (!target || offset === -1 || offset !== excerpt.lastIndexOf(target)) {
+    throw new Error('请检查 Go 第 ' + part + ' 集要改动的代码，应当只匹配一处');
+  }
+  return {
+    prefix: excerpt.slice(0, offset),
+    suffix: excerpt.slice(offset + target.length),
+    original: excerpt,
+    modified: excerpt.replace(target, () => change.after),
+  };
+}

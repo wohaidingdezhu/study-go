@@ -55,7 +55,7 @@ func p27() string {
 	if _, err := f.WriteString("stock=5"); err != nil {
 		return err.Error()
 	}
-	// 文件位置已到末尾。先回到开头，再核对刚写入的内容。
+	// 文件位置已到末尾。用 Seek 选择读取的起点。
 	if _, err := f.Seek(0, io.SeekStart); err != nil {
 		return err.Error()
 	}

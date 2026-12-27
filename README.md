@@ -6,7 +6,7 @@
 
 这套入门读物有 25 章，沿同一家文具店讲解。可以顺着读，也可以直接看 [Go 变量和赋值](https://wohaidingdezhu.github.io/study-go/#/basics/go)、[Java 第一段程序](https://wohaidingdezhu.github.io/study-go/#/basics/java)、[数据库](https://wohaidingdezhu.github.io/study-go/#/basics/storage)、[微服务](https://wohaidingdezhu.github.io/study-go/#/basics/microservices)、[分布式](https://wohaidingdezhu.github.io/study-go/#/basics/distributed) 和 [模型与 Agent](https://wohaidingdezhu.github.io/study-go/#/basics/model)。下面的实操课程单独编号，阅读不会改变练习记录和复习日期。
 
-**跟 B 站学 Go**　打开[34 集视频跟学](https://wohaidingdezhu.github.io/study-go/#/basics/go?at=p01)。按枫枫讲Go语言《8小时带你快速入门Go语言》的分集顺序，每集都有原创图解、中文注释和可运行示例。[阶段路线与运行说明](go/cmd/go-course/README.md)
+**跟 B 站学 Go**　打开[34 集视频跟学](https://wohaidingdezhu.github.io/study-go/#/basics/go?at=p01)。按枫枫讲Go语言《8小时带你快速入门Go语言》的分集顺序，每集都有原创图解、中文注释和可运行示例。试试[第 13 集 · 改一处，看结果](https://wohaidingdezhu.github.io/study-go/#/basics/go?at=p13&case=change)，比较接住和忽略函数返回值的差别。[阶段路线与运行说明](go/cmd/go-course/README.md)
 
 **想先学 AI Agent**　读完[模型和上下文](https://wohaidingdezhu.github.io/study-go/#/basics/model)，打开侧栏里的[专题图解](https://wohaidingdezhu.github.io/study-go/#/basics/advanced)。先读「模型调用」和「工具调用与授权」。再用 [MCP 工具回放](https://wohaidingdezhu.github.io/study-go/#/basics/advanced?at=mcp)对比 2 号和 999 号。看懂工具回复以后，再看对应的代码。[专题阅读顺序与本机实验](docs/topic-guide.md)
 

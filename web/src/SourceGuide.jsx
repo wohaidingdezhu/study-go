@@ -5,7 +5,7 @@ export default function SourceGuide({ content, at }) {
   const marker = useRef(null);
   const anchor = at?.startsWith('line:') ? at.slice(5) : '';
   const line = anchor ? content.text.split('\n').findIndex(value => value.trim() === anchor) : -1;
-  const match = line >= 0 ? { start: line, end: line + 1, explanation: '高亮的是图解中的第一行代码，结合上下文往下读。' }
+  const match = line >= 0 ? { start: line, end: line + 1, explanation: '高亮的是刚才读到的代码，结合上下文往下读。' }
     : locateOrderTrace(content.path, content.text, at);
   useEffect(() => { marker.current?.scrollIntoView({ block: 'center' }); }, [content, at]);
   const title = <h1>{content.path.split('/').at(-1)}</h1>;

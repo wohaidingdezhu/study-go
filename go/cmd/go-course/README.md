@@ -17,6 +17,29 @@ go version
 
 第一集打印「文具店开门了」。第六集打印 `[4 0 8]`。把末尾的数字换成正在看的集数。看[程序入口](main.go)可以知道为什么一条命令能选择不同例子。
 
+## 在网页上改一处，看结果
+
+每一集都有「原例」和一个改动按钮。黄色标记指出实际改了哪里。网页显示由项目核对过的两种结果，手机上可以直接来回比较。打开源码会看到仓库里的原版，返回时会保留所选版本。已有分集书签仍能用。
+
+| 可以先看 | 对照哪两种结果 | 对应的项目问题 |
+| --- | --- | --- |
+| [P07 · 查无商品](https://wohaidingdezhu.github.io/study-go/#/basics/go?at=p07&case=change) | 数量都是 0，第一条查询的存在标记从 true 变为 false | 助手能说“卖完”吗？ |
+| [P13 · 接住返回值](https://wohaidingdezhu.github.io/study-go/#/basics/go?at=p13&case=change) | 忽略第一次结果是 5 → 3，写回则是 3 → 1 | 解码器为什么接收变量地址？ |
+| [P33 · 读 HTTP 状态](https://wohaidingdezhu.github.io/study-go/#/basics/go?at=p33&case=change) | 查 1 号返回 200 和库存 5，查 999 号返回 404 | 怎样避免把错误正文当成库存记录？ |
+
+有「在 AI 助手里看这句」的分集可以跳到项目对应行。先读旁边的中文说明，再点进去找上下文。
+
+电脑已装 Go 和 Node.js 18+ 时，也可以运行预设改法。以下两条命令分别运行第 13 集的原例和改动例。第二条在编译时只替换指定片段，不写回本地源码。
+
+```bash
+(cd go && go run ./cmd/go-course 13)
+node web/check-go-variants.mjs 13
+```
+
+## 第三集加餐 · 变量在哪里可见
+
+打开 [P03 · 声明变量与重新赋值](https://wohaidingdezhu.github.io/study-go/#/basics/go?at=p03)，在代码下切换「声明」「预览」「确认」。[独立示例](../variable-scope/main.go)用两个函数对比同名的局部变量和包级变量。运行 `(cd go && go run ./cmd/variable-scope)`，两次「包里看到」依次为 5 和 3。这里只用包级库存讲解作用域，正式的并发库存服务还要控制多个请求同时读写。
+
 ## 六段阅读路线
 
 | 从哪开始 | 重点理解 | 学完去项目里看 |

@@ -35,8 +35,9 @@ type row struct {
 func p30() string {
 	// Type 看字段说明，Value 看本行的数据。字段编号从 0 开始。
 	v := reflect.ValueOf(row{ID: 1, Stock: 5})
-	label := v.Type().Field(1).Tag.Get("db")
-	return fmt.Sprintf("%s=%d", label, v.Field(1).Int())
+	index := 1 // 同一个下标同时决定列名和对应的值。
+	label := v.Type().Field(index).Tag.Get("db")
+	return fmt.Sprintf("%s=%d", label, v.Field(index).Int())
 }
 
 // P31
@@ -92,11 +93,22 @@ func p32() string {
 
 // P33
 func p33() string {
+	return queryProduct("/products/1")
+}
+
+func queryProduct(path string) string {
 	// 复用订单项目的处理器。Recorder 记录 HTTP 响应，不需要另开端口。
 	handler := order.HTTPServer("", order.NewMemoryStore()).Handler
-	req := httptest.NewRequest(http.MethodGet, "/products/1", nil)
+	req := httptest.NewRequest(http.MethodGet, path, nil)
 	reply := httptest.NewRecorder()
 	handler.ServeHTTP(reply, req)
+	// 404 的正文只有错误信息。若直接解码成 Product，缺失的 Stock 会保留零值。
+	if reply.Code == http.StatusNotFound {
+		return "HTTP 404，没找到商品"
+	}
+	if reply.Code != http.StatusOK {
+		return fmt.Sprintf("HTTP %d，查询失败", reply.Code)
+	}
 	var product order.Product
 	if err := json.Unmarshal(reply.Body.Bytes(), &product); err != nil {
 		return err.Error()

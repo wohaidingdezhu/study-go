@@ -10,7 +10,14 @@
     "tryIt": "把文字改成自己的店名，再运行。注意 return 只交回结果，真正打印的是 main.go 里的 Println。",
     "related": "go",
     "startNote": "从终端给 main 的参数是数字 1。",
-    "actionNote": "main 从函数列表取出第一个 p01，接住返回值后打印。程序入口和每集知识点分开，后面 33 集也能共用它。"
+    "actionNote": "main 从函数列表取出第一个 p01，接住返回值后打印。程序入口和每集知识点分开，后面 33 集也能共用它。",
+    "change": {
+      "label": "改店名",
+      "before": "return \"文具店开门了\"",
+      "after": "return \"星光文具店开门了\"",
+      "output": "星光文具店开门了",
+      "why": "双引号里面是字符串。p01 把新文字交还给 main，打印这一步没有变。"
+    }
   },
   {
     "part": 2,
@@ -23,7 +30,14 @@
     "tryIt": "运行 go env GOOS GOARCH。前者是目标系统，后者是目标处理器。找不到 go 命令时先按 Go 官方安装说明设置环境。",
     "related": "go",
     "startNote": "先检查 go version，确认终端找得到编译器。",
-    "actionNote": "GOARCH 由 Go 工具链决定。看到 arm64 或 amd64 都正常，不需要把自己的电脑改成老师的配置。"
+    "actionNote": "GOARCH 由 Go 工具链决定。看到 arm64 或 amd64 都正常，不需要把自己的电脑改成老师的配置。",
+    "change": {
+      "label": "检查架构名是否缺失",
+      "before": "return fmt.Sprint(\"能识别架构：\", runtime.GOARCH != \"\")",
+      "after": "return fmt.Sprint(\"架构名为空：\", runtime.GOARCH == \"\")",
+      "output": "架构名为空：false",
+      "why": "同一个架构名称，原例问它有没有内容，改动后问它是否为空。!= 表示不相等，== 表示相等。"
+    }
   },
   {
     "part": 3,
@@ -33,10 +47,17 @@
     "input": "stock := 5",
     "action": "5 减 2",
     "output": "3",
-    "tryIt": "把要扣的数量改为 1，库存变为 4。若只写 stock - 1 而不赋值，程序不会保存变化。",
+    "tryIt": "把要扣的数量改为 1，库存变为 4。单独写一行 stock - 1 会编译失败，因为算出来的值没有被使用。",
     "related": "go:types",
     "startNote": "库存变量还不存在，先把整数 5 存进去。",
-    "actionNote": "执行赋值时先计算右侧的 5 - 2，再用 3 替换左侧的旧值。变量名一直没有变。"
+    "actionNote": "执行赋值时先计算右侧的 5 - 2，再用 3 替换左侧的旧值。变量名一直没有变。",
+    "change": {
+      "label": "只买 1 本",
+      "before": "stock = stock - 2",
+      "after": "stock = stock - 1",
+      "output": "4",
+      "why": "5 减 1 等于 4。赋值前先读右边的 stock，算完再把新值写回同一个变量。"
+    }
   },
   {
     "part": 4,
@@ -49,7 +70,14 @@
     "tryIt": "把输入换成 abc。读数失败后要先处理错误，否则容易把默认的 0 当作顾客的选择。",
     "related": "go:error",
     "startNote": "这里刻意给一段文字，模拟顾客在输入框里写了一个 2。",
-    "actionNote": "Fscan 按十进制整数读取这段内容，写入 count。%d 再把整数放回显示给顾客的文字。"
+    "actionNote": "Fscan 按十进制整数读取这段内容，写入 count。%d 再把整数放回显示给顾客的文字。",
+    "change": {
+      "label": "输入 abc",
+      "before": "strings.NewReader(\"2\")",
+      "after": "strings.NewReader(\"abc\")",
+      "output": "数量无效",
+      "why": "Fscan 无法把 abc 填进整数变量。err 不为空，程序提前返回，后面的格式化语句不会运行。"
+    }
   },
   {
     "part": 5,
@@ -62,7 +90,14 @@
     "tryIt": "把铅笔换成 Go，两个数字都会变为 2。流式回答分批到达时，一个汉字的字节可能跨两次读取。",
     "related": "advanced:shop-stream",
     "startNote": "铅和笔各是一个汉字，这里各对应一个码点。",
-    "actionNote": "UTF-8 为这两个字各用了 3 个字节。len 看到 3 + 3，RuneCountInString 看到 1 + 1。"
+    "actionNote": "UTF-8 为这两个字各用了 3 个字节。len 看到 3 + 3，RuneCountInString 看到 1 + 1。",
+    "change": {
+      "label": "换成 Go",
+      "before": "name := \"铅笔\"",
+      "after": "name := \"Go\"",
+      "output": "2 字节，2 个码点",
+      "why": "G 和 o 在 UTF-8 中各用 1 个字节。把中文换成这两个字母后，码点数没变，字节数从 6 降到 2。"
+    }
   },
   {
     "part": 6,
@@ -75,7 +110,14 @@
     "tryIt": "改为 front[1]++，再观察原数组。append 超出容量时会分配新的底层数组，此后不一定共享。",
     "related": "go:loop",
     "startNote": "货架有 3 个位置，下标分别是 0、1、2。",
-    "actionNote": "front 的第 0 个元素和 shelf 的第 0 个元素在同一个位置。对 5 执行 -- 后再从数组读，就读到 4。"
+    "actionNote": "front 的第 0 个元素和 shelf 的第 0 个元素在同一个位置。对 5 执行 -- 后再从数组读，就读到 4。",
+    "change": {
+      "label": "给第二格加 1",
+      "before": "front[0]--",
+      "after": "front[1]++",
+      "output": "[5 1 8]",
+      "why": "下标 1 是第二格。front 和 shelf 共享同一段数组，所以给切片里的 0 加 1，再打印数组也能看到 1。"
+    }
   },
   {
     "part": 7,
@@ -88,7 +130,14 @@
     "tryIt": "把 999 改成 1，最后一个标记就变成 true。助手只有在查到商品记录后才能解释库存是否为零。",
     "related": "go:lookup",
     "startNote": "2 号铅笔卖完了，999 号没有录入过。",
-    "actionNote": "第一次查询得到 (0, true)，第二次得到 (0, false)。只看第一个返回值会漏掉差别。"
+    "actionNote": "第一次查询得到 (0, true)，第二次得到 (0, false)。只看第一个返回值会漏掉差别。",
+    "change": {
+      "label": "改查 999 号",
+      "before": "count, found := stock[2]",
+      "after": "count, found := stock[999]",
+      "output": "0，false，false",
+      "why": "两个编号读出的数量都是 0。2 号确实有一条库存记录，999 号没有，所以 found 从 true 变为 false。最后一项是另一次固定查询。"
+    }
   },
   {
     "part": 8,
@@ -101,7 +150,14 @@
     "tryIt": "把 6 换成 5。库存恰好够时可以通过，再试 0，观察第一个条件怎样拦住它。",
     "related": "go:branch",
     "startNote": "顾客要 6 本，货架只有 5 本。",
-    "actionNote": "6 <= 0 不成立，继续比较 6 > 5。后者成立，进入拒绝分支并提前返回。"
+    "actionNote": "6 <= 0 不成立，继续比较 6 > 5。后者成立，进入拒绝分支并提前返回。",
+    "change": {
+      "label": "刚好买 5 本",
+      "before": "stock, want := 5, 6",
+      "after": "stock, want := 5, 5",
+      "output": "可以买",
+      "why": "5 大于 0，也没有超过库存 5。两个拒绝条件都不成立，流程继续执行到最后的 return。"
+    }
   },
   {
     "part": 9,
@@ -114,7 +170,14 @@
     "tryIt": "把名称改成 manual 和 delete，观察读手册和拒绝调用的差别。这里演示选择动作，实际查询在助手的 execute 中。",
     "related": "advanced:shop-tool",
     "startNote": "程序收到的工具名是 stock，此时没有读库存。",
-    "actionNote": "第一个 case 已匹配并返回。manual 分支不会执行。工具名只有进入实际实现后才会变成一次查询。"
+    "actionNote": "第一个 case 已匹配并返回。manual 分支不会执行。工具名只有进入实际实现后才会变成一次查询。",
+    "change": {
+      "label": "请求删除",
+      "before": "tool := \"stock\"",
+      "after": "tool := \"delete\"",
+      "output": "拒绝调用",
+      "why": "程序只开放 stock 和 manual。收到 delete 时没有匹配的 case，进入 default。文具店助手也需要这道检查。"
+    }
   },
   {
     "part": 10,
@@ -127,7 +190,14 @@
     "tryIt": "去掉最后一个 8，再看总数。试着把 total 移进循环，观察为什么最后一行用不到这个局部变量。",
     "related": "go:loop",
     "startNote": "将三个位置的存量加在一起，初始总数是零。",
-    "actionNote": "第一次累加得到 5，第二次加 0 保持 5，第三次加 8 得到 13。下标从 0 变化到 2。"
+    "actionNote": "第一次累加得到 5，第二次加 0 保持 5，第三次加 8 得到 13。下标从 0 变化到 2。",
+    "change": {
+      "label": "去掉最后一项",
+      "before": "range []int{5, 0, 8}",
+      "after": "range []int{5, 0}",
+      "output": "5",
+      "why": "这次循环只有两轮，先得到 5，再加 0 仍为 5。因为没有第三项，8 不再计入总数。"
+    }
   },
   {
     "part": 11,
@@ -140,7 +210,14 @@
     "tryIt": "把停止条件改成 3，9 就会进入结果。提前结束只有在顺序符合需求时才能当作取前几名。",
     "related": "advanced:rag",
     "startNote": "只需要找到前两种有余量的商品。",
-    "actionNote": "先跳过 0，再依次把 5、2 加入结果切片。数量达到两项时退出，9 不再读取。"
+    "actionNote": "先跳过 0，再依次把 5、2 加入结果切片。数量达到两项时退出，9 不再读取。",
+    "change": {
+      "label": "多取一种",
+      "before": "len(picked) == 2",
+      "after": "len(picked) == 3",
+      "output": "[5 2 9]",
+      "why": "遇到 0 依然跳过。收集 5 和 2 后还没达到三项，循环继续，直到把 9 放进结果。"
+    }
   },
   {
     "part": 12,
@@ -153,7 +230,14 @@
     "tryIt": "试着购买 6 本。返回原库存 5 和 false。这样调用方就能区别刚好卖完和拒绝下单。",
     "related": "go:method",
     "startNote": "函数接到两个整数。第一个是原库存，第二个是购买量。",
-    "actionNote": "先检查范围。2 大于 0 且不超过 5，走成功路径，同时交还 5 - 2 和成功标记。"
+    "actionNote": "先检查范围。2 大于 0 且不超过 5，走成功路径，同时交还 5 - 2 和成功标记。",
+    "change": {
+      "label": "改买 6 本",
+      "before": "n, ok := remaining(5, 2)",
+      "after": "n, ok := remaining(5, 6)",
+      "output": "5，false",
+      "why": "6 超过已有的 5 本。函数同时交还原库存和失败标记，不会返回负库存。"
+    }
   },
   {
     "part": 13,
@@ -166,7 +250,14 @@
     "tryIt": "第一次调用的返回值没有写回，原库存仍是 5。把它改成 stock = deductCopy(stock)，再执行第二次扣减就会得到 1。",
     "related": "advanced:pointer",
     "startNote": "先看调用前的变量 stock，它的值为 5。",
-    "actionNote": "第一次只把数字交出去，没有接回计算结果。第二次把地址交出去，*n 指向原来的 stock，因此直接写回 3。"
+    "actionNote": "第一次只把数字交出去，没有接回计算结果。第二次把地址交出去，*n 指向原来的 stock，因此直接写回 3。",
+    "change": {
+      "label": "接住第一次返回值",
+      "before": "deductCopy(stock)",
+      "after": "stock = deductCopy(stock)",
+      "output": "3 → 1",
+      "why": "第一次计算的 3 被写回 stock，before 记下 3。第二次沿地址扣 2，库存变成 1。原例里第一次算出的 3 没有写回。"
+    }
   },
   {
     "part": 14,
@@ -179,7 +270,14 @@
     "tryIt": "再登记一条清点动作，看顺序怎样改变。这里使用具名返回值，所以延迟函数还能修改最终交给调用者的文字。",
     "related": "advanced:context",
     "startNote": "执行本集函数时，包初始化已经完成，opening 里有开店两个字。",
-    "actionNote": "先登记关店动作，再写入查货。return 将要返回时运行延迟动作，最后才把完整记录交回 main。"
+    "actionNote": "先登记关店动作，再写入查货。return 将要返回时运行延迟动作，最后才把完整记录交回 main。",
+    "change": {
+      "label": "去掉延迟执行",
+      "before": "defer func() { log += \" → 关店\" }()",
+      "after": "log += \" → 关店\"",
+      "output": "开店 → 关店 → 查货",
+      "why": "直接写入时，关店会出现在查货之前。加上 defer 后，程序先登记动作，等到退出前才把关店补到记录末尾。"
+    }
   },
   {
     "part": 15,
@@ -192,7 +290,14 @@
     "tryIt": "把 Stock 改成 0，Name 仍是铅笔。零库存不会让商品对象自动消失。",
     "related": "go:product",
     "startNote": "同一支笔有两个属性。名称是文字，剩余支数是整数。",
-    "actionNote": "pen.Name 取得铅笔，pen.Stock 取得 2。%s 和 %d 让两种值按顺序出现在同一句话里。"
+    "actionNote": "pen.Name 取得铅笔，pen.Stock 取得 2。%s 和 %d 让两种值按顺序出现在同一句话里。",
+    "change": {
+      "label": "铅笔卖完",
+      "before": "Name: \"铅笔\", Stock: 2",
+      "after": "Name: \"铅笔\", Stock: 0",
+      "output": "铅笔 0 支",
+      "why": "商品名称没有消失，只是 Stock 字段变成了 0。对照第 7 集再想想，卖完和查无记录如何区分。"
+    }
   },
   {
     "part": 16,
@@ -205,7 +310,14 @@
     "tryIt": "去掉接收者中的星号，方法修改的是副本，原库存仍为 5。嵌入体现组合，没有自动形成父子类关系。",
     "related": "advanced:pointer",
     "startNote": "listing 里嵌入 item，初始库存来自里面的 Stock 字段。",
-    "actionNote": "p.restock(2) 把原对象的地址交给方法。p.Stock 就是 p.item.Stock，写回后多了 2 本。"
+    "actionNote": "p.restock(2) 把原对象的地址交给方法。p.Stock 就是 p.item.Stock，写回后多了 2 本。",
+    "change": {
+      "label": "去掉指针星号",
+      "before": "func (p *listing) restock",
+      "after": "func (p listing) restock",
+      "output": "5",
+      "why": "方法现在操作 listing 的副本。副本的库存加到了 7，p16 最后打印的原对象仍然是 5。"
+    }
   },
   {
     "part": 17,
@@ -218,7 +330,14 @@
     "tryIt": "去掉标签后，默认键名是 Stock。若字段名改为小写开头，普通 JSON 编码不会输出这个未导出字段。",
     "related": "json",
     "startNote": "结构体字段叫 Stock，网页约定字段名为小写 stock。",
-    "actionNote": "Marshal 读取 json 标签再生成字节。把这些字节转成字符串，就能看到网页接收的键名。"
+    "actionNote": "Marshal 读取 json 标签再生成字节。把这些字节转成字符串，就能看到网页接收的键名。",
+    "change": {
+      "label": "移除 JSON 标签",
+      "before": "Stock int `json:\"stock\"`",
+      "after": "Stock int",
+      "output": "{\"Stock\":5}",
+      "why": "编码器默认使用导出的字段名 Stock。只动一个标签，网页收到的键就从小写变成了大写。"
+    }
   },
   {
     "part": 18,
@@ -231,7 +350,14 @@
     "tryIt": "%T 打印类型。试着删掉显式转换并用 var id productID = raw，观察编译器怎样拦住不匹配的赋值。",
     "related": "go:types",
     "startNote": "raw 的声明使用 number，它和 int 是同一个类型。",
-    "actionNote": "显式转换后数值仍是 1，但类型已变。%T 会告诉你它是当前 main 包定义的 productID。"
+    "actionNote": "显式转换后数值仍是 1，但类型已变。%T 会告诉你它是当前 main 包定义的 productID。",
+    "change": {
+      "label": "改成别名",
+      "before": "type productID int",
+      "after": "type productID = int",
+      "output": "int → int",
+      "why": "多了等号，productID 就是 int 的另一个写法。%T 看到两边都是 int，类型不再区分编号和数量。"
+    }
   },
   {
     "part": 19,
@@ -244,7 +370,14 @@
     "tryIt": "把返回类型从 int 改成 string，观察方法签名为什么不再满足接口。项目的 Store 接口也用这种方式替换存储实现。",
     "related": "advanced:interface",
     "startNote": "用 localStock 这个具体类型表示当前有 5 本。",
-    "actionNote": "把它放到 reader 接口中。调用 ReadStock 时实际执行 localStock 的方法，把存量还原为整数。"
+    "actionNote": "把它放到 reader 接口中。调用 ReadStock 时实际执行 localStock 的方法，把存量还原为整数。",
+    "change": {
+      "label": "替换库存来源",
+      "before": "var store reader = localStock(5)",
+      "after": "var store reader = localStock(0)",
+      "output": "0",
+      "why": "接口和 ReadStock 的调用方式都没改。具体值从 5 变为 0，调用者拿到的库存也跟着改变。"
+    }
   },
   {
     "part": 20,
@@ -257,7 +390,14 @@
     "tryIt": "观察 Add 在启动前、Done 在任务退出时、Wait 在读取前。先运行带 -race 的测试，验证结果读取与写入有同步。",
     "related": "advanced:goroutine",
     "startNote": "主流程先对计数器加 1，表示有一个任务要等。",
-    "actionNote": "任务写入答案，在退出前调用 Done。计数归零后 Wait 返回，主流程才读取答案。等待顺序由同步操作保证。"
+    "actionNote": "任务写入答案，在退出前调用 Done。计数归零后 Wait 返回，主流程才读取答案。等待顺序由同步操作保证。",
+    "change": {
+      "label": "换成缺货通知",
+      "before": "answer = \"查到商品\"",
+      "after": "answer = \"库存不足\"",
+      "output": "库存不足",
+      "why": "任务交回的消息换了，等待方式不变。主流程会在 Wait 返回后才读取这条消息。"
+    }
   },
   {
     "part": 21,
@@ -270,7 +410,14 @@
     "tryIt": "把发送值改为 3。保留 go，否则同一个 goroutine 会卡在发送操作，后面的接收语句没有机会运行。",
     "related": "advanced:channel",
     "startNote": "先准备一个只能传 int 的无缓冲通道。",
-    "actionNote": "一个 goroutine 发送数字 5，主流程从另一端接收。任一方先到都会等待另一方就绪。"
+    "actionNote": "一个 goroutine 发送数字 5，主流程从另一端接收。任一方先到都会等待另一方就绪。",
+    "change": {
+      "label": "传递 3 本",
+      "before": "count <- 5",
+      "after": "count <- 3",
+      "output": "收到 3",
+      "why": "箭头左边的 count 是通道，右边的 3 是发送的整数。接收方把收到的 3 填进了输出。"
+    }
   },
   {
     "part": 22,
@@ -283,7 +430,14 @@
     "tryIt": "改成容量为 1 的通道并在 select 之前放入答案，观察有回复时的路径。停止等待后，下游任务还需要主动响应取消。",
     "related": "advanced:context",
     "startNote": "reply 没有发送方，任务最多打算等 10 毫秒。",
-    "actionNote": "select 检查回复和截止信号。前者一直没来，后者就绪后选择超时路径。实际调度可能稍晚。"
+    "actionNote": "select 检查回复和截止信号。前者一直没来，后者就绪后选择超时路径。实际调度可能稍晚。",
+    "change": {
+      "label": "看超时原因",
+      "before": "return \"等待超时\"",
+      "after": "return ctx.Err().Error()",
+      "output": "context deadline exceeded",
+      "why": "等待预算仍然是 10 毫秒。现在直接显示上下文报告的超时原因，方便你在服务日志里认出同类错误。"
+    }
   },
   {
     "part": 23,
@@ -296,7 +450,14 @@
     "tryIt": "同一进程的一条记录不能保护另一台机器。真正扣库存时仍要用共享存储和事务约束重复写入。",
     "related": "advanced:consistency",
     "startNote": "两次请求都携带 lesson-1，它们代表同一次购买意图。",
-    "actionNote": "第一个任务写入标记，另一个发现这个键已存在。等两个任务都完成后再统计键数，先后顺序不会影响这个结果。"
+    "actionNote": "第一个任务写入标记，另一个发现这个键已存在。等两个任务都完成后再统计键数，先后顺序不会影响这个结果。",
+    "change": {
+      "label": "每人用不同标记",
+      "before": "seen.LoadOrStore(\"lesson-1\", \"已登记\")",
+      "after": "seen.LoadOrStore(i, \"已登记\")",
+      "output": "登记了 2 次",
+      "why": "Go 1.22 起，这个 for 循环用 := 声明的 i 每轮独立。两个任务分别用 0 和 1 做键，最终留下两条记录。"
+    }
   },
   {
     "part": 24,
@@ -309,7 +470,14 @@
     "tryIt": "改成数字字符串后按正常路径返回。例子故意串起两种机制，实际项目里解析失败只需返回有用的错误信息。",
     "related": "go:error",
     "startNote": "先试着把文字 abc 读成整数。",
-    "actionNote": "Atoi 返回错误，调用方可以正常判断。随后单独调用故障示例，defer 里的 recover 接住 panic，并设置另一段状态文字。"
+    "actionNote": "Atoi 返回错误，调用方可以正常判断。随后单独调用故障示例，defer 里的 recover 接住 panic，并设置另一段状态文字。",
+    "change": {
+      "label": "输入数字 123",
+      "before": "strconv.Atoi(\"abc\")",
+      "after": "strconv.Atoi(\"123\")",
+      "output": "编号有效",
+      "why": "123 能转换成整数，所以 err 为空。程序跳过错误分支，连同分支里的故障演示也跳过了。"
+    }
   },
   {
     "part": 25,
@@ -322,7 +490,14 @@
     "tryIt": "换成空切片并观察第二个返回值。零值可以表示空结果的占位值，不能单独判断是否找到。",
     "related": "advanced:generics",
     "startNote": "两份切片分别装商品编号和来源名称。",
-    "actionNote": "第一次编译器推断 T 为 int，第二次推断为 string。对两份数据都只取下标 0，并用 ok 说明是否存在。"
+    "actionNote": "第一次编译器推断 T 为 int，第二次推断为 string。对两份数据都只取下标 0，并用 ok 说明是否存在。",
+    "change": {
+      "label": "交换资料顺序",
+      "before": "[]string{\"库存\", \"配送\"}",
+      "after": "[]string{\"配送\", \"库存\"}",
+      "output": "1 · 配送",
+      "why": "第一份整数列表没有改动。第二份切片里的第一项换成了配送，同一个泛型函数依旧取下标 0。"
+    }
   },
   {
     "part": 26,
@@ -335,7 +510,14 @@
     "tryIt": "修改写入的样本文字再运行。文件很大时要考虑分批读取，避免一次把全部资料装入内存。",
     "related": "advanced:shop-rag",
     "startNote": "启动时在临时目录准备一份只有一行的手册。",
-    "actionNote": "先写好并关闭临时文件，再按路径读全部字节。检查 err 后才能把这些字节当作可靠的手册内容。"
+    "actionNote": "先写好并关闭临时文件，再按路径读全部字节。检查 err 后才能把这些字节当作可靠的手册内容。",
+    "change": {
+      "label": "换一条店规",
+      "before": "f.WriteString(\"凭订单号退货\")",
+      "after": "f.WriteString(\"签收后七天内可退货\")",
+      "output": "签收后七天内可退货",
+      "why": "先写入新文字，再按路径重新读取。输出跟着文件内容变化，读取代码不必知道店规写了什么。"
+    }
   },
   {
     "part": 27,
@@ -348,7 +530,14 @@
     "tryIt": "把 5 换成 3 再看读出的内容。示例只用自动清理的临时文件，正式程序还要决定覆盖还是追加。",
     "related": "advanced:shop-rag",
     "startNote": "文件刚创建时，读写位置在开头。",
-    "actionNote": "写入后位置已在尾部。Seek 将位置归零，ReadAll 才能从 s 一直读到 5。退出后自动清理文件。"
+    "actionNote": "写入后位置已在尾部。Seek 将位置归零，ReadAll 才能从 s 一直读到 5。退出后自动清理文件。",
+    "change": {
+      "label": "从数字开始读",
+      "before": "f.Seek(0, io.SeekStart)",
+      "after": "f.Seek(6, io.SeekStart)",
+      "output": "5",
+      "why": "字符串 stock=5 的前六个字节是 stock=。从偏移量 6 读到结尾，就只剩数字 5。偏移量按字节算。"
+    }
   },
   {
     "part": 28,
@@ -361,7 +550,14 @@
     "tryIt": "在下方运行真正的 TestRemaining。它还覆盖恰好卖完、数量为零、库存不够。通过一条正常样例不能证明所有边界都对。",
     "related": "advanced:shop-ship",
     "startNote": "先独立算一遍，5 减去 2 应为 3。",
-    "actionNote": "测试把 5 和 2 传给 remaining，再同时比较剩余量和成功标记。任何一个不符合都应该报告错误。"
+    "actionNote": "测试把 5 和 2 传给 remaining，再同时比较剩余量和成功标记。任何一个不符合都应该报告错误。",
+    "change": {
+      "label": "改变输入保留预期",
+      "before": "got, ok := remaining(5, 2)",
+      "after": "got, ok := remaining(5, 1)",
+      "output": "数量不符",
+      "why": "实际剩余 4，检查仍期待 3，所以示例报告差异。输入变动后要重新核对业务预期，不能盲目改到测试通过。"
+    }
   },
   {
     "part": 29,
@@ -374,7 +570,14 @@
     "tryIt": "改用 reflect.ValueOf(stock)，同时删去 Elem。CanSet 会阻止修改。已知字段时直接赋值更清楚。",
     "related": "advanced:pointer",
     "startNote": "stock 是一个能被修改的整数变量。",
-    "actionNote": "ValueOf 先取得指针的反射值，Elem 取出所指对象。确认它可设置且属于 int 后，程序才写入 3。"
+    "actionNote": "ValueOf 先取得指针的反射值，Elem 取出所指对象。确认它可设置且属于 int 后，程序才写入 3。",
+    "change": {
+      "label": "只拿值的副本",
+      "before": "reflect.ValueOf(&stock).Elem()",
+      "after": "reflect.ValueOf(stock)",
+      "output": "5",
+      "why": "副本没有可写的原始位置。CanSet 返回 false，程序跳过 SetInt，stock 保持 5。"
+    }
   },
   {
     "part": 30,
@@ -387,7 +590,14 @@
     "tryIt": "两个 Field 的下标同时改为 0，观察列名和值如何一起变成 id 和 1。这一步为下一集准备列名。",
     "related": "sql-start",
     "startNote": "row 包含 ID 和 Stock 两个字段，Stock 的下标为 1。",
-    "actionNote": "一边从类型说明拿到 db 标签 stock，一边从实际对象拿到值 5。最后把标签和值显示到同一行。"
+    "actionNote": "一边从类型说明拿到 db 标签 stock，一边从实际对象拿到值 5。最后把标签和值显示到同一行。",
+    "change": {
+      "label": "读取第一个字段",
+      "before": "index := 1",
+      "after": "index := 0",
+      "output": "id=1",
+      "why": "列名和值同时改用下标 0，拿到 ID 的标签 id 和数据 1。两边的下标都得跟着同一个变量走。"
+    }
   },
   {
     "part": 31,
@@ -400,7 +610,14 @@
     "tryIt": "把 Stock 改成 3。SQL 文本不变，参数列表改变。这里只构造两列的示例，没有连接数据库，也没有写入订单项目。",
     "related": "sql-start",
     "startNote": "表里要写两个字段，先确定顺序是 id、stock。",
-    "actionNote": "每读取一个固定列名，同时追加相同位置的参数。前后两份列表都使用同一个字段顺序，因此第一个问号对应 1。"
+    "actionNote": "每读取一个固定列名，同时追加相同位置的参数。前后两份列表都使用同一个字段顺序，因此第一个问号对应 1。",
+    "change": {
+      "label": "库存改为 3",
+      "before": "row{ID: 1, Stock: 5}",
+      "after": "row{ID: 1, Stock: 3}",
+      "output": "INSERT INTO products (id,stock) VALUES (?,?) [1 3]",
+      "why": "SQL 和两个问号都没有变。只替换第二个参数，说明值可以独立于 SQL 结构来传递。"
+    }
   },
   {
     "part": 32,
@@ -413,7 +630,14 @@
     "tryIt": "本例用关闭连接标出结束。长连接通常要约定长度或分隔符。若系统不允许监听端口，请在自己的终端运行。",
     "related": "address",
     "startNote": "一个进程内创建两个角色。监听端等待连接，客户端主动发起连接。",
-    "actionNote": "连接建立后服务端写入字节，再关闭本次连接。客户端不断读，遇到结尾才知道这一轮数据已完整收到。"
+    "actionNote": "连接建立后服务端写入字节，再关闭本次连接。客户端不断读，遇到结尾才知道这一轮数据已完整收到。",
+    "change": {
+      "label": "发送零库存",
+      "before": "io.WriteString(conn, \"stock=5\")",
+      "after": "io.WriteString(conn, \"stock=0\")",
+      "output": "stock=0",
+      "why": "TCP 传递的是字节。收到 stock=0 仍然是一次成功的通信，库存为零是业务含义。"
+    }
   },
   {
     "part": 33,
@@ -426,7 +650,14 @@
     "tryIt": "查不存在的编号时先检查状态码，再决定怎样读错误正文。与上一集比较，这次测试没有真正建立 TCP 连接。",
     "related": "go:http",
     "startNote": "准备一个 GET 请求，路径末尾的 1 指向笔记本。",
-    "actionNote": "Handler 从内存里查商品，把响应写入记录器。程序解析 JSON 后分别读取状态码与 stock 字段。"
+    "actionNote": "Handler 从内存里查商品，把响应写入记录器。程序解析 JSON 后分别读取状态码与 stock 字段。",
+    "change": {
+      "label": "查 999 号",
+      "before": "return queryProduct(\"/products/1\")",
+      "after": "return queryProduct(\"/products/999\")",
+      "output": "HTTP 404，没找到商品",
+      "why": "先看 HTTP 状态。404 的正文只有错误信息。要是直接把它读进商品结构体，缺失的库存字段会保留默认值 0，容易把查无商品误报成售罄。"
+    }
   },
   {
     "part": 34,
@@ -439,6 +670,13 @@
     "tryIt": "按下方命令构建文具店助手，用浏览器查 1 号商品。进程启动、接口能用和公网发布是三件需要分别验证的事。",
     "related": "advanced:shop-ship",
     "startNote": "先确认构建产物要在哪个操作系统和处理器上运行。",
-    "actionNote": "go build 生成独立文件，直接启动它并传入 34。再构建文具店助手，改用浏览器确认 HTTP 服务可用。"
+    "actionNote": "go build 生成独立文件，直接启动它并传入 34。再构建文具店助手，改用浏览器确认 HTTP 服务可用。",
+    "change": {
+      "label": "加入版本号",
+      "before": "return \"程序已启动\"",
+      "after": "return \"文具店 v2 已启动\"",
+      "output": "文具店 v2 已启动",
+      "why": "源码变动后要重新构建并启动新程序，旧的可执行文件不会自动改变。启动时打印版本号可以帮助确认运行的是哪一次构建。"
+    }
   }
 ]

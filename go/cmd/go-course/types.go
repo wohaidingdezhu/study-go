@@ -24,7 +24,7 @@ type listing struct {
 	ID int
 }
 
-func (p *listing) restock(n int) { p.Stock += n } // 指针接收者能改原对象。
+func (p *listing) restock(n int) { p.Stock += n } // 观察接收者类型里是否有 *。
 func p16() string {
 	p := listing{item: item{Name: "笔记本", Stock: 5}, ID: 1}
 	p.restock(2)
@@ -45,7 +45,7 @@ func p17() string {
 }
 
 // P18
-// 定义类型让商品号和订单号有各自的身份。别名只是同一类型的另一种写法。
+// 留意 int 前有没有等号。有等号是别名，没有等号是定义新类型。
 type productID int
 type number = int
 
