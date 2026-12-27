@@ -29,10 +29,34 @@ export const orderTraces = {
   },
 };
 
-// 用题目中的代码匹配源文件，源码前面增加注释时，链接仍能指向原来的判断。
-// 从第一段向后找，避免把前一个校验分支里相同的错误回复也标出来。
+// 订单回放沿用 HTTP 入门的前三步，再对照重试、两种冲突和查不到订单的分支。
+export const replayTraces = {
+  ...orderTraces,
+  replay: {
+    go: ['go/order/store.go', 'return existing, false, nil'],
+    java: ['java/src/main/java/study/MemoryStore.java', 'return new Creation(existing, false);'],
+    explanation: 'existing 是之前保存的订单。两边的 false 都表示「这次没有新建」。Go 最后的 nil 表示没有错误。代码在扣库存之前就返回了。',
+  },
+  conflict: {
+    go: ['go/order/store.go', 'if existing.ProductID != request.ProductID || existing.Quantity != request.Quantity {', 'return Order{}, false, ErrKeyConflict'],
+    java: ['java/src/main/java/study/MemoryStore.java', 'if (existing.productId() != request.productId() || existing.quantity() != request.quantity()) {', 'throw new Rejected(409, "idempotency_conflict");'],
+    explanation: '先用购买标记找到旧订单，再比较商品和数量。!= 表示不相等。原来买 2 本，这次填 1 本，条件成立，程序还没走到检查库存那一行。',
+  },
+  shortage: {
+    go: ['go/order/store.go', 'if s.product.Stock < request.Quantity {', 'return Order{}, false, ErrOutOfStock'],
+    java: ['java/src/main/java/study/MemoryStore.java', 'if (product.stock() < request.quantity()) {', 'throw new Rejected(409, "out_of_stock");'],
+    explanation: '对照上一步的 409。这次没有同标记的旧订单，程序继续比较库存和购买数量。3 小于 4，返回缺货错误，后面的减法不会执行。',
+  },
+  missing: {
+    go: ['go/order/store.go', 'value, ok := s.orders[id]', 'if !ok {', 'return Order{}, ErrNotFound'],
+    java: ['java/src/main/java/study/MemoryStore.java', 'var order = orders.get(id);', 'if (order == null) {', 'throw new Rejected(404, "not_found");'],
+    explanation: '对照第 3 步的查单。换成编号 2 后，Go 查表得到 ok 为 false，!ok 就成立。Java 得到 null，表示没有对应的订单对象。',
+  },
+};
+
+// 按连续几行代码匹配，前面插入注释或出现相似判断时仍能定位。
 export function locateOrderTrace(path, text, anchor) {
-  const entry = Object.entries(orderTraces).find(([id]) => anchor === 'trace-' + id);
+  const entry = Object.entries(replayTraces).find(([id]) => anchor === 'trace-' + id);
   if (!entry) return null;
   // 老书签指向 HTTP 文件。范围检查已下移，旧地址仍可看到调用校验的位置。
   const legacy = entry[0] === 'invalid' ? [
@@ -42,8 +66,9 @@ export function locateOrderTrace(path, text, anchor) {
   const excerpt = [entry[1].go, entry[1].java, ...legacy].find(([file]) => file === path);
   if (!excerpt) return null;
   const lines = text.split('\n');
-  const start = lines.findIndex(line => line.includes(excerpt[1]));
-  if (start < 0 || !excerpt.slice(1).every((piece, offset) => lines[start + offset]?.includes(piece))) return null;
+  const pieces = excerpt.slice(1);
+  const start = lines.findIndex((_, i) => pieces.every((piece, offset) => lines[i + offset]?.includes(piece)));
+  if (start < 0) return null;
   const explanation = legacy.includes(excerpt)
     ? '这里触发数量检查。进入本节新版源码对照可以看到 1 到 100 的具体判断。'
     : entry[1].explanation;

@@ -1,5 +1,5 @@
 import { Suspense, useEffect, useRef, useState } from 'react';
-import { bookmarkKey, chapters, chapterURL, languageNames } from './backend-book.js';
+import { bookOrigin, bookmarkKey, chapters, chapterURL, languageNames } from './backend-book.js';
 import BookDiagram from './BookDiagram.jsx';
 import { chapterTerms } from './chapter-terms.js';
 import { textbook } from './backend-text.js';
@@ -55,15 +55,15 @@ export function ReaderTools({ reading: { chapter, taskId, step } }) {
   </div>;
 }
 
-export default function BackendBook({ reading, route, guideURL }) {
-  const { chapter, steps, step, index, taskId } = reading;
+export default function BackendBook({ reading, route, guideURL, onCaseChange }) {
+  const { chapter, steps, step, index, taskId, caseId } = reading;
   const [temporary, setTemporary] = useState(false);
   useEffect(() => {
     if (!chapter) return;
-    if (!route.detail) history.replaceState(history.state, '', chapterURL(chapter.id, taskId, step));
-    try { localStorage.setItem(bookmarkKey, step ? chapter.id + '/' + step : chapter.id); }
+    if (!route.detail) history.replaceState(history.state, '', chapterURL(chapter.id, taskId, step, caseId));
+    try { localStorage.setItem(bookmarkKey, [chapter.id, step, caseId].filter(Boolean).join('/')); }
     catch { setTemporary(true); }
-  }, [chapter, route.detail, taskId, step]);
+  }, [chapter, route.detail, taskId, step, caseId]);
   if (!chapter) return <section className="panel"><h1>没有找到这一章</h1><a className="btn" href={chapterURL(chapters[0].id, taskId)}>从第一章开始</a></section>;
   const { title, lead, sample, tables, sections, source, takeaway } = textbook[chapter.id];
   const previous = chapters[chapter.number - 2];
@@ -104,7 +104,7 @@ export default function BackendBook({ reading, route, guideURL }) {
         </select>
       </label>}
       {step ? <Suspense fallback={<p role="status">正在打开图解…</p>}>
-        {topics ? <TopicPage group={group} position={position} taskId={taskId} /> : sql ? <SqlLesson step={step} /> : <LanguageLesson language={chapter.id} step={step} taskId={taskId} />}
+        {topics ? <TopicPage caseId={caseId} onCaseChange={onCaseChange} group={group} position={position} taskId={taskId} /> : sql ? <SqlLesson step={step} /> : <LanguageLesson language={chapter.id} step={step} taskId={taskId} />}
       </Suspense> : <>
         <h1>{title}</h1>
         {topics && <p>{lead}</p>}
@@ -137,7 +137,7 @@ export default function BackendBook({ reading, route, guideURL }) {
           : <a className="btn primary" href="#/tasks/agent-loop">继续看 Agent 演示 →</a>}
       </div>}
       {chapter.id === 'agent' && <a className="book-demo subtle-link" href="#/tasks/agent-loop">看 Agent 执行演示 →</a>}
-      {!step && source && <a className="subtle-link book-source" href={guideURL(source[0], '', 'basics-' + chapter.id, taskId)}>项目原文 · {source[1]} ↗</a>}
+      {!step && source && <a className="subtle-link book-source" href={guideURL(source[0], '', bookOrigin(chapter.id), taskId)}>项目原文 · {source[1]} ↗</a>}
     </article>
   </div>;
 }

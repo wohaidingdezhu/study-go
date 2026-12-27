@@ -40,30 +40,54 @@ export const languageSteps = [
 const tracks = new Map([['sql-start', sqlSteps], ['go', languageSteps], ['java', languageSteps], ['advanced', advancedSteps]]);
 
 export const bookmarkKey = 'study-go:backend-book:chapter';
-// 从练习来读教材时只携带已知的课程编号。书签只保存章节和小节，避免下次误返旧练习。
+// 从练习来读教材时只携带已知的课程编号。书签只保存教材内的位置，避免下次误返旧练习。
 export const chapterForTask = taskId => chapters.find(item => item.tasks.includes(taskId));
 
-export function chapterURL(id, from, at) {
+// 只把稳定的请求标识写入书签，避免调整顺序后错误地返回另一笔请求。
+// 首屏不加载整份订单数据。测试会把此处的目录和双语言共用的样例逐项比对。
+export const orderCases = ['invalid', 'created', 'lookup', 'replay', 'conflict', 'shortage', 'missing'];
+function replayCase(id, step, caseId) {
+  return id === 'advanced' && step === 'order-flow' && orderCases.includes(caseId) ? caseId : null;
+}
+
+export function chapterURL(id, from, at, caseId) {
   const query = new URLSearchParams();
   if (from && chapterForTask(from)) query.set('from', from);
   if (tracks.get(id)?.some(([key], i) => i > 0 && key === at)) query.set('at', at);
+  if (replayCase(id, at, caseId)) query.set('case', caseId);
   return '#/basics/' + id + (query.toString() ? '?' + query : '');
 }
+// 教材 → 讲义 → 源码共用同一种来源格式。旧链接可以只带章节或小节。
+export function bookOrigin(id, step, caseId) {
+  return ['basics-' + id, step, replayCase(id, step, caseId)].filter(Boolean).join('/');
+}
+
+export function bookReturn(source, practice) {
+  const [origin, step, caseId] = (source || '').split('/');
+  const chapter = chapters.find(item => origin === 'basics-' + item.id);
+  if (!chapter) return null;
+  const number = orderCases.indexOf(replayCase(chapter.id, step, caseId)) + 1;
+  const label = number ? '回到订单回放 · 第 ' + number + ' 步' : '回到第 ' + chapter.number + ' 章 · ' + chapter.title;
+  return [chapterURL(chapter.id, practice, step, caseId), label];
+}
+
 export function lastChapter() {
   try {
-    const [id, at] = (localStorage.getItem(bookmarkKey) || '').split('/');
+    const [id, at, caseId] = (localStorage.getItem(bookmarkKey) || '').split('/');
     const chapter = chapters.find(item => item.id === id) ?? chapters[0];
-    return tracks.get(id)?.some(([key]) => key === at) ? { ...chapter, at } : chapter;
+    if (!tracks.get(id)?.some(([key]) => key === at)) return chapter;
+    return { ...chapter, at, caseId: replayCase(id, at, caseId) };
   } catch {
     return chapters[0];
   }
 }
 
 // 页面、侧栏、上一节与下一节都用这一个阅读位置，让目录高亮与浏览器书签保持一致。
-export function readingPosition({ detail, at, from }) {
+export function readingPosition({ detail, at, from, caseId }) {
   const chapter = detail ? chapters.find(item => item.id === detail) : lastChapter();
   const steps = tracks.get(chapter?.id);
   const index = Math.max(0, steps?.findIndex(([key]) => key === (detail ? at : chapter.at)) ?? 0);
   const step = index ? steps[index][0] : null;
-  return { chapter, steps, index, step, taskId: chapterForTask(from) ? from : null };
+  const selected = replayCase(chapter?.id, step, detail ? caseId : chapter?.caseId);
+  return { chapter, steps, index, step, caseId: selected, taskId: chapterForTask(from) ? from : null };
 }

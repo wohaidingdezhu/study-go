@@ -16,10 +16,10 @@ func TestOrderFlow(t *testing.T) {
 		t.Fatal(err)
 	}
 	var steps []struct {
-		ID, Method, Path, Key, Location string
-		Body                            json.RawMessage
-		Status, Stock, Orders           int
-		Response                        map[string]any
+		ID, RequestID, Method, Path, Key, Location string
+		Body                                       json.RawMessage
+		Status, Stock, Orders                      int
+		Response                                   map[string]any
 	}
 	if err := json.Unmarshal(data, &steps); err != nil || len(steps) == 0 {
 		t.Fatalf("invalid order flow: %v", err)
@@ -30,7 +30,7 @@ func TestOrderFlow(t *testing.T) {
 		if step.Body != nil {
 			contentType = "application/json"
 		}
-		reply := callHTTP(t, handler, step.Method, step.Path, step.Key, contentType, string(step.Body))
+		reply := callHTTPWithID(t, handler, step.Method, step.Path, step.Key, contentType, string(step.Body), step.RequestID)
 		got := responseJSON[map[string]any](t, reply, step.Status)
 		if !reflect.DeepEqual(got, step.Response) || reply.Header().Get("Location") != step.Location {
 			t.Fatalf("%s: unexpected response %v, location %s", step.ID, got, reply.Header().Get("Location"))
@@ -41,6 +41,6 @@ func TestOrderFlow(t *testing.T) {
 		if product.Stock != step.Stock || len(page.Items) != step.Orders {
 			t.Fatalf("%s: stock=%d orders=%d", step.ID, product.Stock, len(page.Items))
 		}
-		t.Logf("%s → %d · 库存 %d · 订单 %d 笔", step.ID, reply.Code, product.Stock, len(page.Items))
+		t.Logf("%s · %s → %d · 库存 %d · 订单 %d 笔", step.RequestID, step.ID, reply.Code, product.Stock, len(page.Items))
 	}
 }

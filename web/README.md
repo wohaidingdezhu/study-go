@@ -79,6 +79,6 @@ entry.jsx  监听地址变化，保留练习草稿
 | 本机接口与静态进度 | [study_web.py](../scripts/study_web.py) · [pages.js](src/pages.js) |
 | 构建和回归检查 | [build.mjs](build.mjs) · [pages.test.mjs](pages.test.mjs) |
 
-专题组通过稳定的 id 供词典查找，调换组内小节顺序时无需修改词典。小节编号同时用于书签、源码返回和课程链接。修改订单回放要同时运行[两种语言的接口测试](../docs/order-architecture.md#自己验证)，确保显示的结果仍能由后端复现。
+专题组通过稳定的 id 供词典查找，调换组内小节顺序时无需修改词典。小节编号同时用于书签、源码返回和课程链接。例如 `#/basics/advanced?at=order-flow&case=conflict` 会打开第 5 步。阅读书签保存请求标识，从讲义转到源码时也保留原来的练习入口。[源码定位](src/http-order-traces.js)按连续代码匹配，单纯增删前面的注释不会影响高亮。修改订单回放要同时运行[两种语言的接口测试](../docs/order-architecture.md#自己验证)，确保显示的结果仍能由后端复现。
 
 任务编号关联已有笔记，复习卡编号关联复习时间。调整课程时保留原编号。修改后运行网页测试和两种构建，按[提交后发布](../docs/study-system.md#提交后发布)检查上线结果。

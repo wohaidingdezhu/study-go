@@ -60,7 +60,7 @@ class OrderHttpTest {
             String id = step.required("id").asText();
             var response = call(step.required("method").asText(), step.required("path").asText(),
                     step.path("key").asText(""), step.has("body") ? "application/json" : "",
-                    step.has("body") ? step.get("body").toString() : "");
+                    step.has("body") ? step.get("body").toString() : "", step.required("requestId").asText());
             assertEquals(step.required("response"), json(response, step.required("status").asInt()), id);
             assertEquals(step.path("location").asText(""), response.headers().firstValue("Location").orElse(""), id);
             // 独立读取库存和订单数，防止接口看起来成功但写入次数有误。
@@ -130,14 +130,20 @@ class OrderHttpTest {
     }
 
     private HttpResponse<String> call(String method, String path, String key, String type, String body) throws Exception {
+        return call(method, path, key, type, body, "http-contract");
+    }
+
+    // 重试保留购买标记，单次调用的编号随请求变化，响应应带回本次编号。
+    private HttpResponse<String> call(String method, String path, String key, String type, String body,
+                                      String requestId) throws Exception {
         var request = HttpRequest.newBuilder(base.resolve(path)).timeout(Duration.ofSeconds(2))
-                .header("X-Request-ID", "http-contract");
+                .header("X-Request-ID", requestId);
         if (!key.isEmpty()) request.header("Idempotency-Key", key);
         if (!type.isEmpty()) request.header("Content-Type", type);
         request.method(method, HttpRequest.BodyPublishers.ofString(body));
         var response = client.send(request.build(), HttpResponse.BodyHandlers.ofString());
         assertTrue(response.headers().firstValue("Content-Type").orElse("").startsWith("application/json"));
-        assertEquals("http-contract", response.headers().firstValue("X-Request-ID").orElseThrow());
+        assertEquals(requestId, response.headers().firstValue("X-Request-ID").orElseThrow());
         return response;
     }
 

@@ -458,3 +458,7 @@ main { min-width: 0; }
   .reader-tools .mobile-topics { display: inline-block; }
   .reader-tools { gap: 12px; font-size: 13px; }
 }
+
+/* 从长源码的任一段都能回到原来的学习位置。 */
+.material-reader > .back { position: sticky; top: 0; z-index: 2; display: block; width: fit-content; max-width: 100%; padding: 12px; background: #fafbf8; border: 1px solid var(--line); border-radius: 10px; overflow-wrap: anywhere; }
+.material-reader .prose :is(h1,h2,h3,h4) { scroll-margin-top: 72px; }

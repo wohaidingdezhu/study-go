@@ -17,8 +17,14 @@ const validOrder = `{"productId":1,"quantity":1}`
 // recorder 记录 Handler 写出的响应，不监听端口，也不使用正在运行的学习服务。
 func callHTTP(t *testing.T, handler http.Handler, method, path, key, contentType, body string) *httptest.ResponseRecorder {
 	t.Helper()
+	return callHTTPWithID(t, handler, method, path, key, contentType, body, "http-contract")
+}
+
+// 同一笔购买可以发起多次 HTTP 调用。每次都用本次的编号核对响应头。
+func callHTTPWithID(t *testing.T, handler http.Handler, method, path, key, contentType, body, requestID string) *httptest.ResponseRecorder {
+	t.Helper()
 	request := httptest.NewRequest(method, path, strings.NewReader(body))
-	request.Header.Set("X-Request-ID", "http-contract")
+	request.Header.Set("X-Request-ID", requestID)
 	if key != "" {
 		request.Header.Set("Idempotency-Key", key)
 	}
@@ -30,7 +36,7 @@ func callHTTP(t *testing.T, handler http.Handler, method, path, key, contentType
 	if !strings.HasPrefix(response.Header().Get("Content-Type"), "application/json") {
 		t.Fatalf("response must be JSON: %v", response.Header())
 	}
-	if response.Header().Get("X-Request-ID") != "http-contract" {
+	if response.Header().Get("X-Request-ID") != requestID {
 		t.Fatalf("request ID was not returned: %v", response.Header())
 	}
 	return response

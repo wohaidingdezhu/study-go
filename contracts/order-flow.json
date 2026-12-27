@@ -1,35 +1,35 @@
 [
   {
-    "id":"invalid", "method":"POST", "path":"/orders", "key":"lesson-1",
+    "id":"invalid", "requestId":"req-01", "method":"POST", "path":"/orders", "key":"lesson-1",
     "body":{"productId":1,"quantity":0},
     "status":400, "response":{"error":"invalid_order"}, "stock":5, "orders":0
   },
   {
-    "id":"created", "method":"POST", "path":"/orders", "key":"lesson-1",
+    "id":"created", "requestId":"req-02", "method":"POST", "path":"/orders", "key":"lesson-1",
     "body":{"productId":1,"quantity":2},
     "status":201, "location":"/orders/1", "response":{"id":1,"productId":1,"quantity":2}, "stock":3, "orders":1
   },
   {
-    "id":"lookup", "method":"GET", "path":"/orders/1",
+    "id":"lookup", "requestId":"req-03", "method":"GET", "path":"/orders/1",
     "status":200, "response":{"id":1,"productId":1,"quantity":2}, "stock":3, "orders":1
   },
   {
-    "id":"replay", "method":"POST", "path":"/orders", "key":"lesson-1",
+    "id":"replay", "requestId":"req-04", "method":"POST", "path":"/orders", "key":"lesson-1",
     "body":{"productId":1,"quantity":2},
     "status":200, "location":"/orders/1", "response":{"id":1,"productId":1,"quantity":2}, "stock":3, "orders":1
   },
   {
-    "id":"conflict", "method":"POST", "path":"/orders", "key":"lesson-1",
+    "id":"conflict", "requestId":"req-05", "method":"POST", "path":"/orders", "key":"lesson-1",
     "body":{"productId":1,"quantity":1},
     "status":409, "response":{"error":"idempotency_conflict"}, "stock":3, "orders":1
   },
   {
-    "id":"shortage", "method":"POST", "path":"/orders", "key":"lesson-2",
+    "id":"shortage", "requestId":"req-06", "method":"POST", "path":"/orders", "key":"lesson-2",
     "body":{"productId":1,"quantity":4},
     "status":409, "response":{"error":"out_of_stock"}, "stock":3, "orders":1
   },
   {
-    "id":"missing", "method":"GET", "path":"/orders/2",
+    "id":"missing", "requestId":"req-07", "method":"GET", "path":"/orders/2",
     "status":404, "response":{"error":"not_found"}, "stock":3, "orders":1
   }
 ]

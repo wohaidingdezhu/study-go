@@ -15,7 +15,7 @@ export function currentRoute() {
   const [page, raw] = path.split('/');
   try {
     const query = new URLSearchParams(search);
-    return { page, detail: decodeURIComponent(raw || ''), at: query.get('at'), from: query.get('from'), practice: query.get('practice') };
+    return { page, detail: decodeURIComponent(raw || ''), at: query.get('at'), from: query.get('from'), practice: query.get('practice'), caseId: query.get('case') };
   } catch {
     return { page: 'basics', detail: '' };
   }

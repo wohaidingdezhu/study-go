@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import test from 'node:test';
 import { build } from 'esbuild';
-import { chapters, chapterURL, lastChapter, bookmarkKey } from './src/backend-book.js';
+import { bookOrigin, bookReturn, chapters, chapterURL, lastChapter, bookmarkKey, orderCases } from './src/backend-book.js';
 import { textbook } from './src/backend-text.js';
 import { chapterTerms } from './src/chapter-terms.js';
 import { practiceConcept } from './src/practice-concepts.js';
@@ -183,10 +183,10 @@ test('adapter reports distinguish timeout stages from bad JSON and HTTP errors',
 import { newShop, submitOrder } from './src/order-retry.js';
 import { changeDraft, draftStorageKey, loadDrafts } from './src/note-drafts.js';
 
-import { locateOrderTrace, orderTraces } from './src/http-order-traces.js';
+import { locateOrderTrace, orderTraces, replayTraces } from './src/http-order-traces.js';
 
 test('HTTP lesson excerpts match the source files linked to each response', async () => {
-  for (const [id, trace] of Object.entries(orderTraces)) {
+  for (const [id, trace] of Object.entries(replayTraces)) {
     for (const [path, ...lines] of [trace.go, trace.java]) {
       const source = await readFile(new URL('../' + path, import.meta.url), 'utf8');
       const anchor = 'trace-' + id;
@@ -746,15 +746,53 @@ test('order access keeps browser visibility, identity and resource permissions d
   }
 });
 
+test('replay bookmarks resume the selected request only within the order topic', async () => {
+  const { readingPosition } = await import('./src/backend-book.js');
+  const before = Object.getOwnPropertyDescriptor(globalThis, 'localStorage');
+  let position = 'advanced/order-flow/conflict';
+  try {
+    Object.defineProperty(globalThis, 'localStorage', { configurable: true, value: {
+      getItem: key => key === bookmarkKey ? position : null,
+    } });
+    assert.equal(readingPosition({}).caseId, 'conflict');
+    assert.equal(readingPosition({}).taskId, null);
+    const route = { detail: 'advanced', at: 'order-flow', from: 'http' };
+    assert.equal(readingPosition(route).caseId, null);
+    assert.equal(readingPosition({ ...route, caseId: 'shortage' }).caseId, 'shortage');
+    assert.equal(chapterURL('advanced', 'http', 'order-flow', 'shortage'),
+      '#/basics/advanced?from=http&at=order-flow&case=shortage');
+    assert.equal(chapterURL('advanced', null, 'layers', 'shortage'), chapterURL('advanced', null, 'layers'));
+    assert.equal(readingPosition({ ...route, caseId: 'unknown' }).caseId, null);
+    assert.deepEqual(bookReturn(bookOrigin('advanced', 'order-flow', 'conflict'), 'http'),
+      ['#/basics/advanced?from=http&at=order-flow&case=conflict', '回到订单回放 · 第 5 步']);
+    assert.equal(bookReturn('basics-java/lookup')[0], '#/basics/java?at=lookup');
+    assert.equal(bookReturn('basics-go')[0], '#/basics/go');
+    assert.equal(bookReturn('http'), null);
+    position = 'advanced/order-flow';
+    assert.equal(readingPosition({}).caseId, null);
+    assert.equal(readingPosition({}).step, 'order-flow');
+  } finally {
+    if (before) Object.defineProperty(globalThis, 'localStorage', before);
+    else delete globalThis.localStorage;
+  }
+});
+
 test('intro examples and seven-step order replay share the verified HTTP messages', async () => {
   const { requestText, responseText } = await import('./src/order-messages.js');
   const flow = JSON.parse(await readFile(new URL('../contracts/order-flow.json', import.meta.url), 'utf8'));
   assert.deepEqual(flow.map(step => step.id), [...Object.keys(orderTraces), 'replay', 'conflict', 'shortage', 'missing']);
+  assert.deepEqual(flow.map(step => step.id), orderCases);
+  assert.deepEqual(Object.keys(replayTraces), orderCases);
   const [, created, lookup, replay, conflict, shortage] = flow;
-  assert.equal(requestText(lookup), 'GET /orders/1');
-  assert.equal(requestText(created), requestText(replay));
-  assert.equal(responseText(created), responseText(replay));
-  assert.ok(responseText(created).startsWith('Location: /orders/1\n\n'));
+  for (const [i, step] of flow.entries()) {
+    assert.equal(step.requestId, 'req-0' + (i + 1));
+    assert.ok(requestText(step).includes('X-Request-ID: ' + step.requestId));
+    assert.ok(responseText(step).startsWith('X-Request-ID: ' + step.requestId + '\n'));
+  }
+  assert.equal(requestText(lookup), 'GET /orders/1\nX-Request-ID: req-03');
+  assert.equal(requestText(created).replace('req-02', 'req-04'), requestText(replay));
+  assert.equal(responseText(created).replace('req-02', 'req-04'), responseText(replay));
+  assert.ok(responseText(created).includes('\nLocation: /orders/1\n\n'));
   assert.equal(conflict.status, shortage.status);
   assert.notEqual(conflict.response.error, shortage.response.error);
   assert.ok(flow.slice(1).every(step => step.stock === 3 && step.orders === 1));

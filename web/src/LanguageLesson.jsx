@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { languageLessons } from './language-lessons.js';
-import { languageNames, chapterURL } from './backend-book.js';
+import { bookOrigin, languageNames, chapterURL } from './backend-book.js';
 import { guideURL } from './navigation.jsx';
 
 // 终端练习只依赖语言本身。最后一步才切换到真正的 HTTP 服务，避免把两个数据源混在一起。
@@ -39,7 +39,7 @@ export default function LanguageLesson({ language, step, taskId }) {
   const project = projects[language];
   const http = step === 'http';
   const path = http ? project.server : project.file;
-  const sourceURL = guideURL(path, '', 'basics-' + language + '/' + step, taskId);
+  const sourceURL = guideURL(path, '', bookOrigin(language, step), taskId);
   return <>
     <h1>{lesson.title}</h1>
     <p>{lesson.intro}</p>

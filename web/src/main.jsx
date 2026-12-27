@@ -9,7 +9,7 @@ import { agentDay, agentLessons, agentStages, dailyVideo, nextAgentLesson, video
 import { AgentPath, AgentWarmup } from './AgentLearning.jsx';
 import { BookStart, PracticeIntroduction } from './BookStart.jsx';
 import { BookTabs } from './StudyShell.jsx';
-import { chapters, chapterURL } from './backend-book.js';
+import { bookReturn } from './backend-book.js';
 
 const Concepts = lazyPage(() => import('./Concepts.jsx'));
 const Glossary = lazyPage(() => import('./Glossary.jsx'));
@@ -118,19 +118,16 @@ export default function Workbench({ route, drafts, setDrafts, canRestore }) {
   }, []);
 
   const reading = route.page === 'concepts';
-  // 读源码后仍回到原小节。旧链接只带章节名，继续回到该章开头。
-  const [origin, originStep] = (route.from || '').split('/');
-  const sourceChapter = chapters.find(item => origin === 'basics-' + item.id);
   const task = data?.tasks.find(({ id }) => id === route.detail);
   const sourceTask = data?.tasks.find(({ id }) => id === route.from);
   const nextAgent = data && nextAgentLesson(data.tasks);
   let content;
   if (route.page === 'concepts' && route.detail === 'glossary') content = <Glossary guideURL={guideURL} />;
   else if (route.page === 'concepts') content = <Concepts topic={route.detail} guideURL={guideURL} />;
-  else if (route.page === 'roadmap') content = <Guide key={roadmapPath} path={roadmapPath} at={route.at} sourceTask={sourceTask} />;
+  else if (route.page === 'roadmap') content = <Guide key={roadmapPath} path={roadmapPath} at={route.at} sourceTask={sourceTask} source={route.from} practice={route.practice} />;
   else if (route.page === 'agent') content = __PAGES__ ? <HostedAgent /> : <Agent id={route.detail} />;
   else if (route.page === 'order-retry') content = <OrderRetryLab />;
-  else if (route.page === 'guide') content = <Guide key={route.detail} path={route.detail} at={route.at} sourceTask={sourceTask} sourceChapter={sourceChapter} originStep={originStep} practice={route.practice} />;
+  else if (route.page === 'guide') content = <Guide key={route.detail} path={route.detail} at={route.at} sourceTask={sourceTask} source={route.from} practice={route.practice} />;
   else if (!data) content = error ? <section className="panel"><Notice message={error} /><button className="btn" onClick={refresh}>重试</button></section> : <p role="status">正在读取学习进度…</p>;
   else if (route.page === 'tasks') content = route.detail && task ? <Task key={task.id} task={task} refresh={refresh} nextAgent={nextAgent}
     draft={drafts[task.id] ?? null} canRestore={canRestore} resumeNote={route.at === 'note'}
@@ -661,7 +658,7 @@ function RunTrace({ id }) {
   </section>;
 }
 
-function renderGuide(document, sourceId) {
+function renderGuide(document, sourceId, practice) {
   // Markdown 默认转义 HTML。仅将项目内相对链接改写为工作台中的材料链接。
   const md = new document.MarkdownIt();
   md.renderer.rules.link_open = (tokens, index, options, _env, renderer) => {
@@ -677,7 +674,7 @@ function renderGuide(document, sourceId) {
     }
     else if (href && !/^[a-z][a-z0-9+.-]*:|^\/\//i.test(href)) {
       const url = new URL(href, `http://local/${document.path}`);
-      token.attrSet('href', guideURL(decodeURIComponent(url.pathname.slice(1)), decodeURIComponent(url.hash.slice(1)), sourceId));
+      token.attrSet('href', guideURL(decodeURIComponent(url.pathname.slice(1)), decodeURIComponent(url.hash.slice(1)), sourceId, practice));
     }
     return renderer.renderToken(tokens, index, options);
   };
@@ -738,11 +735,24 @@ function VideoExcerpt({ day, task }) {
   </div>;
 }
 
-function Guide({ path, at, sourceTask, sourceChapter, originStep, practice }) {
+function Guide({ path, at, sourceTask, source, practice }) {
   const { content, error } = useGuide(path);
-  const html = useMemo(() => content?.type === '.md' && renderGuide(content, sourceTask?.id), [content, sourceTask?.id]);
+  // 从教材进入讲义再打开代码时，沿途保留章节、小节、回放位置和最初的练习。
+  const bookLink = bookReturn(source, practice);
+  const sourceId = bookLink ? source : sourceTask?.id;
+  const html = useMemo(() => content?.type === '.md' && renderGuide(content, sourceId, practice),
+    [content, sourceId, practice]);
   useEffect(() => { if (content?.type === '.md' && at) document.getElementById(at)?.scrollIntoView(); }, [content, at]);
-  return <>{sourceChapter ? <a className="back" href={chapterURL(sourceChapter.id, practice, originStep)}>← 回到第 {sourceChapter.number} 章 · {sourceChapter.title}</a> : sourceTask ? <a className="back" href={`#/tasks/${sourceTask.id}`}>← 返回练习：{sourceTask.title}</a> : path === roadmapPath ? <a className="back" href="#/tasks/read-product">从第一课开始：查询商品 →</a> : path.startsWith('docs/concepts-') ? <a className="back" href="#/concepts">← 回到概念课</a> : <a className="back" href="#/tasks">← 全部课程</a>}<Notice message={error} />
+
+  let back = ['#/tasks', '全部课程'];
+  if (bookLink) back = bookLink;
+  else if (sourceTask) back = ['#/tasks/' + sourceTask.id, '返回练习 · ' + sourceTask.title];
+  else if (path === roadmapPath) back = ['#/tasks/read-product', '从第一课开始查询商品'];
+  else if (path.startsWith('docs/concepts-')) back = ['#/concepts', '回到概念课'];
+
+  return <div className="material-reader">
+    <a className="back" href={back[0]}>← {back[1]}</a>
+    <Notice message={error} />
     {content ? <article className="panel prose">{content.type === '.md' ? <div dangerouslySetInnerHTML={{ __html: html }} /> : <SourceGuide content={content} at={at} />}</article> : !error && <p role="status">正在读取学习材料…</p>}
-  </>;
+  </div>;
 }

@@ -198,3 +198,9 @@
 .order-flow summary { cursor: pointer; }
 .order-flow pre { white-space: pre-wrap; overflow-wrap: anywhere; }
 .order-flow .actions { margin: 14px 0 0; justify-content: space-between; }
+.order-flow { scroll-margin-top: 80px; }
+.order-flow details { margin: 10px 0; }
+.order-source-links { margin-top: 18px; padding-top: 16px; border-top: 1px solid #cddfde; }
+.order-source-links p { margin: 8px 0 12px; }
+.order-source-links > div { display: flex; gap: 8px; flex-wrap: wrap; }
+.order-source-links a { flex: 1 0 auto; text-align: center; }

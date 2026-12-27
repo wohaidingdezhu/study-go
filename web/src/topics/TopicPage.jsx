@@ -1,23 +1,24 @@
 import AccessLab from './AccessLab.jsx';
 import StockReplay from './StockReplay.jsx';
 import { Journey } from '../BookDiagram.jsx';
-import { chapterURL } from '../backend-book.js';
+import { bookOrigin, chapterURL } from '../backend-book.js';
 import { guideURL } from '../navigation.jsx';
 import OrderFlow from './OrderFlow.jsx';
 import { lessons, diagramFor } from './content.js';
 
-export default function TopicPage({ group, position, taskId }) {
+export default function TopicPage({ group, position, taskId, caseId, onCaseChange }) {
   const [step, name, english] = group.topics[position];
   const lesson = lessons[step];
   const { source, code, practice, task } = lesson;
   // 根据源码文本定位，行号随注释增减仍能找到。保留来源以便从源码一步回到专题。
-  const url = guideURL(source, 'line:' + code[0][0], 'basics-advanced/' + step, taskId);
+  const origin = bookOrigin('advanced', step, caseId);
+  const url = guideURL(source, 'line:' + code[0][0], origin, taskId);
   return <>
     <h1>{lesson.title}</h1>
     <p><strong>{name}（{english}）</strong> {lesson.meaning}</p>
     <p>{lesson.example}</p>
     <figure className="book-diagram"><Journey diagram={diagramFor(lesson)} /></figure>
-    {step === 'order-flow' && <OrderFlow />}
+    {step === 'order-flow' && <OrderFlow caseId={caseId} onCaseChange={onCaseChange} taskId={taskId} />}
     {lesson.demo && <AccessLab key={lesson.demo} step={lesson.demo} />}
     {step === 'mcp' && <StockReplay />}
     <h2>跟着项目读代码</h2>
@@ -29,7 +30,7 @@ export default function TopicPage({ group, position, taskId }) {
     {lesson.java && <details className="language-run">
       <summary>{lesson.java.label || '对照 Java 的写法'}</summary>
       <p>{lesson.java.note}</p>
-      <a className="subtle-link" href={guideURL(lesson.java.path, 'line:' + lesson.java.start, 'basics-advanced/' + step, taskId)}>定位到 Java 源码 ↗</a>
+      <a className="subtle-link" href={guideURL(lesson.java.path, 'line:' + lesson.java.start, origin, taskId)}>定位到 Java 源码 ↗</a>
       {lesson.java.run && <>
         <p>{lesson.java.run}</p>
         <pre><code>java {lesson.java.path}</code></pre>
@@ -42,9 +43,9 @@ export default function TopicPage({ group, position, taskId }) {
       <p>{practice[2]}</p>
     </details>}
     <div className="topic-related">
-      {group.id === 'orders' && <a className="subtle-link" href={guideURL('docs/order-architecture.md', '', 'basics-advanced/' + step, taskId)}>架构图与源码阅读顺序 →</a>}
+      {group.id === 'orders' && <a className="subtle-link" href={guideURL('docs/order-architecture.md', '', origin, taskId)}>架构图与源码阅读顺序 →</a>}
       {group.id === 'orders' && step !== 'order-flow' && <a className="subtle-link" href={chapterURL('advanced', taskId, 'order-flow')}>看 7 次请求回放 →</a>}
-      {lesson.demo && <a className="subtle-link" href={guideURL('labs/access/README.md', '', 'basics-advanced/' + step, taskId)}>联调工具与排错指南 →</a>}
+      {lesson.demo && <a className="subtle-link" href={guideURL('labs/access/README.md', '', origin, taskId)}>联调工具与排错指南 →</a>}
       {lesson.compare && <a className="subtle-link" href={chapterURL('advanced', taskId, lesson.compare[0])}>{lesson.compare[1]} ⇄</a>}
       {lesson.ref && <a className="subtle-link" href={lesson.ref[1]} target="_blank" rel="noreferrer">{lesson.ref[0]} ↗</a>}
       {task && <a className="subtle-link" href={'#/tasks/' + task[0]}>{task[1]} →</a>}

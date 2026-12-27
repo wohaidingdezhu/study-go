@@ -2,7 +2,7 @@ import { Suspense, useEffect, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import BackendBook, { ReaderTools } from './BackendBook.jsx';
 import StudyShell from './StudyShell.jsx';
-import { readingPosition } from './backend-book.js';
+import { chapterURL, readingPosition } from './backend-book.js';
 import { currentRoute, guideURL, lazyPage } from './navigation.jsx';
 import { draftStorageKey, loadDrafts } from './note-drafts.js';
 import './style.css';
@@ -36,8 +36,13 @@ function App() {
   }, [drafts]);
 
   const reading = route.page === 'basics' ? readingPosition(route) : null;
+  // 切换回放只替换当前地址，保留滚动位置。后退键仍然回到上一个页面。
+  function selectCase(caseId) {
+    history.replaceState(history.state, '', chapterURL(reading.chapter.id, reading.taskId, reading.step, caseId));
+    setRoute(currentRoute());
+  }
   return <StudyShell route={route} reading={reading} tools={reading && <ReaderTools reading={reading} />}>
-    {reading ? <BackendBook reading={reading} route={route} guideURL={guideURL} />
+    {reading ? <BackendBook onCaseChange={selectCase} reading={reading} route={route} guideURL={guideURL} />
       : <Suspense fallback={<p role="status" className="canvas">正在打开学习工作台…</p>}>
         <Workbench route={route} drafts={drafts} setDrafts={setDrafts} canRestore={canRestore} />
       </Suspense>}
