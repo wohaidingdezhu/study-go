@@ -103,7 +103,7 @@ func HTTPServer(addr string, store Store) *http.Server {
 		// 再读一次应该到达输入末尾（EOF），确保请求体里恰好只有一个 JSON 值。
 		productID, quantity := fields["productId"], fields["quantity"]
 		if err := decoder.Decode(new(any)); err != io.EOF || len(fields) != 2 ||
-			productID < 1 || quantity < 1 || quantity > 100 {
+			ValidateOrder(productID, quantity) != nil {
 			writeError(w, http.StatusBadRequest, "invalid_order")
 			return
 		}
@@ -168,6 +168,8 @@ func writeResult(ctx context.Context, w http.ResponseWriter, status int, value a
 	switch {
 	case err == nil:
 		writeJSON(w, status, value)
+	case errors.Is(err, ErrInvalidOrder):
+		writeError(w, http.StatusBadRequest, "invalid_order")
 	case errors.Is(err, ErrNotFound):
 		writeError(w, http.StatusNotFound, "not_found")
 	case errors.Is(err, ErrOutOfStock):

@@ -10,9 +10,10 @@ import (
 
 // 为常见业务失败定义固定的 error，HTTP 层可以用 errors.Is 识别并返回对应状态。
 var (
-	ErrNotFound    = errors.New("not found")
-	ErrOutOfStock  = errors.New("insufficient stock")
-	ErrKeyConflict = errors.New("idempotency key already used for another request")
+	ErrInvalidOrder = errors.New("invalid order")
+	ErrNotFound     = errors.New("not found")
+	ErrOutOfStock   = errors.New("insufficient stock")
+	ErrKeyConflict  = errors.New("idempotency key already used for another request")
 )
 
 // json 标签指定传输给客户端的字段名，例如 Go 的 ID 会输出为 JSON 的 id。
@@ -25,6 +26,15 @@ type Product struct {
 type Request struct {
 	ProductID int64 `json:"productId"`
 	Quantity  int   `json:"quantity"`
+}
+
+// ValidateOrder 只检查订单本身，不读库存。来自 HTTP、脚本或后台任务的订单共用这条规则。
+// 保持 int64 到校验结束，避免在 32 位平台上先把超大数量截断成一个小整数。
+func ValidateOrder(productID, quantity int64) error {
+	if productID < 1 || quantity < 1 || quantity > 100 {
+		return ErrInvalidOrder
+	}
+	return nil
 }
 
 type Order struct {
@@ -109,6 +119,10 @@ func (s *MemoryStore) ListOrders(_ context.Context, maxRows int, before int64) (
 }
 
 func (s *MemoryStore) Create(_ context.Context, key string, request Request) (Order, bool, error) {
+	// 直接调用也要校验。否则减去负数会让库存凭空增加。
+	if err := ValidateOrder(request.ProductID, int64(request.Quantity)); err != nil {
+		return Order{}, false, err
+	}
 	// 整段操作持有同一把锁，防止两个请求基于同一份库存或同一个幂等键同时创建订单。
 	// 临界区包含“检查后修改”整个过程。只锁住扣减时，两个请求可能已在锁外读到相同库存。
 	s.mu.Lock()

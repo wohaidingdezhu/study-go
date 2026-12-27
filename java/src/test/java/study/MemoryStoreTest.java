@@ -9,6 +9,22 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class MemoryStoreTest {
     @Test
+    void invalidInputCannotChangeStock() {
+        // 直接从业务代码下单也要守住数量范围，不能依赖网页或 HTTP 层。
+        for (int quantity : new int[]{-2, 0, 101}) {
+            var store = new MemoryStore();
+            var rejected = assertThrows(MemoryStore.Rejected.class,
+                    () -> store.create("same-key", new MemoryStore.Request(1, quantity)));
+            assertEquals("invalid_order", rejected.code);
+            assertEquals(5, store.product(1).stock());
+            var valid = store.create("same-key", new MemoryStore.Request(1, 2));
+            assertTrue(valid.created());
+            assertEquals(1, valid.order().id());
+        }
+        assertThrows(MemoryStore.Rejected.class, () -> new MemoryStore.Request(0, 1));
+    }
+
+    @Test
     void replaysAtZeroStock() {
         // 每个测试创建自己的存储，从库存 5 开始。
         var store = new MemoryStore();

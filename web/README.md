@@ -68,6 +68,7 @@ entry.jsx  监听地址变化，保留练习草稿
 | 登录与权限模拟 | [概念与源码](src/topics/access.js) · [身份切换](src/topics/AccessLab.jsx) · [请求结果](src/topics/access-result.js) · [真实浏览器实验](../labs/access/README.md) |
 | MCP 库存示例 | [四组请求与回复](src/topics/stock-calls.json) · [回放组件](src/topics/StockReplay.jsx) · [与本机服务比对](../scripts/test_agent_basics.py) |
 | SQL 示例与执行 | [SqlLesson.jsx](src/SqlLesson.jsx) · [sql-worker.js](src/sql-worker.js) |
+| HTTP 入门和七次请求回放 | [共用样例](../contracts/order-flow.json) · [请求格式](src/order-messages.js) · [三步入门](src/HttpOrderLesson.jsx) · [完整回放](src/topics/OrderFlow.jsx) |
 | 教材目录、正文和词典 | [backend-book.js](src/backend-book.js) · [backend-text.js](src/backend-text.js) · [glossary.js](src/glossary.js) |
 | 交互图解 | [图解组件](src/BookDiagram.jsx) · [消息方向和示例状态](src/diagram-data.js) · [窄屏样式](src/diagrams.css) |
 | 章首定义和练习开场 | [章首术语](src/chapter-terms.js)与词典共用定义和例子。[练习概念](src/practice-concepts.js)按任务编号查词，相关章节在教材目录里配置。 |
@@ -77,5 +78,7 @@ entry.jsx  监听地址变化，保留练习草稿
 | 任务、复习卡、选看视频 | [题库](../docs/study-deck.json) · [视频清单](../docs/agent-video-guide.md) |
 | 本机接口与静态进度 | [study_web.py](../scripts/study_web.py) · [pages.js](src/pages.js) |
 | 构建和回归检查 | [build.mjs](build.mjs) · [pages.test.mjs](pages.test.mjs) |
+
+专题组通过稳定的 id 供词典查找，调换组内小节顺序时无需修改词典。小节编号同时用于书签、源码返回和课程链接。修改订单回放要同时运行[两种语言的接口测试](../docs/order-architecture.md#自己验证)，确保显示的结果仍能由后端复现。
 
 任务编号关联已有笔记，复习卡编号关联复习时间。调整课程时保留原编号。修改后运行网页测试和两种构建，按[提交后发布](../docs/study-system.md#提交后发布)检查上线结果。

@@ -699,7 +699,10 @@ test('topic diagrams, reading positions, source anchors and related lessons stay
   const { diagramFor, lessons } = await import('./src/topics/content.js');
   const { readingPosition } = await import('./src/backend-book.js');
   const all = groups.flatMap(group => group.topics.map(([id]) => id));
-  assert.equal(all.length, 31);
+  assert.equal(all.length, 36);
+  assert.equal(new Set(groups.map(group => group.id)).size, groups.length);
+  const related = groups.flatMap(group => group.related);
+  assert.equal(new Set(related).size, related.length);
   assert.deepEqual(all.sort(), Object.keys(lessons).sort());
   for (const group of groups) {
     for (const chapter of group.related) assert.ok(textbook[chapter], chapter);
@@ -740,5 +743,28 @@ test('order access keeps browser visibility, identity and resource permissions d
       assert.equal(blocked.status, '网页读不到响应');
       assert.equal(blocked.request.startsWith('GET'), ['cookie', 'none'].includes(credential));
     }
+  }
+});
+
+test('intro examples and seven-step order replay share the verified HTTP messages', async () => {
+  const { requestText, responseText } = await import('./src/order-messages.js');
+  const flow = JSON.parse(await readFile(new URL('../contracts/order-flow.json', import.meta.url), 'utf8'));
+  assert.deepEqual(flow.map(step => step.id), [...Object.keys(orderTraces), 'replay', 'conflict', 'shortage', 'missing']);
+  const [, created, lookup, replay, conflict, shortage] = flow;
+  assert.equal(requestText(lookup), 'GET /orders/1');
+  assert.equal(requestText(created), requestText(replay));
+  assert.equal(responseText(created), responseText(replay));
+  assert.ok(responseText(created).startsWith('Location: /orders/1\n\n'));
+  assert.equal(conflict.status, shortage.status);
+  assert.notEqual(conflict.response.error, shortage.response.error);
+  assert.ok(flow.slice(1).every(step => step.stock === 3 && step.orders === 1));
+});
+
+test('old invalid-order source bookmarks still highlight the validation call', async () => {
+  for (const path of ['go/order/http.go', 'java/src/main/java/study/OrderServer.java']) {
+    const source = await readFile(new URL('../' + path, import.meta.url), 'utf8');
+    const match = locateOrderTrace(path, source, 'trace-invalid');
+    assert.ok(match && match.start < match.end, path);
+    assert.equal(locateOrderTrace(path, source, 'trace-lookup'), null);
   }
 });

@@ -15,6 +15,7 @@ import java.net.URI;
 import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
+import java.nio.file.Path;
 import java.time.Duration;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
@@ -48,6 +49,26 @@ class OrderHttpTest {
         if (client != null) client.close();
         if (server != null) server.stop(0);
         if (executor != null) executor.close();
+    }
+
+    @Test
+    void orderFlow() throws Exception {
+        // 由同一个服务依次接收所有请求。网页回放、Go 和 Java 使用同一份输入与预期结果。
+        var steps = JSON.readTree(Path.of("..", "contracts", "order-flow.json").toFile());
+        assertTrue(steps.isArray() && !steps.isEmpty());
+        for (var step : steps) {
+            String id = step.required("id").asText();
+            var response = call(step.required("method").asText(), step.required("path").asText(),
+                    step.path("key").asText(""), step.has("body") ? "application/json" : "",
+                    step.has("body") ? step.get("body").toString() : "");
+            assertEquals(step.required("response"), json(response, step.required("status").asInt()), id);
+            assertEquals(step.path("location").asText(""), response.headers().firstValue("Location").orElse(""), id);
+            // 独立读取库存和订单数，防止接口看起来成功但写入次数有误。
+            var stock = json(call("GET", "/products/1", "", "", ""), 200).required("stock");
+            var orders = json(call("GET", "/orders", "", "", ""), 200).required("items");
+            assertEquals(step.required("stock").asInt(), stock.asInt(), id);
+            assertEquals(step.required("orders").asInt(), orders.size(), id);
+        }
     }
 
     static Stream<Arguments> invalidOrders() {

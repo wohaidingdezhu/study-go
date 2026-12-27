@@ -55,3 +55,24 @@ func TestCreateCanRetryAfterOutOfStock(t *testing.T) {
 		t.Fatalf("stock after retry: stock=%d, err=%v; want stock=4 and no error", product.Stock, err)
 	}
 }
+
+// 直接调用存储，不经过 HTTP。脚本和后台任务也可能走这条路径。
+func TestInvalidInputCannotChangeStock(t *testing.T) {
+	ctx := context.Background()
+	for _, bad := range []order.Request{
+		{ProductID: 1, Quantity: -2}, {ProductID: 1, Quantity: 0},
+		{ProductID: 1, Quantity: 101}, {ProductID: 0, Quantity: 1},
+	} {
+		store := order.NewMemoryStore()
+		_, created, err := store.Create(ctx, "same-key", bad)
+		product, _ := store.Product(ctx, 1)
+		if created || !errors.Is(err, order.ErrInvalidOrder) || product.Stock != 5 {
+			t.Errorf("request=%+v created=%t err=%v stock=%d", bad, created, err, product.Stock)
+		}
+		// 失败不能占用订单号或幂等键。
+		value, fresh, err := store.Create(ctx, "same-key", order.Request{ProductID: 1, Quantity: 2})
+		if !fresh || value.ID != 1 || err != nil {
+			t.Errorf("after rejection: order=%+v created=%t err=%v", value, fresh, err)
+		}
+	}
+}

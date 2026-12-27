@@ -5,7 +5,7 @@ import { searchTerms } from './glossary.js';
 // 只显示定义和项目例子，关闭对话框后保留刚才的阅读位置。
 export default function BookDictionary({ terms: chapterTerms, group }) {
   // 专题沿用词典里的同一份解释，优先列出当前方向的术语。
-  const terms = group ? topicTerms(group.topics[0][0]) : chapterTerms;
+  const terms = group ? topicTerms(group.id) : chapterTerms;
   const [query, setQuery] = useState('');
   // 点“表”时直接看本章的表，避免同时列出“映射表”等含有同一个字的词条。
   const term = terms.find(([name]) => name === query.trim());

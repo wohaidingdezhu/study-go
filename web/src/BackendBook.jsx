@@ -104,11 +104,11 @@ export default function BackendBook({ reading, route, guideURL }) {
         </select>
       </label>}
       {step ? <Suspense fallback={<p role="status">正在打开图解…</p>}>
-        {topics ? <TopicPage step={step} taskId={taskId} /> : sql ? <SqlLesson step={step} /> : <LanguageLesson language={chapter.id} step={step} taskId={taskId} />}
+        {topics ? <TopicPage group={group} position={position} taskId={taskId} /> : sql ? <SqlLesson step={step} /> : <LanguageLesson language={chapter.id} step={step} taskId={taskId} />}
       </Suspense> : <>
         <h1>{title}</h1>
         {topics && <p>{lead}</p>}
-        {topics && <div className="topic-index">{groups.map(item => <TopicLinks key={item.title} group={item} taskId={taskId} />)}</div>}
+        {topics && <div className="topic-index">{groups.map(item => <TopicLinks key={item.id} group={item} taskId={taskId} />)}</div>}
         <BookDiagram topic={chapter.id} tables={tables} />
         {sql && <a className="subtle-link" href={link(1)}>读懂这张表了，看看第一条 SQL →</a>}
         <ChapterIntroduction terms={chapterTerms[chapter.id]} />

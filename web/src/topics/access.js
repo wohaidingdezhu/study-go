@@ -65,6 +65,8 @@ export const access = {
     ],
     source, demo: 'permissions',
     java: {
+      label: '对照 Java 的权限判断',
+      run: '用 JDK 21 在项目根目录运行，依次看到 401、200、403、200。',
       path: 'java/src/main/java/study/OrderAccess.java',
       start: 'static int readStatus(User user, Order order) {',
       note: '只看身份核对之后的判断。user 为 null 时没有有效身份。Java 用 equals 比较账号内容，再用枚举 Role.STAFF 判断店员角色。',

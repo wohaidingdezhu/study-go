@@ -185,3 +185,16 @@
 .access-result code { white-space: normal; overflow-wrap: anywhere; font-size: 14px; }
 .access-result strong { padding-top: 8px; border-top: 1px solid #cddfde; color: #165a51; }
 .access-lab small { display: block; line-height: 1.6; color: #435f5d; }
+
+/* 订单回放中的请求和响应在宽屏并排，手机按发送顺序从上往下读。 */
+.order-flow { background: #f2f8f8; border: 1px solid #cddfde; border-radius: 15px; padding: 16px; margin: 22px 0; color: #153d44; }
+.order-flow h2 { margin-top: 0; }
+.order-flow select { display: block; width: 100%; font: inherit; font-size: 16px; background: white; color: inherit; padding: 10px; border: 1px solid #adc7c5; border-radius: 8px; }
+.order-call { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 236px), 1fr)); gap: 10px; margin: 14px 0; }
+.order-call > div { background: white; border-radius: 10px; padding: 12px; font-size: 14px; display: grid; gap: 5px; align-content: start; overflow-wrap: anywhere; }
+.order-call small { font-size: 14px; color: #45675c; }
+.order-call code { white-space: normal; font-weight: 700; }
+.order-facts { display: flex; flex-wrap: wrap; gap: 6px 20px; color: #165a51; }
+.order-flow summary { cursor: pointer; }
+.order-flow pre { white-space: pre-wrap; overflow-wrap: anywhere; }
+.order-flow .actions { margin: 14px 0 0; justify-content: space-between; }

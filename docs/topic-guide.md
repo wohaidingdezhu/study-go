@@ -26,6 +26,10 @@ python3 labs/agent-basics/memory.py
 
 第一个程序展示本地只读 MCP 子集。先初始化，再发现工具、查商品。外层编号 13 把请求和回复配成一对，里面的商品号 2 查到 0 支铅笔。999 查不到记录，abc 在执行前被拒绝。去掉 `--demo` 后程序会等标准输入中的协议消息，按 Ctrl+C 退出。第二个程序使用临时 SQLite 文件。重连后甲仍希望简短回答，乙使用默认风格。演示结束后临时文件会清理。这两个小程序独立运行，未接入订单库或线上 Agent。
 
+## 一笔订单的后端代码
+
+先读[后端分层](https://wohaidingdezhu.github.io/study-go/#/basics/advanced?at=layers)，再依次打开日志中间件、业务校验、存储接口、接口契约。每一节都能跳到 Go 和 Java 的对应源码。第一次阅读只找买 2 本时从 5 减到 3 的那一行。第二次打开[七次请求回放](https://wohaidingdezhu.github.io/study-go/#/basics/advanced?at=order-flow)，对照第 5 步和第 6 步的两个 409。详见[订单架构与验证方式](order-architecture.md)。
+
 ## 为什么登录成功后还看不到订单
 
 读过[请求与响应](https://wohaidingdezhu.github.io/study-go/#/basics/http)就能打开[登录与查订单图解](https://wohaidingdezhu.github.io/study-go/#/basics/advanced?at=login)。先看登录时怎样确认身份，再看下一次请求如何用会话找回这个身份。保持订单 101 不变，依次用小林、小周和店员三个身份查询。

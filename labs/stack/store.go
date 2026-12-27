@@ -126,6 +126,10 @@ func (s *orderStore) ListOrders(ctx context.Context, maxRows int, before int64) 
 }
 
 func (s *orderStore) Create(ctx context.Context, key string, request order.Request) (order.Order, bool, error) {
+	// 与内存版共用规则。非法数量在取得数据库连接前就能被拒绝。
+	if err := order.ValidateOrder(request.ProductID, int64(request.Quantity)); err != nil {
+		return order.Order{}, false, err
+	}
 	// 事务将订单、库存与 outbox 作为一组提交。任何一步失败，前面未提交的写入一起撤销。
 	// PostgreSQL 的 READ COMMITTED 让每条语句读取该语句开始时已提交的数据。
 	// 并发冲突可能让语句等待，下一条语句随后可以读到先完成事务提交的幂等结果。

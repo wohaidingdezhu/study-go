@@ -182,12 +182,11 @@ public class OrderServer {
         if (request == null) {
             throw new MemoryStore.Rejected(400, "invalid_order");
         }
-        // Jackson 把请求变成 JSON 树。先校验字段与数值范围，再构造业务用的 Request。
+        // HTTP 层检查字段、整数类型和表示范围。商品号和数量的业务规则由 Request 构造器统一检查。
         var product = request.path("productId");
         var quantity = request.path("quantity");
         if (request.size() != 2 || !product.isIntegralNumber() || !product.canConvertToLong()
-                || product.longValue() < 1 || !quantity.isIntegralNumber() || !quantity.canConvertToInt()
-                || quantity.intValue() < 1 || quantity.intValue() > 100) {
+                || !quantity.isIntegralNumber() || !quantity.canConvertToInt()) {
             throw new MemoryStore.Rejected(400, "invalid_order");
         }
         // Location 指向可查询的订单。三元表达式在新建时选 201，重试时选 200。

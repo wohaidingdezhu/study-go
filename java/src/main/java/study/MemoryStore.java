@@ -10,7 +10,14 @@ final class MemoryStore {
     // record 自动提供构造器、字段访问器和按值比较，适合表示接口中的数据。
     // 本例各字段都是数值或 String，创建后通过新 record 表达更新，可对照 Go 的结构体值。
     record Product(long id, String name, int stock) {}
-    record Request(long productId, int quantity) {}
+    record Request(long productId, int quantity) {
+        // record 的紧凑构造器会在创建对象时执行。HTTP 和直接调用都要遵守数量范围。
+        Request {
+            if (productId < 1 || quantity < 1 || quantity > 100) {
+                throw new Rejected(400, "invalid_order");
+            }
+        }
+    }
     record Order(long id, long productId, int quantity) {}
     record Creation(Order order, boolean created) {}
 
