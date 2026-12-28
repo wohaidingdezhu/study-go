@@ -130,6 +130,10 @@ export default function BackendBook({ reading, route, guideURL, onCaseChange }) 
         </section>)}
         <p className="book-summary"><strong>记住这一点</strong>{takeaway}</p>
       </>}
+      {(['transaction', 'retry'].includes(chapter.id) || (sql && step === 'rollback')) &&
+        <a className="book-demo subtle-link" href={chapterURL('advanced', taskId, 'order-state', step === 'rollback' ? 'fault' : null)}>
+          动手试一笔订单 · 取消两次，库存会多加吗？ →
+        </a>}
       {!topics && group && (!step || index === steps.length - 1) && <details className="topic-more">
         <summary>继续深入 · {group.title} 的 {group.topics.length} 个专题</summary>
         <TopicLinks group={group} taskId={taskId} />

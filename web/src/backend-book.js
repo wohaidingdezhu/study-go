@@ -1,5 +1,6 @@
 import { advancedSteps } from './topics/catalog.js';
 import { sqlSteps } from './sql-course.js';
+import { validActions } from './order-life.js';
 
 // 章节按稳定的英文标识保存。调整顺序后，旧书签仍然指向同一节课。
 export const chapters = [
@@ -49,6 +50,9 @@ export const orderCases = ['invalid', 'created', 'lookup', 'replay', 'conflict',
 function readingCase(id, step, caseId) {
   // 同一个 case 参数按章节验证，防止订单回放和 Go 改动示例串到一起。
   if (videoPart(id, step)) return caseId === 'change' ? caseId : null;
+  if (id === 'advanced' && step === 'order-state') {
+    return typeof caseId === 'string' && validActions(caseId.split('.')) ? caseId : null;
+  }
   return id === 'advanced' && step === 'order-flow' && orderCases.includes(caseId) ? caseId : null;
 }
 
@@ -82,6 +86,9 @@ export function bookReturn(source, practice) {
   const [origin, step, caseId] = (source || '').split('/');
   const chapter = chapters.find(item => origin === 'basics-' + item.id);
   if (!chapter) return null;
+  if (chapter.id === 'advanced' && step === 'order-state') {
+    return [chapterURL(chapter.id, practice, step, caseId), '回到订单状态实验'];
+  }
   const number = orderCases.indexOf(readingCase(chapter.id, step, caseId)) + 1;
   const part = videoPart(chapter.id, step);
   if (part) return [chapterURL(chapter.id, practice, step, caseId), '回到 Go 跟学 · 第 ' + part + ' 集'];

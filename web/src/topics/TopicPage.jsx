@@ -5,6 +5,7 @@ import { bookOrigin, chapterURL } from '../backend-book.js';
 import { guideURL } from '../navigation.jsx';
 import ShopReplay from './ShopReplay.jsx';
 import OrderFlow from './OrderFlow.jsx';
+import OrderLife from './OrderLife.jsx';
 import { lessons, diagramFor } from './content.js';
 
 export default function TopicPage({ group, position, taskId, caseId, onCaseChange }) {
@@ -25,6 +26,7 @@ export default function TopicPage({ group, position, taskId, caseId, onCaseChang
     <figure className="book-diagram"><Journey diagram={diagramFor(lesson)} /></figure>
     {['shop-stream', 'shop-tool', 'shop-rag'].includes(step) && <ShopReplay key={step} lesson={step} />}
     {step === 'order-flow' && <OrderFlow caseId={caseId} onCaseChange={onCaseChange} taskId={taskId} />}
+    {step === 'order-state' && <OrderLife caseId={caseId} onCaseChange={onCaseChange} />}
     {lesson.demo && <AccessLab key={lesson.demo} step={lesson.demo} />}
     {step === 'mcp' && <StockReplay />}
     <h2>跟着项目读代码</h2>
@@ -49,6 +51,12 @@ export default function TopicPage({ group, position, taskId, caseId, onCaseChang
       <p>{practice[2]}</p>
     </details>}
     <div className="topic-related">
+      {['shop-tool', 'tool-call', 'permissions', 'locking'].includes(step) &&
+        <a className="subtle-link" href={chapterURL('advanced', taskId, 'order-state')}>动手试试 · 谁能取消订单？ →</a>}
+      {step === 'order-transaction' && <>
+        <a className="subtle-link" href={chapterURL('advanced', taskId, 'order-state', 'fault')}>回到实验看一次回滚 →</a>
+        <a className="subtle-link" href={guideURL('labs/stack/orderlife/README.md', '', origin, taskId)}>运行 PostgreSQL 实验与排错 →</a>
+      </>}
       {group.id === 'agent' && <a className="subtle-link" href={chapterURL('advanced', taskId, 'shop-model')}>把这些概念串成一个文具店助手 →</a>}
       {group.id === 'shop' && <a className="subtle-link" href={guideURL('go/cmd/ai-shop/README.md', '', origin, taskId)}>本机运行、模型配置与排错 →</a>}
       {group.id === 'orders' && <a className="subtle-link" href={guideURL('docs/order-architecture.md', '', origin, taskId)}>架构图与源码阅读顺序 →</a>}

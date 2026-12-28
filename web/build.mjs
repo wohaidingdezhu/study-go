@@ -21,6 +21,7 @@ const samples = pages ? retrievalExamples(JSON.parse(replay)) : JSON.parse(await
 
 // SQL 课单独加载 SQLite。使用自带引擎的 JS 版本，兼容本地服务器和 Pages 子目录。
 const worker = await build({
+  loader: { '.sql': 'text' },
   entryPoints: ['src/sql-worker.js'], bundle: true, format: 'iife', minify: true,
   charset: 'utf8', outdir: `${output}/assets`, entryNames: 'chunk-[hash]', metafile: true,
   // sql.js 同时支持 Node，浏览器不会走使用这些模块的分支。

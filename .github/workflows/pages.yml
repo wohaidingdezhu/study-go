@@ -45,6 +45,19 @@ jobs:
       - name: 运行 Java 测试
         run: mvn --batch-mode --no-transfer-progress -f java/pom.xml test
 
+  orderlife:
+    name: 验证 PostgreSQL 取消、回滚与并发
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-go@v6
+        with:
+          go-version-file: labs/stack/go.mod
+          cache-dependency-path: labs/stack/go.sum
+      - name: 在独立的 PostgreSQL 16 实例中运行订单测试
+        run: bash labs/stack/orderlife/check.sh
+
   build:
     name: 检查进阶实验并构建工作台
     runs-on: ubuntu-latest
@@ -77,7 +90,7 @@ jobs:
 
   deploy:
     name: 发布并核对线上版本
-    needs: [go, java, build]
+    needs: [go, java, orderlife, build]
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     permissions:

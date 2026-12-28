@@ -71,3 +71,9 @@ mvn -f java/pom.xml -Dtest=OrderHttpTest#orderFlow test
 预期 7 次请求依次得到 400、201、200、200、409、409、404。最终库存 3，订单 1 笔。Go 会打印每一步的库存和订单数，Java 会自动断言并报告 BUILD SUCCESS。
 
 网页从[共用样例](https://github.com/wohaidingdezhu/study-go/blob/main/contracts/order-flow.json)读取固定数据。[Go 测试](../go/order/flow_test.go)和 [Java 测试](../java/src/test/java/study/OrderHttpTest.java)逐条核对响应、Location、库存和订单数。验证覆盖两个内存版。实际数据库提交、消息投递和通知落库请继续看[跟踪一笔订单](07-trace-an-order.md)。
+
+## 下单之后，取消两次会发生什么
+
+在[订单状态实验](https://wohaidingdezhu.github.io/study-go/#/basics/advanced?at=order-state)继续使用这组数字。独立实验表增加了用户编号和状态，不改变前面 Go 和 Java 的接口。先试「本人取消」两次，看第二次的 WHERE 为什么匹配不到订单。再从头试「回补失败」，看订单能否一起恢复。
+
+[并发与事务图解](https://wohaidingdezhu.github.io/study-go/#/basics/advanced?at=order-transaction)把两次更新放到同一事务。网页用 SQLite 顺序执行，想让两次操作同时发起，按 [Go 与 PostgreSQL 实验说明](../labs/stack/orderlife/README.md)运行。

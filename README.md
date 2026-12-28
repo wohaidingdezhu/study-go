@@ -12,6 +12,8 @@
 
 **想亲手做 AI 全栈应用**　从[文具店助手第一课](https://wohaidingdezhu.github.io/study-go/#/basics/advanced?at=shop-model)开始。按五节图解学模型接入、流式回答、只读工具、手册检索和评估交付。[本机运行指南](go/cmd/ai-shop/README.md)提供 Go 演示和可选的本机模型配置。
 
+**取消订单时发生了什么**　打开[订单状态实验](https://wohaidingdezhu.github.io/study-go/#/basics/advanced?at=order-state)，点两次「本人取消」，再从头试「回补失败」。网页直接运行 SQLite。读完[事务图解](https://wohaidingdezhu.github.io/study-go/#/basics/advanced?at=order-transaction)，可以在本机运行 [Go 和 PostgreSQL 并发实验](labs/stack/orderlife/README.md)。
+
 ## 先看图，想动手时再练
 
 **第一次学编程**　选 [Java 入门](https://wohaidingdezhu.github.io/study-go/#/basics/java) 或 [Go 入门](https://wohaidingdezhu.github.io/study-go/#/basics/go)，两条路线各有 9 步，先学一门就能跟上。读图时点「对照」可以切到另一门语言的同一个例子。第 7 步试试在[按编号查找](https://wohaidingdezhu.github.io/study-go/#/basics/java?at=lookup)中切换 2 和 999。第 9 步再读订单服务，跟着商品号看 HTTP 响应。

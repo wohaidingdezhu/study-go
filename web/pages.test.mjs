@@ -702,7 +702,7 @@ test('topic diagrams, reading positions, source anchors and related lessons stay
   const { diagramFor, lessons } = await import('./src/topics/content.js');
   const { readingPosition } = await import('./src/backend-book.js');
   const all = groups.flatMap(group => group.topics.map(([id]) => id));
-  assert.equal(all.length, 41);
+  assert.equal(all.length, 43);
   assert.equal(new Set(groups.map(group => group.id)).size, groups.length);
   const related = groups.flatMap(group => group.related);
   assert.equal(new Set(related).size, related.length);
@@ -890,4 +890,38 @@ test('Go changed version survives source navigation and resumes independently of
     if (previous) Object.defineProperty(globalThis, 'localStorage', previous);
     else delete globalThis.localStorage;
   }
+});
+
+test('order lab runs the same conditional writes as PostgreSQL and rolls back a failed restock', async () => {
+  const { default: init } = await import('sql.js/dist/sql-wasm-inline.js');
+  const { runOrderLab } = await import('./src/order-life-sql.js');
+  const SQL = await init();
+  const statements = {};
+  for (const file of ['setup', 'change', 'restore']) {
+    statements[file] = await readFile(new URL('../labs/stack/orderlife/' + file + '.sql', import.meta.url), 'utf8');
+  }
+  const run = (...steps) => runOrderLab(SQL, steps, statements)
+    .map(({ result, status, stock }) => [result || 'start', status, stock].join('/'));
+  assert.deepEqual(run('suggest', 'other', 'fault', 'cancel', 'cancel', 'pay'), [
+    'start/pending/3', 'proposal/pending/3', 'unchanged/pending/3', 'rollback/pending/3',
+    'committed/cancelled/5', 'unchanged/cancelled/5', 'unchanged/cancelled/5',
+  ]);
+  assert.deepEqual(run('pay', 'cancel', 'pay', 'fault'), [
+    'start/pending/3', 'committed/paid/3', 'unchanged/paid/3', 'unchanged/paid/3', 'unchanged/paid/3',
+  ]);
+  assert.throws(() => run('constructor'));
+  assert.throws(() => run(...Array(13).fill('cancel')));
+});
+
+test('order state bookmarks only accept a bounded sequence of lesson actions', async () => {
+  const { readingPosition } = await import('./src/backend-book.js');
+  const route = { detail: 'advanced', at: 'order-state', from: 'http' };
+  const sequence = 'fault.cancel.cancel';
+  assert.equal(readingPosition({ ...route, caseId: sequence }).caseId, sequence);
+  assert.deepEqual(bookReturn(bookOrigin('advanced', 'order-state', sequence), 'http'),
+    ['#/basics/advanced?from=http&at=order-state&case=fault.cancel.cancel', '回到订单状态实验']);
+  for (const caseId of ['cancel..pay', 'conflict', '__proto__', 'pay.bad', 'pay.'.repeat(12) + 'pay']) {
+    assert.equal(readingPosition({ ...route, caseId }).caseId, null);
+  }
+  assert.equal(chapterURL('advanced', null, 'order-flow', sequence), '#/basics/advanced?at=order-flow');
 });

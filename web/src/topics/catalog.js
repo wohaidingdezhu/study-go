@@ -21,6 +21,8 @@ export const groups = [
     ['validation', '业务校验与数据传输对象', 'Validation · DTO'],
     ['store-interface', '存储接口与依赖注入', 'Store · Dependency injection'],
     ['order-flow', '接口契约与错误响应', 'API contract · Error code'],
+    ['order-state', '订单状态机与库存回补', 'State machine · Conditional update'],
+    ['order-transaction', '事务回滚与并发取消', 'Rollback · Read committed'],
   ] },
   { id: 'access', title: '登录、权限与跨域', intro: '同一笔订单，为什么有人看得到，有人看不到？', related: ['http', 'address', 'json'], topics: [
     ['login', '登录与身份认证', 'Login · Authentication'],
