@@ -8,7 +8,7 @@
 
 **跟 B 站学 Go**　打开[34 集视频跟学](https://wohaidingdezhu.github.io/study-go/#/basics/go?at=p01)。按枫枫讲Go语言《8小时带你快速入门Go语言》的分集顺序，每集都有原创图解、中文注释和可运行示例。试试[第 13 集 · 改一处，看结果](https://wohaidingdezhu.github.io/study-go/#/basics/go?at=p13&case=change)，比较接住和忽略函数返回值的差别。[阶段路线与运行说明](go/cmd/go-course/README.md)
 
-**想先学 AI Agent**　读完[模型和上下文](https://wohaidingdezhu.github.io/study-go/#/basics/model)，打开侧栏里的[专题图解](https://wohaidingdezhu.github.io/study-go/#/basics/advanced)。先读「模型调用」和「工具调用与授权」。再用 [MCP 工具回放](https://wohaidingdezhu.github.io/study-go/#/basics/advanced?at=mcp)对比 2 号和 999 号。看懂工具回复以后，再看对应的代码。[专题阅读顺序与本机实验](docs/topic-guide.md)
+**想先学 AI Agent**　读完[模型和上下文](https://wohaidingdezhu.github.io/study-go/#/basics/model)，打开侧栏里的[专题图解](https://wohaidingdezhu.github.io/study-go/#/basics/advanced)。先读「模型调用」和「工具调用与授权」。接着在[人工确认实验](https://wohaidingdezhu.github.io/study-go/#/basics/advanced?at=agent-approval)里试试付款后再同意取消，比较用户决定和实际执行结果。再用 [MCP 工具回放](https://wohaidingdezhu.github.io/study-go/#/basics/advanced?at=mcp)对比 2 号和 999 号。看懂工具回复以后，再看对应的代码。[专题阅读顺序与本机实验](docs/topic-guide.md)
 
 **想亲手做 AI 全栈应用**　从[文具店助手第一课](https://wohaidingdezhu.github.io/study-go/#/basics/advanced?at=shop-model)开始。按五节图解学模型接入、流式回答、只读工具、手册检索和评估交付。[本机运行指南](go/cmd/ai-shop/README.md)提供 Go 演示和可选的本机模型配置。
 

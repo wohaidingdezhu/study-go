@@ -1,6 +1,6 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useOrderReplay } from './useOrderReplay.js';
+import { chapterURL } from '../backend-book.js';
 import { actions, maxActions } from '../order-life.js';
-import { useSqlWorker } from '../useSqlWorker.js';
 
 const names = { pending: '待付款', paid: '已付款', cancelled: '已取消' };
 
@@ -39,22 +39,10 @@ function Trace({ current, change, restore }) {
   </details>;
 }
 
-export default function OrderLife({ caseId, onCaseChange }) {
-  const [retry, setRetry] = useState(0);
-  const request = useMemo(() => ({ steps: caseId ? caseId.split('.') : [] }), [caseId, retry]);
-  const { busy, response } = useSqlWorker(request);
-  const lab = useRef(null);
-  const initial = useRef(caseId);
-  useEffect(() => {
-    if (initial.current) lab.current?.scrollIntoView();
-  }, []);
-  const { steps } = request;
-  const history = response?.results;
-  const current = history?.at(-1);
+export default function OrderLife({ caseId, onCaseChange, taskId }) {
+  const { lab, busy, response, history, current, steps, full, play, retry } = useOrderReplay(caseId, onCaseChange);
   const before = history?.at(-2) || current;
   const [headline, note] = current ? explain(current) : [];
-  const full = steps.length >= maxActions;
-  const play = list => onCaseChange(list.join('.') || null);
 
   return <section className="order-flow life-lab" ref={lab} aria-label="订单状态实验">
     <h2>动手试一笔订单</h2>
@@ -68,9 +56,12 @@ export default function OrderLife({ caseId, onCaseChange }) {
           <div><small>可售库存</small><strong>{current.action ? before.stock : 5} → {current.stock} 本</strong></div>
         </div>
         <div className="life-note"><strong>{headline}</strong><p>{note}</p></div>
+        {current.result === 'proposal' && <a className="subtle-link" href={chapterURL('advanced', taskId, 'agent-approval')}>
+          用独立的待付款订单试一次人工确认 →
+        </a>}
       </>}
       {busy && !current && <p>正在打开临时数据库…</p>}
-      {!busy && response.error && <p role="alert">{response.error} <button className="btn" onClick={() => setRetry(n => n + 1)}>重试</button></p>}
+      {!busy && response.error && <p role="alert">{response.error} <button className="btn" onClick={retry}>重试</button></p>}
     </div>
     <div className="life-actions">{Object.entries(actions).map(([id, label]) =>
       <button key={id} className={'btn' + (id === 'cancel' ? ' primary' : '')}

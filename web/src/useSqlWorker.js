@@ -14,7 +14,7 @@ export function useSqlWorker(request) {
       worker.onmessage = ({ data }) => finish(data);
       worker.onerror = () => finish({ error: 'SQLite 加载失败，请检查网络并重试。' });
       timer = setTimeout(() => finish({ error: '等待超过 15 秒，请检查网络或简化查询。' }), 15000);
-      worker.postMessage(request.steps ? { steps: request.steps } : request.text);
+      worker.postMessage(request.steps ? { steps: request.steps, approval: request.approval } : request.text);
     } catch { finish({ error: '浏览器未能启动 SQLite。请刷新页面重试。' }); }
     return stop;
   }, [request]);

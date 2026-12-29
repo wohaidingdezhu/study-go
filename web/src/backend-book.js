@@ -50,8 +50,8 @@ export const orderCases = ['invalid', 'created', 'lookup', 'replay', 'conflict',
 function readingCase(id, step, caseId) {
   // 同一个 case 参数按章节验证，防止订单回放和 Go 改动示例串到一起。
   if (videoPart(id, step)) return caseId === 'change' ? caseId : null;
-  if (id === 'advanced' && step === 'order-state') {
-    return typeof caseId === 'string' && validActions(caseId.split('.')) ? caseId : null;
+  if (id === 'advanced' && (step === 'order-state' || step === 'agent-approval')) {
+    return typeof caseId === 'string' && validActions(caseId.split('.'), step === 'agent-approval') ? caseId : null;
   }
   return id === 'advanced' && step === 'order-flow' && orderCases.includes(caseId) ? caseId : null;
 }
@@ -88,6 +88,9 @@ export function bookReturn(source, practice) {
   if (!chapter) return null;
   if (chapter.id === 'advanced' && step === 'order-state') {
     return [chapterURL(chapter.id, practice, step, caseId), '回到订单状态实验'];
+  }
+  if (chapter.id === 'advanced' && step === 'agent-approval') {
+    return [chapterURL(chapter.id, practice, step, caseId), '回到助手确认实验'];
   }
   const number = orderCases.indexOf(readingCase(chapter.id, step, caseId)) + 1;
   const part = videoPart(chapter.id, step);

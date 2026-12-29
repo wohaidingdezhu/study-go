@@ -6,6 +6,7 @@ import { guideURL } from '../navigation.jsx';
 import ShopReplay from './ShopReplay.jsx';
 import OrderFlow from './OrderFlow.jsx';
 import OrderLife from './OrderLife.jsx';
+import AgentApproval from './AgentApproval.jsx';
 import { lessons, diagramFor } from './content.js';
 
 export default function TopicPage({ group, position, taskId, caseId, onCaseChange }) {
@@ -26,7 +27,8 @@ export default function TopicPage({ group, position, taskId, caseId, onCaseChang
     <figure className="book-diagram"><Journey diagram={diagramFor(lesson)} /></figure>
     {['shop-stream', 'shop-tool', 'shop-rag'].includes(step) && <ShopReplay key={step} lesson={step} />}
     {step === 'order-flow' && <OrderFlow caseId={caseId} onCaseChange={onCaseChange} taskId={taskId} />}
-    {step === 'order-state' && <OrderLife caseId={caseId} onCaseChange={onCaseChange} />}
+    {step === 'order-state' && <OrderLife caseId={caseId} onCaseChange={onCaseChange} taskId={taskId} />}
+    {step === 'agent-approval' && <AgentApproval caseId={caseId} onCaseChange={onCaseChange} />}
     {lesson.demo && <AccessLab key={lesson.demo} step={lesson.demo} />}
     {step === 'mcp' && <StockReplay />}
     <h2>跟着项目读代码</h2>
@@ -51,6 +53,11 @@ export default function TopicPage({ group, position, taskId, caseId, onCaseChang
       <p>{practice[2]}</p>
     </details>}
     <div className="topic-related">
+      {step === 'shop-tool' && <a className="subtle-link" href={chapterURL('advanced', taskId, 'agent-approval')}>从查库存到申请取消 · 人工确认 →</a>}
+      {step === 'agent-approval' && <>
+        <a className="subtle-link" href={chapterURL('advanced', taskId, 'order-state')}>看懂订单状态与回补 →</a>
+        <a className="subtle-link" href={guideURL('labs/stack/orderlife/README.md', '', origin, taskId)}>运行 Go 和 PostgreSQL 实验 →</a>
+      </>}
       {['shop-tool', 'tool-call', 'permissions', 'locking'].includes(step) &&
         <a className="subtle-link" href={chapterURL('advanced', taskId, 'order-state')}>动手试试 · 谁能取消订单？ →</a>}
       {step === 'order-transaction' && <>

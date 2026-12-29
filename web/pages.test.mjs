@@ -702,7 +702,7 @@ test('topic diagrams, reading positions, source anchors and related lessons stay
   const { diagramFor, lessons } = await import('./src/topics/content.js');
   const { readingPosition } = await import('./src/backend-book.js');
   const all = groups.flatMap(group => group.topics.map(([id]) => id));
-  assert.equal(all.length, 43);
+  assert.equal(all.length, 44);
   assert.equal(new Set(groups.map(group => group.id)).size, groups.length);
   const related = groups.flatMap(group => group.related);
   assert.equal(new Set(related).size, related.length);
@@ -924,4 +924,36 @@ test('order state bookmarks only accept a bounded sequence of lesson actions', a
     assert.equal(readingPosition({ ...route, caseId }).caseId, null);
   }
   assert.equal(chapterURL('advanced', null, 'order-flow', sequence), '#/basics/advanced?at=order-flow');
+});
+
+test('approval decisions, tool effects and stock stay separate when replaying SQLite', async () => {
+  const { default: init } = await import('sql.js/dist/sql-wasm-inline.js');
+  const { runOrderLab } = await import('./src/order-life-sql.js');
+  const SQL = await init();
+  const statements = {};
+  for (const file of ['setup', 'change', 'restore', 'decide', 'executed']) {
+    statements[file] = await readFile(new URL('../labs/stack/orderlife/' + file + '.sql', import.meta.url), 'utf8');
+  }
+  const run = (...steps) => runOrderLab(SQL, steps, statements, true)
+    .map(({ result, decision, executed, status, stock }) => [result || 'start', decision, executed, status, stock].join('/'));
+  assert.deepEqual(run('stranger', 'fail', 'approve', 'approve', 'pay'), [
+    'start/waiting/0/pending/3', 'ignored/waiting/0/pending/3', 'rollback/waiting/0/pending/3',
+    'executed/approved/1/cancelled/5', 'ignored/approved/1/cancelled/5', 'unchanged/approved/1/cancelled/5',
+  ]);
+  assert.deepEqual(run('pay', 'approve', 'decline'), [
+    'start/waiting/0/pending/3', 'committed/waiting/0/paid/3',
+    'stale/approved/0/paid/3', 'ignored/approved/0/paid/3',
+  ]);
+  assert.deepEqual(run('decline', 'approve').slice(1), ['declined/declined/0/pending/3', 'ignored/declined/0/pending/3']);
+  assert.throws(() => run('cancel'));
+  assert.throws(() => runOrderLab(SQL, ['approve'], statements));
+});
+
+test('approval bookmarks restore decisions without accepting direct cancellation', () => {
+  const link = bookOrigin('advanced', 'agent-approval', 'pay.approve');
+  assert.deepEqual(bookReturn(link, 'http'), [
+    '#/basics/advanced?from=http&at=agent-approval&case=pay.approve', '回到助手确认实验',
+  ]);
+  assert.equal(chapterURL('advanced', null, 'agent-approval', 'cancel'), '#/basics/advanced?at=agent-approval');
+  assert.equal(chapterURL('advanced', null, 'order-state', 'approve'), '#/basics/advanced?at=order-state');
 });

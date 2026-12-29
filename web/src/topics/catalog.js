@@ -3,6 +3,7 @@ export const groups = [
   { id: 'agent', title: 'AI Agent', intro: '从顾客提问到工具返回，再到中断后继续。', related: ['model', 'agent-intro', 'agent'], topics: [
     ['model-call', '模型调用', 'Model API · LLM'],
     ['tool-call', '工具调用与授权', 'Tool calling'],
+    ['agent-approval', '写工具与人工确认', 'Human in the loop · Tool approval'],
     ['rag', 'RAG 检索增强生成', 'RAG · Retrieval augmented generation'],
     ['mcp', 'MCP 工具发现与调用', 'MCP · Model Context Protocol'],
     ['memory', '短期与长期记忆', 'Memory · Context'],

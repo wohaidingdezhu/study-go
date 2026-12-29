@@ -209,6 +209,20 @@
 .life-actions { display: flex; gap: 8px; flex-wrap: wrap; }
 .life-actions .btn { flex: 1 0 auto; padding: 10px; }
 .life-lab .actions { border-top: 1px solid #cddfde; padding-top: 12px; }
+.approval-board { display: grid; grid-template-columns: repeat(3, 1fr); font-size: 14px; text-align: center; padding: 14px 0; background: white; border-radius: 12px; margin: 14px 0; }
+.approval-board > div + div { border-left: 1px solid #cddfde; }
+.approval-board strong { display: block; margin-top: 4px; color: #165a51; font-size: 16px; }
+.approval-reply { border-left: 4px solid #d49e3b; background: #fff9ea; padding: 10px 14px; margin: 12px 0 16px; line-height: 1.6; color: #473713; }
+.approval-reply small { display: block; margin-bottom: 3px; color: #72541b; }
+.approval-lab .life-actions { display: grid; grid-template-columns: repeat(6, 1fr); }
+.approval-lab .life-actions .btn { grid-column: span 2; }
+.approval-lab .life-actions .btn:nth-child(-n+2) { grid-column: span 3; }
+@container (max-width: 480px) {
+  .approval-lab .life-actions { grid-template-columns: 1fr 1fr; }
+  .approval-lab .life-actions .btn:nth-child(n) { grid-column: auto; }
+  .approval-lab .life-actions .btn:last-child { grid-column: 1 / -1; }
+  .approval-board strong { font-size: 14px; }
+}
 @container (max-width: 430px) {
   .life-board { grid-template-columns: 1fr 1fr; gap: 12px; }
   .life-board .scene-shelf { grid-area: 1 / 1 / 2 / 3; }

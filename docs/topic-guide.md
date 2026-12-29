@@ -16,10 +16,11 @@
 | --- | --- |
 | 1 · [模型调用](https://wohaidingdezhu.github.io/study-go/#/basics/advanced?at=model-call) | 应用把问题送给模型服务。模型可以先提出一次查询，工具返回后才有下一轮输入。 |
 | 2 · [工具调用与授权](https://wohaidingdezhu.github.io/study-go/#/basics/advanced?at=tool-call) | 找到“提出查询”和“真正执行”之间的检查。只允许查库存的助手不能替顾客下单。 |
-| 3 · [RAG](https://wohaidingdezhu.github.io/study-go/#/basics/advanced?at=rag) | 手册能解释故障怎么排查。今天有几本，要去查库存。回答中引用的段落应当支持它的结论。 |
-| 4 · [MCP](https://wohaidingdezhu.github.io/study-go/#/basics/advanced?at=mcp) | 先看服务提供哪些工具，再看请求 13 查了哪个商品。切换 2 和 999，看回复为什么不同。 |
-| 5 · [记忆](https://wohaidingdezhu.github.io/study-go/#/basics/advanced?at=memory) | 可以按顾客保存回复偏好。昨天查到的 5 本不能保证今天还有 5 本。 |
-| 6 · [中断与恢复](https://wohaidingdezhu.github.io/study-go/#/basics/advanced?at=runtime) | 找到上次已经保存的步骤，再看旧执行器为什么不能覆盖新进度。涉及写操作时还要防重复。 |
+| 3 · [写工具与人工确认](https://wohaidingdezhu.github.io/study-go/#/basics/advanced?at=agent-approval) | 先确认取消。点「从头开始」，这次先付款，再确认。看清为什么小林两次都同意了，只有一次库存回到 5。 |
+| 4 · [RAG](https://wohaidingdezhu.github.io/study-go/#/basics/advanced?at=rag) | 手册能解释故障怎么排查。今天有几本，要去查库存。回答中引用的段落应当支持它的结论。 |
+| 5 · [MCP](https://wohaidingdezhu.github.io/study-go/#/basics/advanced?at=mcp) | 先看服务提供哪些工具，再看请求 13 查了哪个商品。切换 2 和 999，看回复为什么不同。 |
+| 6 · [记忆](https://wohaidingdezhu.github.io/study-go/#/basics/advanced?at=memory) | 可以按顾客保存回复偏好。昨天查到的 5 本不能保证今天还有 5 本。 |
+| 7 · [中断与恢复](https://wohaidingdezhu.github.io/study-go/#/basics/advanced?at=runtime) | 找到上次已经保存的步骤，再看旧执行器为什么不能覆盖新进度。涉及写操作时还要防重复。 |
 
 网页使用固定示例，不调用付费模型。想在电脑上复现，先在终端进入仓库根目录。下面两条命令只用 Python 3 标准库。
 

@@ -44,7 +44,8 @@ export const orders = {
     code: [
       ['tx, err := pool.BeginTx(ctx, pgx.TxOptions{IsoLevel: pgx.ReadCommitted})', '开始事务，选择读已提交。每条普通查询可以看到该语句开始前已提交的数据。'],
       ['defer tx.Rollback(ctx)', 'defer 让这行在函数退出时运行。提前返回会回滚，已成功提交的事务不会被撤销。'],
-      ['err = tx.QueryRow(ctx, changeSQL, target, orderID, ownerID).Scan(&productID, &quantity)', '执行上一节的条件更新。Scan 把结果填进两个变量。没有命中行时，后面会提前返回。'],
+      ['changed, err := transitionInTx(ctx, tx, ownerID, orderID, action)', '把同一个事务传给处理函数。函数会先用上一节的 SQL 检查订单，再决定要不要回补。'],
+      ['err := tx.QueryRow(ctx, changeSQL, target, orderID, ownerID).Scan(&productID, &quantity)', 'Scan 把结果填进两个变量。如果没有匹配的订单，这一步会返回错误标记，后面就不再改库存。'],
       ['tag, err := tx.Exec(ctx, restoreSQL, quantity, productID)', '只有取消才需要回补。用数据库返回的数量和商品编号更新库存。'],
       ['if err := tx.Commit(ctx); err != nil {', '检查提交结果。提交时连接断开可能无法确定结果，需重新查单核实。'],
     ],

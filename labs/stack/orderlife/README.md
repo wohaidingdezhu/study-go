@@ -19,6 +19,19 @@
 | [助手先提议，另一人再尝试](https://wohaidingdezhu.github.io/study-go/#/basics/advanced?at=order-state&case=suggest.other) | 一直是待付款 | 提议没有写入权，用户 202 也不满足订单归属条件 |
 | [模拟写失败](https://wohaidingdezhu.github.io/study-go/#/basics/advanced?at=order-state&case=fault) | 仍是待付款，点本人取消可以继续 | 第二步违反临时上限，第一步也撤销了 |
 
+## 提议 7 和订单 1 是两件事
+
+打开[助手确认实验](https://wohaidingdezhu.github.io/study-go/#/basics/advanced?at=agent-approval)。提议 7 记录「取消订单 1」这次请求。用户可以同意或拒绝。订单 1 本身还可能在等待期间被付款。先看提议表上的两个字段，再看订单和库存。
+
+| 操作 | 本人决定 decision | 是否执行 executed | 订单与库存 |
+| --- | --- | --- | --- |
+| [本人确认两次](https://wohaidingdezhu.github.io/study-go/#/basics/advanced?at=agent-approval&case=approve.approve) | approved | 1 | 已取消，5 本，第二次没有再加 |
+| [付款后同意](https://wohaidingdezhu.github.io/study-go/#/basics/advanced?at=agent-approval&case=pay.approve) | approved | 0 | 已付款，3 本 |
+| [拒绝建议](https://wohaidingdezhu.github.io/study-go/#/basics/advanced?at=agent-approval&case=decline) | declined | 0 | 待付款，3 本 |
+| [回补失败](https://wohaidingdezhu.github.io/study-go/#/basics/advanced?at=agent-approval&case=fail) | waiting | 0 | 待付款，3 本，确认也回滚了 |
+
+想对照 Go，打开 [approval.go](approval.go)。先看 [decide.sql](decide.sql) 如何按提议号和本人编号取得订单号，再看 [transition.go](transition.go) 如何检查订单是否还能取消，最后看 [executed.sql](executed.sql) 什么时候才会运行。三次写入使用同一个事务。实验从预存的提议开始，身份、模型建议和支付均为模拟输入。
+
 ## 在本机观察并发
 
 准备 Go 1.26+ 和已运行的 Docker。在仓库根目录执行下面一条命令。首次可能需要下载 PostgreSQL 16 镜像和 Go 模块。
@@ -33,8 +46,9 @@ bash labs/stack/orderlife/check.sh
 - TestPaid 先确认付款，再尝试取消和重复付款，库存一直是 3 本。
 - TestRollback 用约束规定货架最多 4 本。加到 5 触发真实的数据库错误，再读两张表应看到 pending 和 3。
 - TestRace 同时放行两个操作。两次取消只能回补一次。付款和取消同时到达，允许 paid 和 3，或 cancelled 和 5。测试只检查最终结果和成功次数，不能保证每轮都发生锁等待。
+- [TestApproval](approval_test.go) 还会核对提议表。观察先付款再确认时的 approved/0/paid/3，逐项对应本人同意、未执行、已付款和剩余 3 本。
 
-看到四个测试组通过、末尾 PASS 和 ok 即可。只运行 go test 而没有设置专用数据库地址会跳过集成测试。看到 SKIP 请运行上面的脚本。Docker 无法连接时先执行 docker info 检查引擎，找不到脚本时确认当前目录有 labs 文件夹。
+看到五个测试组通过、末尾 PASS 和 ok 即可。只运行 go test 而没有设置专用数据库地址会跳过集成测试。看到 SKIP 请运行上面的脚本。Docker 无法连接时先执行 docker info 检查引擎，找不到脚本时确认当前目录有 labs 文件夹。
 
 ## 从代码往回找
 
