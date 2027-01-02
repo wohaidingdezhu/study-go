@@ -1,4 +1,5 @@
 import { lazy } from 'react';
+import { goStart } from './backend-book.js';
 
 // 总览和周目录共用一份 Markdown，让网页和仓库中的学习路线始终一致。
 export const roadmapPath = 'docs/twelve-week-roadmap.md';
@@ -11,7 +12,8 @@ export function guideURL(path, anchor = '', from = '', practice = '') {
   return query.toString() ? route + '?' + query : route;
 }
 export function currentRoute() {
-  const [path, search] = (location.hash.slice(2) || 'basics').split('?');
+  const hash = !location.hash || location.hash === '#/' || location.hash === '#/basics/go' ? goStart() : location.hash;
+  const [path, search] = hash.slice(2).split('?');
   const [page, raw] = path.split('/');
   try {
     const query = new URLSearchParams(search);

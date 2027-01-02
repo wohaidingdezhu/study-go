@@ -1,5 +1,5 @@
 import { Fragment } from 'react';
-import { chapterURL, languageNames } from './backend-book.js';
+import { chapterURL, goStart } from './backend-book.js';
 import { guideURL } from './navigation.jsx';
 
 const navigation = [
@@ -15,14 +15,14 @@ const courses = [
   ['advanced', '专题图解', []],
 ];
 
-// 侧栏和手机快捷入口共用同一组目标。只在两门语言之间沿用同一小节。
+// Go 入门统一回到代码课。同一小节的双语切换由教材页的「对照」链接负责。
 export function CourseLinks({ reading }) {
   const current = reading?.chapter?.id;
   const inShop = current === 'advanced' && reading.step?.startsWith('shop-');
   return courses.map(([id, label, related, start]) => {
     const selected = id === 'advanced' ? current === id && !!start === !!inShop : id === current || related.includes(current);
-    const at = languageNames[id] && languageNames[current] && id !== current ? reading.step : start;
-    return <a key={start || id} className={id === 'advanced' && !start ? 'topics-link' : undefined} href={chapterURL(id, reading?.taskId, at)}
+    const href = id === 'go' ? goStart(reading?.taskId) : chapterURL(id, reading?.taskId, start);
+    return <a key={start || id} className={id === 'advanced' && !start ? 'topics-link' : undefined} href={href}
       aria-current={selected ? 'location' : undefined}>{label}</a>;
   });
 }
@@ -36,8 +36,9 @@ export function BookTabs({ route }) {
   </div>;
 }
 
-// 布局只负责导航，不读题库或进度。切换教材、讲义和练习时始终保留同一个侧栏。
+// Go 分集自带选课栏，其他教材和练习共用工作台导航。
 export default function StudyShell({ route, reading, tools, children }) {
+  if (reading?.part) return children;
   const fromBook = route.page === 'guide' && route.from?.startsWith('basics-');
   const active = route.page === 'concepts' || fromBook ? 'basics' : route.page;
   const title = route.page === 'order-retry' ? '下单重试实验'

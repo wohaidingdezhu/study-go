@@ -1,10 +1,12 @@
 # AI Agent 与 Go × Java 后端学习项目
 
-**[从零读后端基础](https://wohaidingdezhu.github.io/study-go/#/basics/overview)** · [继续上次阅读](https://wohaidingdezhu.github.io/study-go/) · [进入练习工作台](https://wohaidingdezhu.github.io/study-go/#/today)
+**[打开 Go 代码课](https://wohaidingdezhu.github.io/study-go/)** · **[从零读后端基础](https://wohaidingdezhu.github.io/study-go/#/basics/overview)** · [继续读教材](https://wohaidingdezhu.github.io/study-go/#/basics) · [进入练习工作台](https://wohaidingdezhu.github.io/study-go/#/today)
 
-第一次只读第一节，看看商品页面上的“还剩 5 本”是怎么来的。图里有三个角色。点「问库存」「找记录」「读到 5」「显示结果」，跟着箭头看数字怎么回到页面。图下有两三个关键词，点开词条看例子。读到中途可以用「查名词」，读完点「下一章」。阅读不需要答题、装软件或填写密钥，浏览器会记住章节。
+**第一次写 Go**　打开[第 3 课 · 变量与赋值](https://wohaidingdezhu.github.io/study-go/#/basics/go?at=p03)，看代码旁的中文注释。点「只买 1 本」，观察高亮行和输出的变化。下载原例后，在下载目录执行 `go run lesson03.go`。首页会接着上次的 Go 代码课，教材有单独的阅读记录。
 
-这套入门读物有 25 章，沿同一家文具店讲解。可以顺着读，也可以直接看 [Go 变量和赋值](https://wohaidingdezhu.github.io/study-go/#/basics/go)、[Java 第一段程序](https://wohaidingdezhu.github.io/study-go/#/basics/java)、[数据库](https://wohaidingdezhu.github.io/study-go/#/basics/storage)、[微服务](https://wohaidingdezhu.github.io/study-go/#/basics/microservices)、[分布式](https://wohaidingdezhu.github.io/study-go/#/basics/distributed) 和 [模型与 Agent](https://wohaidingdezhu.github.io/study-go/#/basics/model)。下面的实操课程单独编号，阅读不会改变练习记录和复习日期。
+**第一次读后端教材**　先读第一节，看看商品页面上的“还剩 5 本”是怎么来的。图里有三个角色。点「问库存」「找记录」「读到 5」「显示结果」，跟着箭头看数字怎么回到页面。图下有两三个关键词，点开词条看例子。读到中途可以用「查名词」，读完点「下一章」。阅读不需要答题、装软件或填写密钥，浏览器会记住章节。
+
+这套入门读物有 25 章，沿同一家文具店讲解。可以顺着读，也可以直接看 [Go 变量和赋值](https://wohaidingdezhu.github.io/study-go/#/basics/go?at=start)、[Java 第一段程序](https://wohaidingdezhu.github.io/study-go/#/basics/java)、[数据库](https://wohaidingdezhu.github.io/study-go/#/basics/storage)、[微服务](https://wohaidingdezhu.github.io/study-go/#/basics/microservices)、[分布式](https://wohaidingdezhu.github.io/study-go/#/basics/distributed) 和 [模型与 Agent](https://wohaidingdezhu.github.io/study-go/#/basics/model)。下面的实操课程单独编号，阅读不会改变练习记录和复习日期。
 
 **跟 B 站学 Go**　打开[34 集视频跟学](https://wohaidingdezhu.github.io/study-go/#/basics/go?at=p01)。按枫枫讲Go语言《8小时带你快速入门Go语言》的分集顺序，每集都有原创图解、中文注释和可运行示例。试试[第 13 集 · 改一处，看结果](https://wohaidingdezhu.github.io/study-go/#/basics/go?at=p13&case=change)，比较接住和忽略函数返回值的差别。[阶段路线与运行说明](go/cmd/go-course/README.md)
 
@@ -16,7 +18,7 @@
 
 ## 先看图，想动手时再练
 
-**第一次学编程**　选 [Java 入门](https://wohaidingdezhu.github.io/study-go/#/basics/java) 或 [Go 入门](https://wohaidingdezhu.github.io/study-go/#/basics/go)，两条路线各有 9 步，先学一门就能跟上。读图时点「对照」可以切到另一门语言的同一个例子。第 7 步试试在[按编号查找](https://wohaidingdezhu.github.io/study-go/#/basics/java?at=lookup)中切换 2 和 999。第 9 步再读订单服务，跟着商品号看 HTTP 响应。
+**第一次学编程**　选 [Java 入门](https://wohaidingdezhu.github.io/study-go/#/basics/java) 或 [Go 入门](https://wohaidingdezhu.github.io/study-go/#/basics/go?at=start)，两条路线各有 9 步，先学一门就能跟上。读图时点「对照」可以切到另一门语言的同一个例子。第 7 步试试在[按编号查找](https://wohaidingdezhu.github.io/study-go/#/basics/java?at=lookup)中切换 2 和 999。第 9 步再读订单服务，跟着商品号看 HTTP 响应。
 
 **第一次读完整后端代码**　打开[一笔订单的后端代码](https://wohaidingdezhu.github.io/study-go/#/basics/advanced?at=layers)，看看买两本笔记本经过哪些函数。对照[七次请求回放](https://wohaidingdezhu.github.io/study-go/#/basics/advanced?at=order-flow)，分清一次购买、重复请求和库存不足。[Go 与 Java 源码阅读顺序](docs/order-architecture.md)
 

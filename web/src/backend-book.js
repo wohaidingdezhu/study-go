@@ -73,9 +73,15 @@ export function videoPart(id, at) {
 export function chapterURL(id, from, at, caseId) {
   const query = new URLSearchParams();
   if (from && chapterForTask(from)) query.set('from', from);
-  if (videoPart(id, at) || tracks.get(id)?.some(([key], i) => i > 0 && key === at)) query.set('at', at);
+  if (videoPart(id, at) || (id === 'go' && at === 'start') || tracks.get(id)?.some(([key], i) => i > 0 && key === at)) query.set('at', at);
   if (readingCase(id, at, caseId)) query.set('case', caseId);
   return '#/basics/' + id + (query.toString() ? '?' + query : '');
+}
+
+// 直达 Go 时接着上次的代码读。章节目录、语言对照和练习来源仍可明确打开旧教材。
+export function goStart(from) {
+  const { step, caseId } = lastVideoPosition();
+  return chapterURL('go', from, step, caseId);
 }
 // 教材 → 讲义 → 源码共用同一种来源格式。旧链接可以只带章节或小节。
 export function bookOrigin(id, step, caseId) {
@@ -96,7 +102,7 @@ export function bookReturn(source, practice) {
   const part = videoPart(chapter.id, step);
   if (part) return [chapterURL(chapter.id, practice, step, caseId), '回到 Go 跟学 · 第 ' + part + ' 集'];
   const label = number ? '回到订单回放 · 第 ' + number + ' 步' : '回到第 ' + chapter.number + ' 章 · ' + chapter.title;
-  return [chapterURL(chapter.id, practice, step, caseId), label];
+  return [chapterURL(chapter.id, practice, step || (chapter.id === 'go' ? 'start' : null), caseId), label];
 }
 
 export function lastChapter() {

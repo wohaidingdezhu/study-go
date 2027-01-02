@@ -30,6 +30,8 @@ jobs:
       - name: 检查登录、订单权限与跨域实验
         run: go test -race ./...
         working-directory: labs/access
+      - name: 编译并核对网页可下载的 Go 单文件示例
+        run: node web/check-go-programs.mjs
 
   java:
     name: 检查 Java 订单与通知

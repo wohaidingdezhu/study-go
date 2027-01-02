@@ -1,0 +1,72 @@
+/* 一次只显示 Go 目录和当前程序。小屏用一行选课，先把空间留给代码。 */
+.go-desk { display:grid; grid-template-columns:256px minmax(0,1fr); min-height:100dvh; color:#172d30; background:#fff; }
+.go-rail { position:sticky; top:0; height:100dvh; background:#f5f8f7; border-right:1px solid #e2ebe8; display:flex; flex-direction:column; }
+.go-logo { display:flex; gap:12px; align-items:center; font-weight:750; font-size:20px; padding:28px 24px 24px; }
+.go-logo span { display:grid; place-items:center; background:#12675e; color:white; font:bold 18px monospace; border-radius:10px; width:36px; height:36px; }
+.go-rail nav { display:block; overflow:auto; padding:0 14px 18px; }
+.go-rail summary { padding:15px 9px; font-size:14px; font-weight:650; cursor:pointer; color:#455e5e; }
+.go-rail summary small { float:right; font:12px/1.7 monospace; color:#5e7272; }
+.go-rail details + details { border-top:1px solid #e2ebe8; }
+.go-rail details[open] { padding-bottom:12px; }
+.go-rail nav a { min-height:41px; padding:7px 10px; color:#455e5e; font-weight:500; }
+.go-rail nav a span { font:13px ui-monospace,monospace; opacity:.85; }
+.go-rail nav a[aria-current] { background:#d9eee6; color:#105949; font-weight:700; }
+.go-library { margin-top:auto; padding:20px 25px; border-top:1px solid #e2ebe8; color:#386264; font-size:14px; }
+.go-content { width:min(100%, 870px); margin:0 auto; padding:clamp(25px,4vw,52px) 36px 40px; min-width:0; }
+.go-topline, .go-paging, .go-mobile-menu, .go-toolbar, .go-bottom { display:flex; align-items:center; justify-content:space-between; gap:12px; }
+.go-mobile-menu { display:none; }
+.go-topline, .go-bottom, .go-mobile-menu { color:#4b6969; font-size:14px; }
+.go-topline a { color:#106759; font-weight:600; }
+.go-content h1 { font-size:clamp(24px,3vw,34px); letter-spacing:-.03em; margin:17px 0 9px; line-height:1.3; }
+.go-hint { font-size:16px; color:#43585a; line-height:1.65; margin-bottom:22px; }
+.go-switch { display:inline-flex; max-width:100%; gap:4px; padding:4px; background:#edf3f1; border-radius:10px; margin-bottom:12px; }
+.go-switch button { cursor:pointer; min-height:36px; background:none; border:0; border-radius:7px; padding:8px 16px; color:#355858; font-size:14px; font-weight:600; }
+.go-switch button[aria-pressed=true] { background:white; box-shadow:0 1px 4px #1a453224; color:#096652; }
+.go-editor { border-radius:15px; overflow:hidden; background:#17242e; color:#edf6fb; box-shadow:0 4px 14px #132f3610; }
+.go-toolbar { padding:6px 18px; background:#20313c; font-size:13px; color:#d3e0e3; }
+.go-toolbar span { margin-right:auto; font-family:ui-monospace, monospace; }
+.go-toolbar b { color:#73e1cd; margin-right:6px; font-style:italic; }
+.go-toolbar button, .go-toolbar a { cursor:pointer; background:none; color:inherit; padding:0 3px; border:none; line-height:36px; }
+.go-toolbar :is(button,a):hover { color:white; text-decoration:underline; }
+.go-source { margin:0; padding:16px 0; background:#17242e; color:#edf6fb; border-radius:0; max-height:55vh; overflow:auto; font-size:15px; line-height:1.85; tab-size:4; counter-reset:row; }
+.go-line { display:block; position:relative; padding:0 16px 0 58px; white-space:pre-wrap; overflow-wrap:anywhere; }
+.go-line:before { position:absolute; left:0; width:35px; text-align:right; color:#91a7b3; font-size:13px; counter-increment:row; content:counter(row); user-select:none; }
+.go-line.edited { background:#254041; box-shadow:inset 3px 0 #61d8bc; }
+.syntax-comment { color:#a7cbbe; }
+.syntax-keyword { color:#c6b0ff; }
+.syntax-string { color:#ffcf85; }
+.syntax-literal { color:#ffab93; }
+.syntax-call { color:#89dafa; }
+.go-result { display:flex; align-items:baseline; padding:15px 22px; gap:18px; background:#f1f8f5; color:#124b41; border:1px solid #d9e9e4; border-top:none; border-radius:0 0 15px 15px; font-size:16px; }
+.go-result span { font-size:13px; white-space:nowrap; color:#42685d; }
+.go-result code { white-space:pre-wrap; overflow-wrap:anywhere; font-weight:650; }
+.go-note { color:#526765; font-size:14px; margin:14px 0 0; line-height:1.65; }
+.go-note code { background:#f2f5f4; padding:3px 6px; border-radius:5px; color:#244948; }
+.go-paging { margin:22px 0 26px; font-size:14px; color:#33615d; }
+.go-paging .primary { background:#12675e; border-color:#12675e; }
+.go-extra.book-page { padding:0; border:0; }
+.go-extra > details { border-top:1px solid #e1eae7; }
+.go-extra > details > summary { font-size:15px; padding:15px 0; color:#345958; cursor:pointer; font-weight:550; }
+.go-bottom { justify-content:flex-start; flex-wrap:wrap; border-top:1px solid #e1eae7; padding:18px 0; font-size:13px; gap:20px; }
+.go-content a:not(.btn):hover, .go-library:hover { text-decoration:underline; }
+@media(max-width:870px) {
+  .go-desk { display:block; }
+  .go-rail { display:none; }
+  .go-content { padding:0 18px 30px; }
+  .go-mobile-menu { display:flex; padding:10px 0; border-bottom:1px solid #e1eae7; margin-bottom:18px; }
+  .go-mobile-menu select { font-size:16px; background:white; border:1px solid #dae4e1; color:#164e49; border-radius:8px; padding:7px 5px; max-width:65%; }
+}
+@media(max-width:520px) {
+  .go-content { padding-inline:13px; }
+  .go-topline, .go-mobile-menu, .go-bottom, .go-switch button { font-size:13px; }
+  .go-content h1 { margin:12px 0 6px; }
+  .go-hint { font-size:15px; margin-bottom:14px; }
+  .go-source { font-size:13px; tab-size:2; padding:12px 0; max-height:48svh; }
+  .go-line { padding:0 9px 0 34px; }
+  .go-line:before { font-size:11px; width:23px; }
+  .go-toolbar { padding:4px 11px; gap:8px; font-size:12px; }
+  .go-result { padding:12px; font-size:14px; gap:10px; }
+  .go-note { font-size:13px; }
+  .go-paging { margin:18px 0; font-size:13px; }
+  .go-paging .primary { font-size:13px; padding:9px; }
+}

@@ -61,21 +61,28 @@ export default function BackendBook({ reading, route, guideURL, onCaseChange }) 
   const [temporary, setTemporary] = useState(false);
   useEffect(() => {
     if (!chapter) return;
-    if (!route.detail) history.replaceState(history.state, '', chapterURL(chapter.id, taskId, step, caseId));
+    if (!route.detail || (part && !location.hash.includes('at='))) {
+      history.replaceState(history.state, '', chapterURL(chapter.id, taskId, step || (chapter.id === 'go' ? 'start' : null), caseId));
+    }
     try {
-      localStorage.setItem(bookmarkKey, [chapter.id, step, caseId].filter(Boolean).join('/'));
+      // 首页直接打开 Go，单独记分集，避免覆盖用户上次读的 SQL、Java 等教材位置。
       if (part) localStorage.setItem(videoBookmark, [step, caseId].filter(Boolean).join('/'));
+      else localStorage.setItem(bookmarkKey, [chapter.id, step, caseId].filter(Boolean).join('/'));
     }
     catch { setTemporary(true); }
   }, [chapter, route.detail, taskId, step, caseId, part]);
   if (!chapter) return <section className="panel"><h1>没有找到这一章</h1><a className="btn" href={chapterURL(chapters[0].id, taskId)}>从第一章开始</a></section>;
+  if (part) return <Suspense fallback={<p role="status" className="canvas">正在打开 Go 代码…</p>}>
+    <GoVideoLesson key={part} part={part} caseId={caseId} onCaseChange={onCaseChange} taskId={taskId} guideURL={guideURL} temporary={temporary} />
+  </Suspense>;
   const { title, lead, sample, tables, sections, source, takeaway } = textbook[chapter.id];
   const previous = chapters[chapter.number - 2];
   const next = chapters[chapter.number];
   const link = i => chapterURL(chapter.id, taskId, steps[i][0]);
   const language = languageNames[chapter.id];
   const other = chapter.id === 'go' ? 'java' : 'go';
-  const savedVideo = chapter.id === 'go' && !part ? lastVideoPosition() : null;
+  const savedVideo = chapter.id === 'go' ? lastVideoPosition() : null;
+  const textbookURL = item => chapterURL(item.id, taskId, item.id === 'go' ? 'start' : null);
   const sql = chapter.id === 'sql-start';
   const topics = chapter.id === 'advanced';
   const group = topics ? groupForStep(step) : groups.find(item => item.related.includes(chapter.id));
@@ -85,20 +92,18 @@ export default function BackendBook({ reading, route, guideURL, onCaseChange }) 
     <div className="reader-links" aria-label="快速跳转">
       <details key={chapter.id + index}>
         <summary>目录</summary>
-        <div>{chapters.map(item => <a key={item.id} href={chapterURL(item.id, taskId)}
+        <div>{chapters.map(item => <a key={item.id} href={textbookURL(item)}
           aria-current={item.id === chapter.id ? 'page' : undefined}>{item.number}. {item.title}</a>)}</div>
       </details>
       <BookTabs route={route} />
       <CourseLinks reading={reading} />
     </div>
     {temporary && <p role="status">浏览器未能保存阅读位置，可以收藏本页。</p>}
-    {part ? <Suspense fallback={<p role="status">正在打开 Go 分集…</p>}>
-      <GoVideoLesson key={part} part={part} caseId={caseId} onCaseChange={onCaseChange} taskId={taskId} guideURL={guideURL} />
-    </Suspense> : <article className="panel book-page" key={language ? index : chapter.id + index}>
+    <article className="panel book-page" key={language ? index : chapter.id + index}>
       <div className="reader-heading">
         <span className="tag">第 {chapter.number} / {chapters.length} 章 · {chapter.title}</span>
         {topics && step && <a className="subtle-link" href={chapterURL('advanced', taskId)}>全部专题 ↑</a>}
-        {language && <a className="subtle-link compare-language" href={chapterURL(other, taskId, step)}>对照 {languageNames[other]} 写法 ⇄</a>}
+        {language && <a className="subtle-link compare-language" href={chapterURL(other, taskId, step || 'start')}>对照 {languageNames[other]} 写法 ⇄</a>}
       </div>
       {savedVideo && <a className="go-course-link" href={chapterURL('go', taskId, savedVideo.step, savedVideo.caseId)}>
         <strong>跟着 B 站学 Go · {savedVideo.step === 'p01' && !savedVideo.caseId ? '34 集' : '继续 ' + savedVideo.step.toUpperCase()} →</strong>
@@ -145,14 +150,14 @@ export default function BackendBook({ reading, route, guideURL, onCaseChange }) 
           : position + 1 < group.topics.length ? <a className="btn primary" href={topicURL(position + 1)}>下一节 · {group.topics[position + 1][1]} →</a>
           : <a className="btn primary" href={chapterURL('advanced', taskId)}>选下一个专题 →</a>}
       </div> : <div className="actions">
-        {step ? <a className="subtle-link" href={link(index - 1)}>← 上一步</a> : previous && <a className="subtle-link" href={chapterURL(previous.id, taskId)}>← 上一章</a>}
+        {step ? <a className="subtle-link" href={link(index - 1)}>← 上一步</a> : previous && <a className="subtle-link" href={textbookURL(previous)}>← 上一章</a>}
         {steps && index + 1 < steps.length
           ? <a className="btn primary" href={link(index + 1)}>下一步 · {steps[index + 1][1]} →</a>
-          : next ? <a className="btn primary" href={chapterURL(next.id, taskId)}>下一章 · {next.title} →</a>
+          : next ? <a className="btn primary" href={textbookURL(next)}>下一章 · {next.title} →</a>
           : <a className="btn primary" href="#/tasks/agent-loop">继续看 Agent 演示 →</a>}
       </div>}
       {chapter.id === 'agent' && <a className="book-demo subtle-link" href="#/tasks/agent-loop">看 Agent 执行演示 →</a>}
       {!step && source && <a className="subtle-link book-source" href={guideURL(source[0], '', bookOrigin(chapter.id), taskId)}>项目原文 · {source[1]} ↗</a>}
-    </article>}
+    </article>
   </div>;
 }

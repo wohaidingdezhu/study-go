@@ -247,34 +247,18 @@
 
 /* 分集和 Go/Java 九步对照分别导航，手机用纵向步骤，避免代码和输出挤在一行。 */
 .go-course-link { display: grid; gap: 4px; background: #edf5ec; color: #214e37; padding: 14px 16px; border-radius: 12px; margin-top: 16px; }
-.go-course-link span, .video-source span, .video-course small { color: #4e6659; font-size: 14px; line-height: 1.6; }
-.video-course .reader-heading, .video-source { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; justify-content: space-between; }
+.go-course-link span { color: #4e6659; font-size: 14px; line-height: 1.6; }
 .video-flow { margin-inline: 12px; display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 22px; margin-block: 16px; }
 .video-flow button { position: relative; display: grid; align-content: center; gap: 6px; min-width: 0; padding: 12px; background: white; color: inherit; font: inherit; border: 1px solid #acc9c6; border-radius: 10px; overflow-wrap: anywhere; }
 .video-flow button span { font-size: 13px; }
 .video-flow button[aria-pressed=true] { background: #1d575e; color: white; }
 .video-flow button + button::before { content: '→'; color: #1d575e; position: absolute; left: -20px; top: calc(50% - 12px); }
-.go-episode-code { tab-size: 2; line-height: 1.75; }
-.video-course .actions { justify-content: space-between; }
 @media (max-width: 650px) {
   .video-flow { grid-template-columns: 1fr; gap: 18px; }
   .video-flow button { grid-template-columns: 44px 1fr; text-align: left; align-items: center; }
   .video-flow button + button::before { content: '↓'; top: -22px; left: calc(50% - 5px); }
 }
 
-/* 预览只展示发生变化的代码，下面的函数用同一片段着色，便于在手机上定位。 */
-.go-compare { scroll-margin-top: 80px; background: #f2f8f8; border: 1px solid #cddfde; padding: 16px; margin-block: 20px; border-radius: 15px; }
-.go-compare h2 { margin: 0 0 14px; }
-.go-switch { display: flex; gap: 5px; padding: 4px; background: #deeceb; border-radius: 11px; }
-.go-switch button { min-height: 44px; padding: 7px; font: inherit; font-size: 15px; font-weight: 600; color: #19474c; border: 0; border-radius: 8px; flex: 1 0 26%; background: transparent; cursor: pointer; }
-.go-switch button + button { flex-basis: 60%; }
-.go-switch [aria-pressed=true] { background: #1d575e; color: white; }
-.go-compare pre { margin: 14px 0 0; border-radius: 9px 9px 0 0; tab-size: 2; }
-.go-output { background: white; border: 1px solid #cddfde; border-radius: 0 0 9px 9px; padding: 12px; display: flex; gap: 12px; align-items: baseline; }
-.go-output span { color: #4e6659; font-size: 14px; flex-shrink: 0; }
-.go-output code { min-width: 0; color: #175042; font-weight: 700; }
-.go-compare p { margin: 12px 0; line-height: 1.7; }
-.go-episode-code mark { background: #ffe6a1; color: #30250b; }
 .go-project { margin-top: 18px; padding: 14px 16px; border-left: 3px solid #558564; background: #f4f7ed; }
 .go-project p { margin: 6px 0 8px; line-height: 1.7; }
 .scope-lab { margin: 20px 0; padding: 16px; background: #f2f8f8; border: 1px solid #cddfde; border-radius: 15px; }

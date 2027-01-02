@@ -562,6 +562,12 @@ test('every reading chapter opens with an illustrated explanation without a quiz
         import { renderToStaticMarkup } from 'react-dom/server';
         import BookDiagram from './src/BookDiagram.jsx';
         import StudyShell from './src/StudyShell.jsx';
+        import GoVideoLesson from './src/GoVideoLesson.jsx';
+        export const lesson = (part, caseId) => renderToStaticMarkup(
+          <StudyShell reading={{part}} route={{page:'basics'}}>
+            <GoVideoLesson part={part} caseId={caseId} guideURL={() => '#/guide'} />
+          </StudyShell>
+        );
         import { readingPosition } from './src/backend-book.js';
         export const shell = route => renderToStaticMarkup(
           <StudyShell route={route} reading={route.page === 'basics' ? readingPosition(route) : null} />
@@ -573,16 +579,23 @@ test('every reading chapter opens with an illustrated explanation without a quiz
     bundle: true, platform: 'node', format: 'esm', jsx: 'automatic', write: false,
     // 用 Node 的服务端渲染器。内存模块没有文件路径，需要显式提供加载 Node 内置模块的起点。
     banner: { js: `import { createRequire } from 'node:module'; const require = createRequire(${JSON.stringify(import.meta.url)});` },
-    loader: { '.css': 'empty' }, define: { __PAGES__: 'true', 'process.env.NODE_ENV': '"production"' },
+    loader: { '.css': 'empty', '.go': 'text' }, define: { __PAGES__: 'true', 'process.env.NODE_ENV': '"production"' },
   });
-  const { render, shell } = await import(`data:text/javascript;base64,${Buffer.from(diagramBundle.outputFiles[0].text).toString('base64')}`);
+  const { render, shell, lesson } = await import(`data:text/javascript;base64,${Buffer.from(diagramBundle.outputFiles[0].text).toString('base64')}`);
   for (const page of ['today', 'agent', 'basics', 'concepts']) {
     const layout = shell({ page, detail: 'java', at: 'lookup' });
     assert.equal((layout.match(/class="sidebar"/g) || []).length, 1);
     assert.equal((layout.match(/aria-current="page"/g) || []).length, 1);
     assert.match(layout, /Java 入门/);
-    if (page === 'basics') assert.match(layout, /href="#\/basics\/go\?at=lookup"/);
+    assert.match(layout, /href="#\/basics\/go\?at=p01">Go 入门/);
   }
+  const example = lesson(3, 'change');
+  assert.doesNotMatch(example, /class="sidebar"/);
+  assert.match(example, /class="syntax-comment"/);
+  assert.match(example, /download="lesson03-alt.go"/);
+  assert.match(example, /<code>4<\/code>/);
+  assert.match(example, /新输出<\/span><strong>4<\/strong>/);
+  assert.ok(example.indexOf('class="go-source"') < example.indexOf('图解与原理'));
   const shopPage = shell({ page: 'basics', detail: 'advanced', at: 'shop-rag' });
   assert.match(shopPage, /href="#\/basics\/advanced\?at=shop-model" aria-current="location">AI 全栈实战/);
   assert.equal((shopPage.match(/aria-current="location"/g) || []).length, 1);
@@ -769,7 +782,7 @@ test('replay bookmarks resume the selected request only within the order topic',
     assert.deepEqual(bookReturn(bookOrigin('advanced', 'order-flow', 'conflict'), 'http'),
       ['#/basics/advanced?from=http&at=order-flow&case=conflict', '回到订单回放 · 第 5 步']);
     assert.equal(bookReturn('basics-java/lookup')[0], '#/basics/java?at=lookup');
-    assert.equal(bookReturn('basics-go')[0], '#/basics/go');
+    assert.equal(bookReturn('basics-go')[0], '#/basics/go?at=start');
     assert.equal(bookReturn('http'), null);
     position = 'advanced/order-flow';
     assert.equal(readingPosition({}).caseId, null);
@@ -872,6 +885,30 @@ test('Go comparisons highlight exactly the changed fragment, including code that
   }
 });
 
+test('each Go lesson has two annotated standalone programs that differ on just one line', async () => {
+  const { goTopics, lessonProgram } = await import('./src/go-program.js');
+  const { courseStages } = await import('./src/go-course.js');
+  const lessons = JSON.parse(await readFile(new URL('../contracts/go-course.json', import.meta.url), 'utf8'));
+  const files = {};
+  for (const [, , , file] of courseStages) {
+    files[file] ??= await readFile(new URL('../go/cmd/go-course/' + file + '.go', import.meta.url), 'utf8');
+  }
+  assert.equal(goTopics.length, lessons.length);
+  for (const lesson of lessons) {
+    assert.ok(goTopics[lesson.part - 1].every(Boolean));
+    const versions = [false, true].map(changed => lessonProgram(files, lesson, changed));
+    for (const program of versions) {
+      assert.match(program, /^package main/);
+      assert.equal(program.split('func main() {').length, 2);
+      assert.match(program, /\/\/.*[一-龥]/);
+      assert.doesNotMatch(program, /"study-go\//);
+    }
+    const [original, changed] = versions.map(program => program.split('\n'));
+    assert.equal(original.length, changed.length);
+    assert.equal(original.filter((line, i) => line !== changed[i]).length, 1, 'P' + lesson.part);
+  }
+});
+
 test('Go changed version survives source navigation and resumes independently of the last chapter', async () => {
   const { readingPosition, lastVideoPosition, videoBookmark } = await import('./src/backend-book.js');
   const previous = Object.getOwnPropertyDescriptor(globalThis, 'localStorage');
@@ -879,6 +916,9 @@ test('Go changed version survives source navigation and resumes independently of
     Object.defineProperty(globalThis, 'localStorage', { configurable: true, value: {
       getItem: key => key === videoBookmark ? 'p13/change' : 'go/p13/change',
     } });
+    const { goStart } = await import('./src/backend-book.js');
+    assert.equal(goStart(), '#/basics/go?at=p13&case=change');
+    assert.equal(readingPosition({ detail: 'go', at: 'start' }).part, null);
     assert.equal(readingPosition({}).caseId, 'change');
     assert.deepEqual(lastVideoPosition(), { step: 'p13', caseId: 'change' });
     assert.equal(readingPosition({ detail: 'go', at: 'p13' }).caseId, null);
