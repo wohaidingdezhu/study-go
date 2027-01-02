@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { traceSteps } from './go-trace.js';
 import { lessonProgram } from './go-program.js';
 
 // 只着色课程里的 Go 词法单元。字符串整体识别，避免把引号里的 // 当成注释。
@@ -24,14 +25,14 @@ function lineTokens(line) {
   });
 }
 
-function Source({ text, other }) {
+function Source({ text, other, focusLine }) {
   const compare = other.trimEnd().split('\n');
   const lines = text.trimEnd().split('\n');
   return (
     <pre className="go-source" tabIndex="0" aria-label="带注释的 Go 代码">
       <code>
         {lines.map((line, i) => (
-          <span key={i} className={line !== compare[i] ? 'go-line edited' : 'go-line'}>
+          <span key={i} className={i === focusLine ? 'go-line focused' : line !== compare[i] ? 'go-line edited' : 'go-line'}>
             {lineTokens(line)}
             {i + 1 < lines.length && '\n'}
           </span>
@@ -41,24 +42,36 @@ function Source({ text, other }) {
   );
 }
 
-export default function GoCode({ files, lesson, why, changed, onCaseChange }) {
+export default function GoCode({ files, lesson, changed, onCaseChange }) {
   const [copied, setCopied] = useState(null);
   const source = useRef(null);
   const program = lessonProgram(files, lesson, changed);
   const other = lessonProgram(files, lesson, !changed);
-  const { part, change, output } = lesson;
+  const { part, change } = lesson;
+  const [selected, select] = useState(null);
+  const flow = traceSteps(lesson, program, changed);
+  const active = flow[selected];
+  const previousVersion = useRef(changed);
   const name = 'lesson' + String(part).padStart(2, '0') + (changed ? '-alt' : '') + '.go';
   // 切换长程序时，只滚动代码框，保留页面上的按钮位置和键盘焦点。
   useEffect(() => {
-    setCopied(null);
+    const switched = previousVersion.current !== changed;
+    previousVersion.current = changed;
+    if (!active && !changed && !switched) return;
     const pre = source.current.querySelector('pre');
-    const edit = pre.querySelector('.edited');
-    if (!edit || (!changed && pre.scrollTop === 0)) return;
+    const edit = pre.querySelector(active ? '.focused' : '.edited');
+    if (!edit) return;
     const top = edit.getBoundingClientRect().top - pre.getBoundingClientRect().top;
     if (top < 0 || top + edit.offsetHeight > pre.clientHeight) {
       pre.scrollTop += top - pre.clientHeight / 3;
     }
-  }, [changed]);
+  }, [changed, selected]);
+
+  function switchVersion(next) {
+    select(null);
+    setCopied(null);
+    onCaseChange(next);
+  }
   async function copy() {
     try {
       await navigator.clipboard.writeText(program);
@@ -73,10 +86,10 @@ export default function GoCode({ files, lesson, why, changed, onCaseChange }) {
   return (
     <section className="go-example" aria-label="代码和运行结果">
       <div className="go-switch" role="group" aria-label="选择代码版本">
-        <button aria-pressed={!changed} onClick={() => onCaseChange(null)}>
+        <button aria-pressed={!changed} onClick={() => switchVersion(null)}>
           原例
         </button>
-        <button aria-pressed={changed} onClick={() => onCaseChange('change')}>
+        <button aria-pressed={changed} onClick={() => switchVersion('change')}>
           {change.label}
         </button>
       </div>
@@ -93,21 +106,19 @@ export default function GoCode({ files, lesson, why, changed, onCaseChange }) {
           </a>
         </div>
         <div ref={source}>
-          <Source text={program} other={other} />
+          <Source text={program} other={other} focusLine={active?.line} />
         </div>
-        <div className="go-result" aria-live="polite">
-          <span>预期输出</span>
-          <code>{changed ? change.output : output}</code>
+        <div className="go-flow" role="group" aria-label="点步骤定位代码" aria-live="polite">
+          {flow.map(({ label, title, line }, index) => (
+            <button key={label} aria-pressed={selected === index} onClick={() => select(selected === index ? null : index)}>
+              <span>{label} <small>第 {line + 1} 行</small></span>
+              {index === 2 ? <code>{title}</code> : <strong>{title}</strong>}
+            </button>
+          ))}
         </div>
       </div>
-      <div className="go-note">
-        {changed ? (
-          why
-        ) : (
-          <>
-            在文件所在目录运行 <code>go run {name}</code>
-          </>
-        )}
+      <div className="go-note" aria-live="polite">
+        {active ? <>第 {active.line + 1} 行 · {active.note}</> : <>点图解看对应代码 · 本机运行 <code>go run {name}</code></>}
       </div>
     </section>
   );

@@ -594,8 +594,8 @@ test('every reading chapter opens with an illustrated explanation without a quiz
   assert.match(example, /class="syntax-comment"/);
   assert.match(example, /download="lesson03-alt.go"/);
   assert.match(example, /<code>4<\/code>/);
-  assert.match(example, /新输出<\/span><strong>4<\/strong>/);
-  assert.ok(example.indexOf('class="go-source"') < example.indexOf('图解与原理'));
+  assert.match(example, /5 − 1/);
+  assert.ok(example.indexOf('class="go-source"') < example.indexOf('class="go-flow"'));
   const shopPage = shell({ page: 'basics', detail: 'advanced', at: 'shop-rag' });
   assert.match(shopPage, /href="#\/basics\/advanced\?at=shop-model" aria-current="location">AI 全栈实战/);
   assert.equal((shopPage.match(/aria-current="location"/g) || []).length, 1);
@@ -887,6 +887,7 @@ test('Go comparisons highlight exactly the changed fragment, including code that
 
 test('each Go lesson has two annotated standalone programs that differ on just one line', async () => {
   const { goTopics, lessonProgram } = await import('./src/go-program.js');
+  const { traceSteps } = await import('./src/go-trace.js');
   const { courseStages } = await import('./src/go-course.js');
   const lessons = JSON.parse(await readFile(new URL('../contracts/go-course.json', import.meta.url), 'utf8'));
   const files = {};
@@ -897,7 +898,12 @@ test('each Go lesson has two annotated standalone programs that differ on just o
   for (const lesson of lessons) {
     assert.ok(goTopics[lesson.part - 1].every(Boolean));
     const versions = [false, true].map(changed => lessonProgram(files, lesson, changed));
-    for (const program of versions) {
+    for (const [index, program] of versions.entries()) {
+      const steps = traceSteps(lesson, program, index === 1);
+      assert.equal(steps.length, 3);
+      assert.equal(steps[2].title, index === 1 ? lesson.change.output : lesson.output);
+      for (const step of steps) assert.ok(step.note && step.title && step.line >= 0);
+      if (lesson.part === 3) assert.deepEqual(steps.map(step => step.line + 1), [6, 7, 8]);
       assert.match(program, /^package main/);
       assert.equal(program.split('func main() {').length, 2);
       assert.match(program, /\/\/.*[一-龥]/);

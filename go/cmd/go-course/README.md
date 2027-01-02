@@ -5,7 +5,7 @@
 ## 第一次学
 
 1. 打开[第一课](https://wohaidingdezhu.github.io/study-go/#/basics/go?at=p01)，从 `func main()` 开始读。双斜杠后面的中文是注释，运行时会跳过。
-2. 点「改店名」，看高亮行和预期输出。想知道为什么，展开「图解与原理」。右上角可以打开对应的 B 站视频。
+2. 点「改店名」，看高亮行和预期输出。代码下面有三步图解。点「处理」，页面会标出对应的行，显示一句注释。再点一次即可收起。右上角可以打开对应的 B 站视频。
 3. 安装 [Go 1.22 或更新版本](https://go.dev/doc/install)，选「原例」并下载。在下载目录打开终端，执行 `go run lesson01.go`。切换到改动版时，文件名变为 `lesson01-alt.go`。每次只运行一个文件。
 4. [网站首页](https://wohaidingdezhu.github.io/study-go/)会记住本浏览器上次打开的分集和版本。[Go 和 Java 对照](https://wohaidingdezhu.github.io/study-go/#/basics/go?at=start)保留了原来的 9 步图解。
 

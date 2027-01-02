@@ -37,9 +37,16 @@
 .syntax-string { color:#ffcf85; }
 .syntax-literal { color:#ffab93; }
 .syntax-call { color:#89dafa; }
-.go-result { display:flex; align-items:baseline; padding:15px 22px; gap:18px; background:#f1f8f5; color:#124b41; border:1px solid #d9e9e4; border-top:none; border-radius:0 0 15px 15px; font-size:16px; }
-.go-result span { font-size:13px; white-space:nowrap; color:#42685d; }
-.go-result code { white-space:pre-wrap; overflow-wrap:anywhere; font-weight:650; }
+.go-line.focused { background:#39405c; box-shadow:inset 3px 0 #c6b0ff; }
+.go-flow { display:grid; grid-template-columns:1fr 1fr 1.2fr; background:#f1f8f5; border:1px solid #d9e9e4; border-top:none; border-radius:0 0 15px 15px; overflow:hidden; gap:18px; padding:7px; }
+.go-flow button { position:relative; display:grid; align-content:start; gap:5px; min-width:0; color:#124b41; font-size:15px; text-align:left; border:0; border-radius:9px; background:transparent; cursor:pointer; padding:9px 12px; overflow-wrap:anywhere; }
+.go-flow button+button::before { position:absolute; left:-17px; top:50%; transform:translateY(-50%); content:"→"; color:#488375; }
+.go-flow span { font-size:13px; color:#42685d; }
+.go-flow small { font-size:12px; margin-left:5px; color:#527168; white-space:nowrap; }
+.go-flow code { font-weight:650; white-space:pre-wrap; }
+.go-flow button:hover { background:#e2efe9; }
+.go-flow button[aria-pressed=true] { background:#e3e7fc; color:#2b3a6a; }
+.go-flow button[aria-pressed=true] span, .go-flow button[aria-pressed=true] small { color:#44537a; }
 .go-note { color:#526765; font-size:14px; margin:14px 0 0; line-height:1.65; }
 .go-note code { background:#f2f5f4; padding:3px 6px; border-radius:5px; color:#244948; }
 .go-paging { margin:22px 0 26px; font-size:14px; color:#33615d; }
@@ -65,7 +72,12 @@
   .go-line { padding:0 9px 0 34px; }
   .go-line:before { font-size:11px; width:23px; }
   .go-toolbar { padding:4px 11px; gap:8px; font-size:12px; }
-  .go-result { padding:12px; font-size:14px; gap:10px; }
+  .go-flow { padding:5px; gap:14px; }
+  .go-flow button { padding:8px 5px; font-size:13px; }
+  .go-flow button+button::before { left:-13px; }
+  .go-flow span { font-size:12px; }
+  .go-flow small { display:none; }
+  .go-note code { display:inline-block; }
   .go-note { font-size:13px; }
   .go-paging { margin:18px 0; font-size:13px; }
   .go-paging .primary { font-size:13px; padding:9px; }

@@ -248,17 +248,6 @@
 /* 分集和 Go/Java 九步对照分别导航，手机用纵向步骤，避免代码和输出挤在一行。 */
 .go-course-link { display: grid; gap: 4px; background: #edf5ec; color: #214e37; padding: 14px 16px; border-radius: 12px; margin-top: 16px; }
 .go-course-link span { color: #4e6659; font-size: 14px; line-height: 1.6; }
-.video-flow { margin-inline: 12px; display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 22px; margin-block: 16px; }
-.video-flow button { position: relative; display: grid; align-content: center; gap: 6px; min-width: 0; padding: 12px; background: white; color: inherit; font: inherit; border: 1px solid #acc9c6; border-radius: 10px; overflow-wrap: anywhere; }
-.video-flow button span { font-size: 13px; }
-.video-flow button[aria-pressed=true] { background: #1d575e; color: white; }
-.video-flow button + button::before { content: '→'; color: #1d575e; position: absolute; left: -20px; top: calc(50% - 12px); }
-@media (max-width: 650px) {
-  .video-flow { grid-template-columns: 1fr; gap: 18px; }
-  .video-flow button { grid-template-columns: 44px 1fr; text-align: left; align-items: center; }
-  .video-flow button + button::before { content: '↓'; top: -22px; left: calc(50% - 5px); }
-}
-
 .go-project { margin-top: 18px; padding: 14px 16px; border-left: 3px solid #558564; background: #f4f7ed; }
 .go-project p { margin: 6px 0 8px; line-height: 1.7; }
 .scope-lab { margin: 20px 0; padding: 16px; background: #f2f8f8; border: 1px solid #cddfde; border-radius: 15px; }

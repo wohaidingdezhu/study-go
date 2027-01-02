@@ -2,7 +2,7 @@
 
 **[打开 Go 代码课](https://wohaidingdezhu.github.io/study-go/)** · **[从零读后端基础](https://wohaidingdezhu.github.io/study-go/#/basics/overview)** · [继续读教材](https://wohaidingdezhu.github.io/study-go/#/basics) · [进入练习工作台](https://wohaidingdezhu.github.io/study-go/#/today)
 
-**第一次写 Go**　打开[第 3 课 · 变量与赋值](https://wohaidingdezhu.github.io/study-go/#/basics/go?at=p03)，看代码旁的中文注释。点「只买 1 本」，观察高亮行和输出的变化。下载原例后，在下载目录执行 `go run lesson03.go`。首页会接着上次的 Go 代码课，教材有单独的阅读记录。
+**第一次写 Go**　打开[第 3 课 · 变量与赋值](https://wohaidingdezhu.github.io/study-go/#/basics/go?at=p03)，看代码旁的中文注释。点下方的「5 − 2」，看第 7 行怎样扣库存。再切换「只买 1 本」，观察高亮行和输出的变化。下载原例后，在下载目录执行 `go run lesson03.go`。首页会接着上次的 Go 代码课，教材有单独的阅读记录。
 
 **第一次读后端教材**　先读第一节，看看商品页面上的“还剩 5 本”是怎么来的。图里有三个角色。点「问库存」「找记录」「读到 5」「显示结果」，跟着箭头看数字怎么回到页面。图下有两三个关键词，点开词条看例子。读到中途可以用「查名词」，读完点「下一章」。阅读不需要答题、装软件或填写密钥，浏览器会记住章节。
 

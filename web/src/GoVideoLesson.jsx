@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef } from 'react';
 import { bookOrigin, chapterURL, chapters, languageSteps } from './backend-book.js';
 import { advancedSteps } from './topics/catalog.js';
 import { courseURL, courseStep, courseTime, courseStages, courseStage } from './go-course.js';
@@ -69,7 +69,6 @@ function LessonMenu({ part, go }) {
 }
 
 export default function GoVideoLesson({ part, taskId, guideURL, caseId, onCaseChange, temporary }) {
-  const [position, setPosition] = useState(0);
   const lesson = lessons[part - 1];
   const [shopFile, anchor, question, explanation] = shopLinks[part] || [];
   const [, , stage, file] = courseStage(part);
@@ -80,28 +79,9 @@ export default function GoVideoLesson({ part, taskId, guideURL, caseId, onCaseCh
   const relatedName = at
     ? (id === 'go' ? languageSteps : advancedSteps).find((row) => row[0] === at)[1]
     : chapters.find((chapter) => chapter.id === id).title;
-  const diagram =
-    part === 1
-      ? {
-          meaning:
-            'package main 声明一个可执行程序。启动时，Go 会进入 main 函数，执行花括号里面的代码。双斜杠后面的中文是注释，运行时会跳过。',
-          input: '进入 main',
-          action: '调用 fmt.Println',
-          startNote: '找到 func main()，从左花括号开始往下读。',
-          actionNote: 'fmt 是提供打印功能的包，Println 把括号里的文字打印出来，然后换行。',
-        }
-      : lesson;
-  // 切换版本时同步更新图解，避免代码已变而图里仍然显示原例的结果。
-  const why = part === 1 ? '双引号里的文字变了，Println 会把新内容原样打印出来。' : lesson.change.why;
-  const flow = changed ? [
-    ['原输出', lesson.output, '选「原例」时，终端会打印「' + lesson.output + '」。'],
-    ['改动', lesson.change.label, why],
-    ['新输出', lesson.change.output, '改动后，终端会打印「' + lesson.change.output + '」。'],
-  ] : [
-    ['起点', diagram.input, diagram.startNote],
-    ['处理', diagram.action, diagram.actionNote],
-    ['结果', lesson.output, '终端会打印「' + lesson.output + '」。'],
-  ];
+  const meaning = part === 1
+    ? 'package main 声明一个可执行程序。启动时，Go 会进入 main 函数，执行花括号里的代码。双斜杠后面的中文是注释，运行时会跳过。'
+    : lesson.meaning;
   const [title, hint] = goTopics[part - 1];
   return (
     <div className="go-desk">
@@ -138,7 +118,7 @@ export default function GoVideoLesson({ part, taskId, guideURL, caseId, onCaseCh
         <h1>{title}</h1>
         <p className="go-hint">{hint}</p>
         {temporary && <p role="status">浏览器无法保存进度，你可以收藏本页。</p>}
-        <GoCode files={code} lesson={lesson} why={why} changed={changed} onCaseChange={onCaseChange} />
+        <GoCode files={code} lesson={lesson} changed={changed} onCaseChange={onCaseChange} />
         <div className="go-paging">
           {part > 1 ? (
             <a href={go(part - 1)}>← 上一课</a>
@@ -161,23 +141,9 @@ export default function GoVideoLesson({ part, taskId, guideURL, caseId, onCaseCh
         )}
         <div className="go-extra book-page">
           <details>
-            <summary>图解与原理</summary>
-            <p>{diagram.meaning}</p>
-            <figure className="book-diagram">
-              <figcaption>{changed ? '改动前后' : '原例'} · 点一步看说明</figcaption>
-              <div className="video-flow">
-                {flow.map(([label, value], i) => (
-                  <button key={i} aria-pressed={i === position} onClick={() => setPosition(i)}>
-                    <span>{label}</span>
-                    <strong>{value}</strong>
-                  </button>
-                ))}
-              </div>
-              <div className="scene-note" aria-live="polite">
-                {flow[position][2]}
-              </div>
-            </figure>
-            {!changed && <p>{part === 1 ? '把双引号里的文字换成自己的名字，再运行一次。' : lesson.tryIt}</p>}
+            <summary>想了解原理？</summary>
+            <p>{meaning}</p>
+            {changed && part !== 1 && <p>{lesson.change.why}</p>}
             <a className="subtle-link" href={chapterURL(id, taskId, at || (id === 'go' ? 'start' : null))}>
               接着读 · {relatedName} →
             </a>
@@ -191,7 +157,7 @@ export default function GoVideoLesson({ part, taskId, guideURL, caseId, onCaseCh
             </details>
           )}
           <details>
-            <summary>项目源码与运行方法{shopFile ? ' · AI 助手' : ''}</summary>
+            <summary>选读 · 项目源码与运行方法{shopFile ? ' · AI 助手' : ''}</summary>
             <p>
               上方是可单独运行的示例。这里保留仓库中的完整项目，部分课程在项目里会调用其他文件。页面展示已核对的输出，不在浏览器内编译。
             </p>
